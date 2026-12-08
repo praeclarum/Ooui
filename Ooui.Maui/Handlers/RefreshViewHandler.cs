@@ -28,7 +28,7 @@ public class RefreshViewHandler : OouiViewHandler<MauiRefreshView, Div>
         };
 
     readonly Div bar = new();
-    readonly Button button = new("Refresh");
+    readonly Button button = new();
     readonly Span status = new();
     readonly Div contentHost = new();
     Element? content;
@@ -46,23 +46,39 @@ public class RefreshViewHandler : OouiViewHandler<MauiRefreshView, Div>
         bar.Style["display"] = "flex";
         bar.Style["flex-direction"] = "row";
         bar.Style["align-items"] = "center";
+        // A browser has no pull gesture: a small action at the end of the bar stands in for it, like the
+        // refresh action of a web inbox.
+        bar.Style["justify-content"] = "flex-end";
         bar.Style["gap"] = "8px";
 
         button.ClassName = ButtonClassName;
         // A neutral default look in the page's font; hosts can restyle it through the class name.
         button.SetAttribute("type", "button");
-        button.Style["font"] = "inherit";
+        var glyph = new Span { Text = "\u21BB" };
+        glyph.SetAttribute("aria-hidden", "true");
+        glyph.Style["font-size"] = "1.15em";
+        glyph.Style["line-height"] = "1";
+        button.AppendChild(glyph);
+        button.AppendChild(new Span { Text = "Refresh" });
+        button.Style["display"] = "inline-flex";
+        button.Style["align-items"] = "center";
+        button.Style["gap"] = "6px";
+        button.Style["font-family"] = "inherit";
+        button.Style["font-size"] = "13px";
+        button.Style["font-weight"] = "600";
+        button.Style["line-height"] = "1.2";
         button.Style["color"] = "inherit";
         button.Style["background"] = "transparent";
-        button.Style["border"] = "1px solid color-mix(in srgb, currentColor 25%, transparent)";
-        button.Style["border-radius"] = "8px";
-        button.Style["padding"] = "6px 12px";
+        button.Style["border"] = "1px solid color-mix(in srgb, currentColor 18%, transparent)";
+        button.Style["border-radius"] = "999px";
+        button.Style["padding"] = "5px 12px 5px 10px";
         button.Style["cursor"] = "pointer";
         status.Style["opacity"] = "0.7";
+        status.Style["font-size"] = "13px";
         status.ClassName = StatusClassName;
 
-        bar.AppendChild(button);
         bar.AppendChild(status);
+        bar.AppendChild(button);
 
         contentHost.ClassName = ContentClassName;
         contentHost.Style["flex"] = "1 1 auto";

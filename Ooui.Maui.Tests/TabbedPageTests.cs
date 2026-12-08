@@ -65,6 +65,10 @@ public sealed class TabbedPageTests
             Assert.AreEqual("true", GetTabs(root)[0].GetAttribute("aria-selected"));
             Assert.AreEqual("false", GetTabs(root)[1].GetAttribute("aria-selected"));
             Assert.AreEqual("Home content", GetContent(root).Text);
+            // The phone layout (icon above title, tabs share the width) hangs off these class names.
+            Assert.AreEqual(OouiBaseStyles.TabBarClassName, GetTabBar(root).ClassName);
+            Assert.IsTrue(tabs.All(t => t.ClassName == OouiBaseStyles.TabClassName));
+            StringAssert.Contains(OouiBaseStyles.Css, $"@media (max-width:{OouiBaseStyles.CompactTabsMaxWidth}px)");
         }
     }
 

@@ -21,10 +21,11 @@ public sealed class OouiMauiSession : Div, IDisposable
         content = window.Content?.ToOouiElement(context)
             ?? throw new InvalidOperationException("The MAUI window has no content.");
         AppendChild(content);
+        var css = OouiBaseStyles.Css;
         if (context.Services.GetService(typeof(IFontRegistrar)) is OouiFontRegistrar fonts &&
-            context.Services.GetService(typeof(OouiOptions)) is OouiOptions options &&
-            fonts.CreateStyleSheet(options) is { Length: > 0 } css)
-            AppendChild(new StyleSheetElement(css));
+            context.Services.GetService(typeof(OouiOptions)) is OouiOptions options)
+            css += fonts.CreateStyleSheet(options);
+        AppendChild(new StyleSheetElement(css));
         window.Created();
         window.Activated();
         themedApplication = application as Microsoft.Maui.Controls.Application;

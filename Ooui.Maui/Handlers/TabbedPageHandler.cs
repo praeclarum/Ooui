@@ -44,6 +44,7 @@ public class TabbedPageHandler : OouiViewHandler<ITabbedView, Div>, ITabbedViewH
         tabBar.Style["border-bottom"] = "1px solid rgba(15, 23, 42, 0.12)";
         tabBar.Style["min-height"] = "2.75rem";
         tabBar.SetAttribute("role", "tablist");
+        tabBar.ClassName = OouiBaseStyles.TabBarClassName;
 
         content = new Div();
         content.Style["flex-grow"] = "1";
@@ -137,20 +138,15 @@ public class TabbedPageHandler : OouiViewHandler<ITabbedView, Div>, ITabbedViewH
         foreach (var child in page.Children.ToArray())
         {
             var isCurrent = ReferenceEquals(child, page.CurrentPage);
-            var button = new Button { Type = ButtonType.Button };
-            // The tab's IconImageSource sits before its title, as in a bottom or top tab bar on the other platforms.
+            var button = new Button { Type = ButtonType.Button, ClassName = OouiBaseStyles.TabClassName };
+            // The tab's IconImageSource sits before its title; on a phone it moves above it (see OouiBaseStyles).
             if (ImageSources.CreateIcon(child.IconImageSource) is { } icon)
-            {
                 button.AppendChild(icon);
-                button.AppendChild(new Span { Text = child.Title ?? string.Empty });
-                button.Style.Display = "inline-flex";
-                button.Style["align-items"] = "center";
-                button.Style["gap"] = "8px";
-            }
-            else
-            {
-                button.Text = child.Title ?? string.Empty;
-            }
+            button.AppendChild(new Span { Text = child.Title ?? string.Empty, ClassName = OouiBaseStyles.TabLabelClassName });
+            button.Style.Display = "inline-flex";
+            button.Style["align-items"] = "center";
+            button.Style["justify-content"] = "center";
+            button.Style["gap"] = "8px";
             button.Style["font-family"] = "inherit";
             button.Style["font-size"] = "14px";
             button.Style["cursor"] = "pointer";

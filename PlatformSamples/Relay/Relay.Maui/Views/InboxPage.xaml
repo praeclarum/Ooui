@@ -79,12 +79,13 @@
             <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.ListChecks}" Size="16" /></Button.ImageSource>
           </Button>
         </Grid>
-        <HorizontalStackLayout Spacing="16" RadioButtonGroup.GroupName="scope" RadioButtonGroup.SelectedValue="{Binding Scope}">
-          <Label Text="Show" Style="{StaticResource Muted}" VerticalOptions="Center" />
-          <RadioButton Content="All tickets" Value="All" />
-          <RadioButton Content="Assigned to me" Value="Mine" />
+        <!-- Wraps option by option on a phone instead of squeezing each label onto two lines. -->
+        <FlexLayout Wrap="Wrap" AlignItems="Center" RadioButtonGroup.GroupName="scope" RadioButtonGroup.SelectedValue="{Binding Scope}">
+          <Label Text="Show" Style="{StaticResource Muted}" Margin="0,0,16,0" />
+          <RadioButton Content="All tickets" Value="All" Margin="0,0,16,0" />
+          <RadioButton Content="Assigned to me" Value="Mine" Margin="0,0,16,0" />
           <RadioButton Content="Unassigned" Value="Unassigned" />
-        </HorizontalStackLayout>
+        </FlexLayout>
       </VerticalStackLayout>
 
       <!-- Bulk actions while selecting -->
