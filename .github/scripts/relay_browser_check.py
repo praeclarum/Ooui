@@ -1,0 +1,147 @@
+"""Drives the published Relay sample in Chromium and checks what a person would see and do.
+
+Run after publishing Relay to a folder and serving it, for example:
+    python -m http.server 8123 --directory site/relay &
+    python .github/scripts/relay_browser_check.py http://localhost:8123/ screenshots
+Every check prints one line; the script exits with 1 when one fails. Screenshots go to the given folder.
+"""
+import json
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8123/"
+SHOTS = Path(sys.argv[2] if len(sys.argv) > 2 else "screenshots")
+SHOTS.mkdir(parents=True, exist_ok=True)
+failures = []
+
+
+def check(name, condition, detail=""):
+    print(("PASS " if condition else "FAIL ") + name + (f" — {detail}" if detail else ""), flush=True)
+    if not condition:
+        failures.append(name)
+
+
+def body_text(page):
+    return page.evaluate("document.getElementById('ooui-body').innerText")
+
+
+def overflow(page):
+    return page.evaluate("document.documentElement.scrollWidth - innerWidth")
+
+
+def click_text(page, text, role=None, exact=True):
+    locator = page.get_by_role(role, name=text, exact=exact) if role else page.get_by_text(text, exact=exact)
+    locator.first.click()
+    page.wait_for_timeout(400)
+
+
+def dialog(page):
+    return page.locator("[role=alertdialog]")
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch()
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    errors = []
+    page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    page.goto(URL)
+    page.wait_for_function("document.getElementById('loading')?.hidden === true", timeout=120_000)
+    page.wait_for_timeout(1500)
+    page.screenshot(path=SHOTS / "01-inbox.png", full_page=True)
+    text = body_text(page)
+    check("inbox renders", "Everything your team still owes a customer." in text)
+    check("seven open tickets", "7 tickets" in text, text[:200])
+    check("fonts load", page.evaluate("document.fonts.check('16px Inter') && document.fonts.check('16px Lucide', '\\ue0f7')"))
+    tab_icons = page.evaluate("[...document.querySelectorAll('[role=tab] span[aria-hidden=true]')].length")
+    check("tabs show icons", tab_icons == 4, f"{tab_icons} icons")
+    check("no horizontal overflow (desktop)", overflow(page) <= 0, f"{overflow(page)} px")
+
+    # A ticket row is tappable and opens the ticket.
+    row = page.get_by_role("button", name="Invoice shows the wrong VAT number", exact=False)
+    check("ticket rows are buttons", row.count() >= 1)
+    row.first.click()
+    page.wait_for_timeout(800)
+    text = body_text(page)
+    check("tapping a row opens the ticket", "Conversation" in text and "#1042" in text, text[:160])
+    page.screenshot(path=SHOTS / "02-ticket.png", full_page=True)
+
+    page.locator("textarea").first.fill("Thanks, a corrected invoice is on its way.")
+    page.wait_for_timeout(300)
+    click_text(page, "Send reply", role="button")
+    page.wait_for_timeout(1500)
+    check("a reply is sent", "a corrected invoice is on its way" in body_text(page))
+
+    click_text(page, "Delete", role="button")
+    check("delete asks first", dialog(page).count() == 1)
+    page.screenshot(path=SHOTS / "03-confirm.png")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(400)
+    check("escape closes the dialog", dialog(page).count() == 0)
+
+    page.get_by_role("button", name="Back").first.click()
+    page.wait_for_timeout(800)
+    check("back returns to the inbox", "Everything your team still owes a customer." in body_text(page))
+
+    # Bulk assignment with an action sheet.
+    click_text(page, "Select", role="button")
+    page.get_by_role("button", name="Webhook retries flood our endpoint", exact=False).first.click()
+    page.get_by_role("button", name="How do I invite external reviewers?", exact=False).first.click()
+    page.wait_for_timeout(500)
+    check("two tickets selected", "2 tickets selected" in body_text(page), body_text(page)[:300])
+    click_text(page, "Assign", role="button")
+    check("assign shows an action sheet", dialog(page).count() == 1)
+    page.screenshot(path=SHOTS / "04-assign.png")
+    if dialog(page).count():
+        dialog(page).get_by_role("button", name="Mia Okafor").click()
+        page.wait_for_timeout(600)
+    check("assigning leaves selection mode", "tickets selected" not in body_text(page))
+
+    # New ticket: validation, then creation.
+    click_text(page, "New ticket", role="tab")
+    page.wait_for_timeout(600)
+    click_text(page, "Create ticket", role="button")
+    text = body_text(page)
+    check("errors appear after submit", "Give the ticket a subject." in text and "Choose the customer this ticket is for." in text)
+    page.screenshot(path=SHOTS / "05-new-errors.png", full_page=True)
+    page.get_by_placeholder("Short summary", exact=False).fill("Printer queue stuck since the update")
+    page.locator("select").filter(has_text="Wingtip Cycles").first.select_option(label="Wingtip Cycles")
+    page.get_by_placeholder("What happened", exact=False).fill("Jobs stay in the queue since this morning.")
+    page.wait_for_timeout(500)
+    check("customer fills the contact email", page.get_by_placeholder("name@company.com").input_value() == "lucas@wingtip.example")
+    click_text(page, "Create ticket", role="button")
+    page.wait_for_timeout(600)
+    check("creation is confirmed", dialog(page).count() == 1 and "Ticket created" in dialog(page).inner_text())
+    if dialog(page).count():
+        dialog(page).get_by_role("button", name="OK").click()
+        page.wait_for_timeout(800)
+    check("the inbox shows the new ticket", "Printer queue stuck since the update" in body_text(page))
+
+    # Settings: dark theme reaches the page and the native controls.
+    click_text(page, "Settings", role="tab")
+    page.wait_for_timeout(600)
+    page.locator("select").filter(has_text="Dark").first.select_option(label="Dark")
+    page.wait_for_timeout(800)
+    scheme = page.evaluate("getComputedStyle(document.querySelector('#ooui-body > div')).colorScheme")
+    background = page.evaluate("[...document.querySelectorAll('#ooui-body div')].map(d => getComputedStyle(d).backgroundColor).find(c => c === 'rgb(14, 19, 27)') || ''")
+    check("dark theme applies", scheme == "dark" and background != "", f"{scheme} {background}")
+    page.screenshot(path=SHOTS / "06-settings-dark.png", full_page=True)
+
+    # Narrow window.
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(800)
+    for tab in ["Inbox", "New ticket", "Customers", "Settings"]:
+        click_text(page, tab, role="tab")
+        page.wait_for_timeout(500)
+        check(f"no horizontal overflow on {tab} (narrow)", overflow(page) <= 0, f"{overflow(page)} px")
+        page.screenshot(path=SHOTS / f"07-narrow-{tab.replace(' ', '-').lower()}.png", full_page=True)
+
+    relevant = [error for error in errors if "favicon" not in error]
+    check("no console errors", not relevant, json.dumps(relevant[:5]))
+    browser.close()
+
+print(f"{len(failures)} failed: {failures}" if failures else "all browser checks passed")
+sys.exit(1 if failures else 0)
