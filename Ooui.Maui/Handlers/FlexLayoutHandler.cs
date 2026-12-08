@@ -40,9 +40,13 @@ public class FlexLayoutHandler : LayoutHandler
         var basis = flex.GetBasis(view);
         // A relative basis ("40%" in XAML) stores a fraction between 0 and 1.
         element.Style["flex-basis"] = basis == FlexBasis.Auto ? "auto"
-            : basis.IsRelative ? FormattableString.Invariant($"{basis.Length * 100}%")
+            : IsRelative(basis) ? FormattableString.Invariant($"{basis.Length * 100}%")
             : FormattableString.Invariant($"{basis.Length}px");
     }
+
+    // FlexBasis.IsRelative is internal; a relative basis equals one built from its length with isRelative.
+    static bool IsRelative(FlexBasis basis) =>
+        basis != FlexBasis.Auto && basis.Length <= 1 && basis == new FlexBasis(basis.Length, isRelative: true);
 
     protected override void OnChildPropertyChanged(IView view, string propertyName)
     {
