@@ -30,7 +30,7 @@ public sealed class BrowserCanvas : ICanvas
         public int FontWeight = 400;
         public FontStyleType FontStyle = FontStyleType.Normal;
         public float FontSize = 12;
-        public MauiColor FontColor = Colors.Black;
+        public MauiColor FontColor = Microsoft.Maui.Graphics.Colors.Black;
 
         public State Copy() => (State)MemberwiseClone();
     }
@@ -102,7 +102,7 @@ public sealed class BrowserCanvas : ICanvas
 
     public MauiColor FillColor { set => Set("fillStyle", Css(value)); }
 
-    public MauiColor FontColor { set => state.FontColor = value ?? Colors.Black; }
+    public MauiColor FontColor { set => state.FontColor = value ?? Microsoft.Maui.Graphics.Colors.Black; }
 
     public IFont Font
     {
