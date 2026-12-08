@@ -35,26 +35,27 @@
           <Label Text="Inbox" Style="{StaticResource PageTitle}" />
           <Label Text="Everything your team still owes a customer." Style="{StaticResource Muted}" FontSize="14" />
         </VerticalStackLayout>
-        <FlexLayout Wrap="Wrap">
-          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" MinimumWidthRequest="130">
+        <!-- Cards grow to share each row: four across on a wide window, two by two on a phone. The negative margin takes back the last card's gap. -->
+        <FlexLayout Wrap="Wrap" Margin="0,0,-10,-10">
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
             <VerticalStackLayout Spacing="2">
               <Label Text="Open" Style="{StaticResource Muted}" FontSize="12" />
               <Label Text="{Binding OpenCount}" FontSize="22" FontAttributes="Bold" />
             </VerticalStackLayout>
           </Border>
-          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" MinimumWidthRequest="130">
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
             <VerticalStackLayout Spacing="2">
               <Label Text="Urgent" Style="{StaticResource Muted}" FontSize="12" />
               <Label Text="{Binding UrgentCount}" FontSize="22" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
             </VerticalStackLayout>
           </Border>
-          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" MinimumWidthRequest="130">
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
             <VerticalStackLayout Spacing="2">
               <Label Text="Overdue" Style="{StaticResource Muted}" FontSize="12" />
               <Label Text="{Binding OverdueCount}" FontSize="22" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}" />
             </VerticalStackLayout>
           </Border>
-          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" MinimumWidthRequest="130">
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
             <VerticalStackLayout Spacing="2">
               <Label Text="Unassigned" Style="{StaticResource Muted}" FontSize="12" />
               <Label Text="{Binding UnassignedCount}" FontSize="22" FontAttributes="Bold" />

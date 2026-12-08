@@ -38,7 +38,10 @@ public class FlexLayoutHandler : LayoutHandler
         element.Style.FlexShrink = flex.GetShrink(view);
         element.Style.AlignSelf = Css(flex.GetAlignSelf(view));
         var basis = flex.GetBasis(view);
-        element.Style["flex-basis"] = basis == FlexBasis.Auto ? "auto" : FormattableString.Invariant($"{basis.Length}px");
+        // A relative basis ("40%" in XAML) stores a fraction between 0 and 1.
+        element.Style["flex-basis"] = basis == FlexBasis.Auto ? "auto"
+            : basis.IsRelative ? FormattableString.Invariant($"{basis.Length * 100}%")
+            : FormattableString.Invariant($"{basis.Length}px");
     }
 
     protected override void OnChildPropertyChanged(IView view, string propertyName)

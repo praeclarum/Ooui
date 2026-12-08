@@ -167,6 +167,9 @@ public sealed class LayoutAndMediaTests
 
         FlexLayout.SetGrow(child, 3);
         Assert.AreEqual(3f, childElement.Style.FlexGrow);
+
+        FlexLayout.SetBasis(child, new FlexBasis(0.4f, isRelative: true));
+        Assert.AreEqual("40%", childElement.Style["flex-basis"]);
     }
 
     [TestMethod]
