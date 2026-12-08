@@ -34,7 +34,7 @@ public sealed class NavigationTests
     static Div GetHost(Div root) => (Div)root.Children[1];
 
     static Ooui.Button GetBackButton(Div root) =>
-        GetBar(root).Children.OfType<Ooui.Button>().Single();
+        GetBar(root).Children.OfType<Ooui.Button>().Single(button => button.GetAttribute("aria-label") as string == "Back");
 
     static void WaitUntil(Func<bool> condition, string message)
     {

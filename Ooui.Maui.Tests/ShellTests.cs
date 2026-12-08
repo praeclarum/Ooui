@@ -199,9 +199,14 @@ public sealed class ShellTests
             shell.GoToAsync("shell-detail?id=7").GetAwaiter().GetResult();
             WaitUntil(() => PageText(root) == "Detail 7", "The routed page did not get its query.");
 
-            string last;
-            lock (hashes)
-                last = hashes.LastOrDefault() ?? "";
+            string Last()
+            {
+                lock (hashes)
+                    return hashes.LastOrDefault() ?? "";
+            }
+            // Navigated, which writes the address, comes after the page is shown.
+            WaitUntil(() => Last().EndsWith("shell-detail?id=7", StringComparison.Ordinal), $"The address was not written: '{Last()}'.");
+            var last = Last();
             StringAssert.StartsWith(last, "#//work/inbox/");
             StringAssert.EndsWith(last, "shell-detail?id=7");
         }

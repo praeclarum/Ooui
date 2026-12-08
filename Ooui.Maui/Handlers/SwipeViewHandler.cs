@@ -1,6 +1,7 @@
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using MauiSwipeItem = Microsoft.Maui.Controls.SwipeItem;
+using ISwipeItem = Microsoft.Maui.ISwipeItem;
 
 namespace Ooui.Maui.Handlers;
 

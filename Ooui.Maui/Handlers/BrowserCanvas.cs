@@ -4,6 +4,9 @@ using System.Text;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Graphics.Text;
 using MauiColor = Microsoft.Maui.Graphics.Color;
+using LineCap = Microsoft.Maui.Graphics.LineCap;
+using LineJoin = Microsoft.Maui.Graphics.LineJoin;
+using IImage = Microsoft.Maui.Graphics.IImage;
 
 namespace Ooui.Maui.Handlers;
 
