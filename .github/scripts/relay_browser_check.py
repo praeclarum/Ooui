@@ -51,12 +51,16 @@ with sync_playwright() as playwright:
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
     page.on("pageerror", lambda error: errors.append(str(error)))
 
+    reported = [0]
+
     def report_errors(step):
-        relevant = [error for error in errors if "favicon" not in error]
+        # .NET writes an exception one line per console message, so print every new line, not just the last few.
+        relevant = [error for error in errors[reported[0]:] if "favicon" not in error]
+        reported[0] = len(errors)
         if relevant:
             print(f"console errors after {step}:", flush=True)
-            for error in relevant[-8:]:
-                print("  " + error.replace("\n", "\n  ")[:1500], flush=True)
+            for error in relevant[:120]:
+                print("  " + error[:400], flush=True)
 
     page.goto(URL)
     page.wait_for_function("document.getElementById('loading')?.hidden === true", timeout=120_000)
