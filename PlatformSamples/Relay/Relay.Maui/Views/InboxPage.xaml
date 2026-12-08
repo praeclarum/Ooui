@@ -72,7 +72,9 @@
               <SearchBar Grid.Column="1" Text="{Binding Query}" Placeholder="Search subject, customer or #number" HeightRequest="40" SemanticProperties.Description="Search tickets" />
             </Grid>
           </Border>
-          <Picker x:Name="StatusPicker" Grid.Column="1" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" SemanticProperties.Description="Status filter" />
+          <Border Style="{StaticResource Field}" Grid.Column="1" x:Name="StatusPicker">
+            <Picker ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" SemanticProperties.Description="Status filter" />
+          </Border>
           <Button x:Name="SelectButton" Grid.Column="2" Text="{Binding SelectButtonText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleSelectingCommand}">
             <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.ListChecks}" Size="16" /></Button.ImageSource>
           </Button>
@@ -100,12 +102,7 @@
       </Border>
 
       <!-- Tickets -->
-      <Grid ColumnDefinitions="*,Auto">
-        <Label Text="{Binding ResultSummary}" Style="{StaticResource Muted}" VerticalOptions="Center" />
-        <Button Grid.Column="1" Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}">
-          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.RefreshCw}" Size="16" /></Button.ImageSource>
-        </Button>
-      </Grid>
+      <Label Text="{Binding ResultSummary}" Style="{StaticResource Muted}" />
       <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
         <CollectionView x:Name="TicketList" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None"
                         SelectionChangedCommand="{Binding SelectionChangedCommand}"

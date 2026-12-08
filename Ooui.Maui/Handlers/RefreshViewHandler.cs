@@ -49,6 +49,16 @@ public class RefreshViewHandler : OouiViewHandler<MauiRefreshView, Div>
         bar.Style["gap"] = "8px";
 
         button.ClassName = ButtonClassName;
+        // A neutral default look in the page's font; hosts can restyle it through the class name.
+        button.SetAttribute("type", "button");
+        button.Style["font"] = "inherit";
+        button.Style["color"] = "inherit";
+        button.Style["background"] = "transparent";
+        button.Style["border"] = "1px solid color-mix(in srgb, currentColor 25%, transparent)";
+        button.Style["border-radius"] = "8px";
+        button.Style["padding"] = "6px 12px";
+        button.Style["cursor"] = "pointer";
+        status.Style["opacity"] = "0.7";
         status.ClassName = StatusClassName;
 
         bar.AppendChild(button);

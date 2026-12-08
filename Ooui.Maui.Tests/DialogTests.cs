@@ -91,6 +91,93 @@ public sealed class DialogTests
         }
     }
 
+    [TestMethod]
+    public void NativeControlsFollowTheAppTheme()
+    {
+        var (session, _, scope) = Start();
+        using (scope)
+        {
+            var application = (Application)app.Services.GetService(typeof(IApplication))!;
+            Assert.AreEqual("light", session.Style["color-scheme"]);
+            application.UserAppTheme = AppTheme.Dark;
+            try
+            {
+                Assert.AreEqual("dark", session.Style["color-scheme"]);
+            }
+            finally
+            {
+                application.UserAppTheme = AppTheme.Unspecified;
+                session.Dispose();
+            }
+        }
+    }
+
+    [TestMethod]
+    public void TapGestureRunsItsCommandFromClickAndKeyboard()
+    {
+        using var scope = app.Services.CreateScope();
+        var context = new MauiContext(scope.ServiceProvider);
+        var taps = 0;
+        object? parameter = null;
+        var card = new Border { Content = new Microsoft.Maui.Controls.Label { Text = "#1042" } };
+        card.GestureRecognizers.Add(new TapGestureRecognizer
+        {
+            Command = new Command(value => { taps++; parameter = value; }),
+            CommandParameter = "1042",
+        });
+        var element = (Div)card.ToOouiElement(context);
+
+        Assert.AreEqual("button", element.GetStringAttribute("role", ""));
+        Assert.AreEqual("0", element.GetStringAttribute("tabindex", ""));
+        element.Receive(Message.Event(element.Id, "click"));
+        Assert.AreEqual(1, taps);
+        Assert.AreEqual("1042", parameter);
+        element.Receive(Message.Event(element.Id, "keydown", "Enter"));
+        Assert.AreEqual(2, taps);
+
+        card.GestureRecognizers.Clear();
+        element.Receive(Message.Event(element.Id, "click"));
+        Assert.AreEqual(2, taps, "A removed recognizer no longer taps.");
+        Assert.IsNull(element.GetAttribute("role"));
+    }
+
+    [TestMethod]
+    public void TabsShowTheirIcons()
+    {
+        using var scope = app.Services.CreateScope();
+        var context = new MauiContext(scope.ServiceProvider);
+        var tabs = new TabbedPage
+        {
+            Children =
+            {
+                new ContentPage { Title = "Inbox", IconImageSource = new FontImageSource { Glyph = "\ue0f7", FontFamily = "Lucide", Size = 18 } },
+                new ContentPage { Title = "Settings" },
+            },
+        };
+        var root = (Div)tabs.ToOouiElement(context);
+        var bar = (Div)root.Children[0];
+        var inbox = (Ooui.Button)bar.Children[0];
+        Assert.AreEqual("\ue0f7", ((Span)inbox.Children[0]).Text);
+        Assert.AreEqual("Lucide", ((Span)inbox.Children[0]).Style.FontFamily);
+        Assert.AreEqual("Inbox", ((Span)inbox.Children[1]).Text);
+        Assert.AreEqual("Settings", ((Ooui.Button)bar.Children[1]).Text);
+    }
+
+    [TestMethod]
+    public void PickersWithABackgroundLoseTheBrowserFrame()
+    {
+        using var scope = app.Services.CreateScope();
+        var context = new MauiContext(scope.ServiceProvider);
+        var picker = new Picker { ItemsSource = new[] { "Open", "Resolved" }, BackgroundColor = Microsoft.Maui.Graphics.Colors.White };
+        var select = (Select)picker.ToOouiElement(context);
+        Assert.AreEqual("none", select.Style["border"]);
+
+        var date = new DatePicker { Format = "d MMM yyyy", BackgroundColor = Microsoft.Maui.Graphics.Colors.White };
+        var wrapper = (Div)date.ToOouiElement(context);
+        Assert.AreEqual("none", ((Span)wrapper.Children[0]).Style["border"]);
+        Assert.AreEqual("#FFFFFFFF", wrapper.Style.BackgroundColor);
+    }
+
     sealed class DialogApplication : Application
     {
         protected override Microsoft.Maui.Controls.Window CreateWindow(IActivationState? activationState) =>

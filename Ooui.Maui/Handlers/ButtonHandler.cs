@@ -116,7 +116,7 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
     {
         var text = (VirtualView as IText)?.Text;
         var source = (VirtualView as Microsoft.Maui.Controls.Button)?.ImageSource;
-        var iconElement = CreateIcon(source);
+        var iconElement = ImageSources.CreateIcon(source);
         if (iconElement is null)
         {
             icon = null;
@@ -156,30 +156,6 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
             _ => "row",
         };
         OouiStyle.SetDimension(PlatformView.Style, "gap", layout?.Spacing ?? 10);
-    }
-
-    static Element? CreateIcon(Microsoft.Maui.Controls.ImageSource? source)
-    {
-        switch (source)
-        {
-            case Microsoft.Maui.Controls.FontImageSource font when !string.IsNullOrEmpty(font.Glyph):
-                var glyph = new Span { Text = font.Glyph };
-                glyph.SetAttribute("aria-hidden", "true");
-                glyph.Style.FontFamily = string.IsNullOrEmpty(font.FontFamily) ? "inherit" : font.FontFamily;
-                OouiStyle.SetDimension(glyph.Style, "font-size", font.Size);
-                glyph.Style["line-height"] = "1";
-                glyph.Style["font-style"] = "normal";
-                glyph.Style["font-weight"] = "normal";
-                glyph.Style.Color = OouiStyle.ToCss(font.Color);
-                return glyph;
-            case not null when ImageSources.ToUrl(source) is { } url:
-                var image = new Image { Source = url };
-                image.SetAttribute("alt", "");
-                image.Style["height"] = "1.25em";
-                return image;
-            default:
-                return null;
-        }
     }
 
     public static void MapPadding(ButtonHandler handler, IButton button) => OouiStyle.SetThickness(handler.PlatformView.Style, button.Padding);

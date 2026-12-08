@@ -49,7 +49,9 @@
               <Label Text="Signature" Style="{StaticResource FieldLabel}" />
               <Label Grid.Column="1" Text="{Binding SignatureCount}" Style="{StaticResource Muted}" FontSize="12" />
             </Grid>
-            <Editor Text="{Binding Signature}" HeightRequest="90" SemanticProperties.Description="Signature" />
+            <Border Style="{StaticResource Field}" Padding="10,6">
+              <Editor Text="{Binding Signature}" HeightRequest="90" SemanticProperties.Description="Signature" />
+            </Border>
           </VerticalStackLayout>
         </VerticalStackLayout>
       </Border>
@@ -76,7 +78,9 @@
               <Label Text="Daily digest" Style="{StaticResource FieldLabel}" />
               <Label Text="A summary of your open tickets." Style="{StaticResource Muted}" FontSize="12" />
             </VerticalStackLayout>
-            <TimePicker Grid.Column="1" Time="{Binding DigestTime}" Format="HH:mm" SemanticProperties.Description="Digest time" />
+            <Border Style="{StaticResource Field}" Grid.Column="1">
+              <TimePicker Time="{Binding DigestTime}" Format="HH:mm" SemanticProperties.Description="Digest time" />
+            </Border>
           </Grid>
           <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
           <Grid ColumnDefinitions="*,Auto">
@@ -88,9 +92,13 @@
           </Grid>
           <Grid ColumnDefinitions="Auto,120,Auto,120" ColumnSpacing="10" IsEnabled="{Binding QuietHours}">
             <Label Text="From" Style="{StaticResource Muted}" VerticalOptions="Center" />
-            <TimePicker Grid.Column="1" Time="{Binding QuietFrom}" Format="HH:mm" IsEnabled="{Binding QuietHours}" SemanticProperties.Description="Quiet hours start" />
+            <Border Style="{StaticResource Field}" Grid.Column="1">
+              <TimePicker Time="{Binding QuietFrom}" Format="HH:mm" IsEnabled="{Binding QuietHours}" SemanticProperties.Description="Quiet hours start" />
+            </Border>
             <Label Grid.Column="2" Text="until" Style="{StaticResource Muted}" VerticalOptions="Center" />
-            <TimePicker Grid.Column="3" Time="{Binding QuietUntil}" Format="HH:mm" IsEnabled="{Binding QuietHours}" SemanticProperties.Description="Quiet hours end" />
+            <Border Style="{StaticResource Field}" Grid.Column="3">
+              <TimePicker Time="{Binding QuietUntil}" Format="HH:mm" IsEnabled="{Binding QuietHours}" SemanticProperties.Description="Quiet hours end" />
+            </Border>
           </Grid>
         </VerticalStackLayout>
       </Border>
@@ -103,7 +111,9 @@
               <Label Text="Theme" Style="{StaticResource FieldLabel}" />
               <Label Text="System follows your device." Style="{StaticResource Muted}" FontSize="12" />
             </VerticalStackLayout>
-            <Picker Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" SemanticProperties.Description="Theme" />
+            <Border Style="{StaticResource Field}" Grid.Column="1">
+              <Picker ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" SemanticProperties.Description="Theme" />
+            </Border>
           </Grid>
           <VerticalStackLayout Spacing="6">
             <Grid ColumnDefinitions="*,Auto">

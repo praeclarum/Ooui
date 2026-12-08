@@ -49,23 +49,31 @@
           <Grid ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="18">
             <VerticalStackLayout Spacing="6">
               <Label Text="Name" Style="{StaticResource FieldLabel}" />
-              <Entry Text="{Binding Name}" SemanticProperties.Description="Name" />
+              <Border Style="{StaticResource Field}">
+                <Entry Text="{Binding Name}" SemanticProperties.Description="Name" />
+              </Border>
               <Label Text="{Binding NameError}" Style="{StaticResource Error}" IsVisible="{Binding NameError, Converter={StaticResource HasText}}" />
             </VerticalStackLayout>
             <VerticalStackLayout Grid.Column="1" Spacing="6">
               <Label Text="Company" Style="{StaticResource FieldLabel}" />
-              <Entry Text="{Binding Company}" SemanticProperties.Description="Company" />
+              <Border Style="{StaticResource Field}">
+                <Entry Text="{Binding Company}" SemanticProperties.Description="Company" />
+              </Border>
             </VerticalStackLayout>
           </Grid>
           <Grid x:Name="ContactGrid" ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="18">
             <VerticalStackLayout Spacing="6">
               <Label Text="Email" Style="{StaticResource FieldLabel}" />
-              <Entry Text="{Binding Email}" Keyboard="Email" IsSpellCheckEnabled="False" SemanticProperties.Description="Email" />
+              <Border Style="{StaticResource Field}">
+                <Entry Text="{Binding Email}" Keyboard="Email" IsSpellCheckEnabled="False" SemanticProperties.Description="Email" />
+              </Border>
               <Label Text="{Binding EmailError}" Style="{StaticResource Error}" IsVisible="{Binding EmailError, Converter={StaticResource HasText}}" />
             </VerticalStackLayout>
             <VerticalStackLayout x:Name="PhoneField" Grid.Column="1" Spacing="6">
               <Label Text="Phone" Style="{StaticResource FieldLabel}" />
-              <Entry Text="{Binding Phone}" Keyboard="Telephone" SemanticProperties.Description="Phone" />
+              <Border Style="{StaticResource Field}">
+                <Entry Text="{Binding Phone}" Keyboard="Telephone" SemanticProperties.Description="Phone" />
+              </Border>
             </VerticalStackLayout>
           </Grid>
         </VerticalStackLayout>
@@ -77,7 +85,9 @@
           <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
             <VerticalStackLayout Spacing="6">
               <Label Text="Plan" Style="{StaticResource FieldLabel}" />
-              <Picker ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" SemanticProperties.Description="Plan" />
+              <Border Style="{StaticResource Field}">
+                <Picker ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" SemanticProperties.Description="Plan" />
+              </Border>
             </VerticalStackLayout>
             <VerticalStackLayout Grid.Column="1" Spacing="6">
               <Label Text="Seats" Style="{StaticResource FieldLabel}" />
@@ -103,7 +113,9 @@
           </Grid>
           <VerticalStackLayout Spacing="6">
             <Label Text="Notes" Style="{StaticResource FieldLabel}" />
-            <Editor Text="{Binding Notes}" Placeholder="Anything the next agent should know" HeightRequest="100" SemanticProperties.Description="Notes" />
+            <Border Style="{StaticResource Field}" Padding="10,6">
+              <Editor Text="{Binding Notes}" Placeholder="Anything the next agent should know" HeightRequest="100" SemanticProperties.Description="Notes" />
+            </Border>
           </VerticalStackLayout>
         </VerticalStackLayout>
       </Border>

@@ -11,6 +11,7 @@ public class DatePickerHandler : OouiViewHandler<IDatePicker, Div>, IDatePickerH
         {
             [nameof(IDatePicker.Date)] = MapDate,
             [nameof(IDatePicker.Format)] = MapFormat,
+            [nameof(IView.Background)] = MapBackground,
             [nameof(IDatePicker.MinimumDate)] = MapRange,
             [nameof(IDatePicker.MaximumDate)] = MapRange,
             [nameof(ITextStyle.TextColor)] = MapTextColor,
@@ -31,7 +32,7 @@ public class DatePickerHandler : OouiViewHandler<IDatePicker, Div>, IDatePickerH
     {
         var wrapper = new Div();
         wrapper.Style["position"] = "relative";
-        wrapper.Style["display"] = "inline-block";
+        OouiStyle.SetDisplay(wrapper, "inline-block");
         input = new Input(InputType.Date);
         wrapper.AppendChild(display);
         wrapper.AppendChild(input);
@@ -74,10 +75,23 @@ public class DatePickerHandler : OouiViewHandler<IDatePicker, Div>, IDatePickerH
         handler.input.SetAttribute("max", picker.MaximumDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
     }
 
-    public static void MapTextColor(DatePickerHandler handler, IDatePicker picker) =>
+    public static void MapTextColor(DatePickerHandler handler, IDatePicker picker)
+    {
         handler.display.Style.Color = OouiStyle.ToCss(picker.TextColor);
+        handler.input.Style.Color = OouiStyle.ToCss(picker.TextColor);
+    }
 
-    public static void MapFont(DatePickerHandler handler, IDatePicker picker) => OouiStyle.SetFont(handler.display, picker);
+    public static void MapFont(DatePickerHandler handler, IDatePicker picker)
+    {
+        OouiStyle.SetFont(handler.display, picker);
+        OouiStyle.SetFont(handler.input, picker);
+    }
+
+    public static void MapBackground(DatePickerHandler handler, IDatePicker picker)
+    {
+        OouiViewMapper.MapBackground(handler, picker);
+        handler.UpdateFormat();
+    }
 
     public static void MapCharacterSpacing(DatePickerHandler handler, IDatePicker picker) =>
         OouiStyle.SetDimension(handler.display.Style, "letter-spacing", picker.CharacterSpacing);
@@ -87,7 +101,7 @@ public class DatePickerHandler : OouiViewHandler<IDatePicker, Div>, IDatePickerH
     {
         var format = VirtualView.Format;
         var custom = OouiStyle.HasCustomFormat(format, "d");
-        OouiStyle.SetOverlay(display, input, custom);
+        OouiStyle.SetOverlay(display, input, custom, VirtualView.Background);
         display.Text = custom && VirtualView.Date is { } date
             ? date.ToString(format, CultureInfo.CurrentCulture)
             : string.Empty;

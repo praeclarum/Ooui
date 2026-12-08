@@ -133,7 +133,23 @@ public class TabbedPageHandler : OouiViewHandler<ITabbedView, Div>, ITabbedViewH
         foreach (var child in page.Children.ToArray())
         {
             var isCurrent = ReferenceEquals(child, page.CurrentPage);
-            var button = new Button(child.Title ?? string.Empty) { Type = ButtonType.Button };
+            var button = new Button { Type = ButtonType.Button };
+            // The tab's IconImageSource sits before its title, as in a bottom or top tab bar on the other platforms.
+            if (ImageSources.CreateIcon(child.IconImageSource) is { } icon)
+            {
+                button.AppendChild(icon);
+                button.AppendChild(new Span { Text = child.Title ?? string.Empty });
+                button.Style.Display = "inline-flex";
+                button.Style["align-items"] = "center";
+                button.Style["gap"] = "8px";
+            }
+            else
+            {
+                button.Text = child.Title ?? string.Empty;
+            }
+            button.Style["font-family"] = "inherit";
+            button.Style["font-size"] = "14px";
+            button.Style["cursor"] = "pointer";
             button.Style["background-color"] = "transparent";
             button.Style["border"] = "none";
             button.Style["border-bottom"] = isCurrent ? $"2px solid {selected}" : "2px solid transparent";

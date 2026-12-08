@@ -66,7 +66,7 @@ public sealed class OouiDialogs : IAlertManagerSubscription
         if (sender.Window?.Handler?.PlatformView is not OouiMauiSession session)
             return false;
 
-        var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+        var dark = Application.Current?.RequestedTheme == Microsoft.Maui.ApplicationModel.AppTheme.Dark;
         var overlay = new Div();
         overlay.Style["position"] = "fixed";
         overlay.Style["inset"] = "0";

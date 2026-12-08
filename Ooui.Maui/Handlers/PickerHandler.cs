@@ -9,6 +9,7 @@ public class PickerHandler : OouiViewHandler<IPicker, Select>, IPickerHandler
     public static readonly IPropertyMapper<IPicker, PickerHandler> Mapper =
         new PropertyMapper<IPicker, PickerHandler>(OouiViewMapper.Mapper)
         {
+            [nameof(IView.Background)] = MapBackground,
             [nameof(IPicker.Items)] = MapItems,
             [nameof(IPicker.SelectedIndex)] = MapSelectedIndex,
             [nameof(IPicker.Title)] = MapTitle,
@@ -54,6 +55,13 @@ public class PickerHandler : OouiViewHandler<IPicker, Select>, IPickerHandler
         if (!string.IsNullOrEmpty(VirtualView.Title) && index >= 0) index--;
         if (VirtualView is BindableObject bindable)
             bindable.SetValue(Microsoft.Maui.Controls.Picker.SelectedIndexProperty, index);
+    }
+
+    // With a MAUI background the app draws the field: the select loses its frame but keeps its drop-down arrow.
+    public static void MapBackground(PickerHandler handler, IPicker picker)
+    {
+        OouiViewMapper.MapBackground(handler, picker);
+        handler.PlatformView.Style["border"] = picker.Background is null ? null : "none";
     }
 
     public static void MapItems(PickerHandler handler, IPicker picker) => UpdateItems(handler, picker);

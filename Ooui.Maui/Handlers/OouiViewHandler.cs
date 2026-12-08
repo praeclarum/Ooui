@@ -39,6 +39,14 @@ public abstract class OouiViewHandler<TVirtualView, TPlatformView> : ViewHandler
     {
         base.ConnectHandler(platformView);
         platformView.Style["box-sizing"] = "border-box";
+        if (VirtualView is Microsoft.Maui.Controls.View view)
+            OouiGestures.Attach(platformView, view);
+    }
+
+    protected override void DisconnectHandler(TPlatformView platformView)
+    {
+        OouiGestures.Detach(platformView);
+        base.DisconnectHandler(platformView);
     }
 
 }

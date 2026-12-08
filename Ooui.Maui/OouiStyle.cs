@@ -193,15 +193,24 @@ internal static class OouiStyle
         !string.IsNullOrEmpty(format) && format != defaultFormat;
     // Native date and time inputs always use the browser locale. A custom Format therefore needs a
     // visible text of its own with the still working native input laid transparently on top of it.
-    public static void SetOverlay(Span display, Input input, bool custom)
+    public static void SetOverlay(Span display, Input input, bool custom, Paint? background = null)
     {
+        // With a MAUI background the app draws the field, so neither the text nor the native input has a frame
+        // of its own; without one the picker keeps a plain browser-like frame.
+        var framed = background is null;
+        display.Style["border"] = framed ? "1px solid #b0b0b0" : "none";
+        display.Style["border-radius"] = framed ? "4px" : null;
+        display.Style["background-color"] = framed ? "#ffffff" : "transparent";
+        input.Style["border"] = framed ? null : "none";
+        input.Style["background-color"] = framed ? null : "transparent";
+        input.Style["font"] = null;
         if (custom)
         {
-            display.Style["display"] = "inline-block";
-            display.Style["padding"] = "6px 10px";
-            display.Style["border"] = "1px solid #b0b0b0";
-            display.Style["border-radius"] = "4px";
-            display.Style["background-color"] = "#ffffff";
+            display.Style["display"] = "flex";
+            display.Style["align-items"] = "center";
+            display.Style["box-sizing"] = "border-box";
+            display.Style["height"] = "100%";
+            display.Style["padding"] = framed ? "6px 10px" : "0 2px";
             input.Style["position"] = "absolute";
             input.Style["inset"] = "0";
             input.Style["width"] = "100%";
@@ -213,13 +222,12 @@ internal static class OouiStyle
         {
             display.Style["display"] = "none";
             display.Style["padding"] = null;
-            display.Style["border"] = null;
-            display.Style["border-radius"] = null;
-            display.Style["background-color"] = null;
             input.Style["position"] = null;
             input.Style["inset"] = null;
-            input.Style["width"] = null;
-            input.Style["height"] = null;
+            // The native input fills the picker, so a HeightRequest or a stretched width reaches it.
+            input.Style["width"] = "100%";
+            input.Style["height"] = "100%";
+            input.Style["box-sizing"] = "border-box";
             input.Style["opacity"] = null;
             input.Style["cursor"] = null;
         }

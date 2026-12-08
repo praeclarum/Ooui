@@ -27,9 +27,23 @@ public sealed class OouiMauiSession : Div, IDisposable
             AppendChild(new StyleSheetElement(css));
         window.Created();
         window.Activated();
+        themedApplication = application as Microsoft.Maui.Controls.Application;
+        if (themedApplication is not null)
+        {
+            themedApplication.RequestedThemeChanged += OnRequestedThemeChanged;
+            ApplyColorScheme();
+        }
     }
 
     public Element Content => this;
+
+    readonly Microsoft.Maui.Controls.Application? themedApplication;
+
+    void OnRequestedThemeChanged(object? sender, Microsoft.Maui.Controls.AppThemeChangedEventArgs args) => ApplyColorScheme();
+
+    // Native controls (radio buttons, selects, date inputs, scroll bars) follow the app theme, not the browser's.
+    void ApplyColorScheme() =>
+        Style["color-scheme"] = themedApplication?.RequestedTheme == Microsoft.Maui.ApplicationModel.AppTheme.Dark ? "dark" : "light";
 
     /// <summary>The browser viewport size last reported for this session, or empty before the first report.</summary>
     public Microsoft.Maui.Graphics.Size ViewportSize { get; private set; }
@@ -90,6 +104,8 @@ public sealed class OouiMauiSession : Div, IDisposable
         if (disposed)
             return;
         disposed = true;
+        if (themedApplication is not null)
+            themedApplication.RequestedThemeChanged -= OnRequestedThemeChanged;
         try
         {
             window.Deactivated();

@@ -301,7 +301,7 @@ public sealed class FormControlTests
         Assert.AreEqual("inherit", date.Style["position"]);
 
         datePicker.Format = "dd.MM.yyyy";
-        Assert.AreEqual("inline-block", display.Style["display"]);
+        Assert.AreEqual("flex", display.Style["display"]);
         Assert.AreEqual("05.03.2027", display.Text);
         Assert.AreEqual("2027-03-05", date.Value);
         Assert.AreEqual("absolute", date.Style["position"]);

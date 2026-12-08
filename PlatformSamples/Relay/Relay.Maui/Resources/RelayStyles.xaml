@@ -34,15 +34,15 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}" />
     <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
-    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceAltDark}}" />
-    <Setter Property="HeightRequest" Value="42" />
+    <Setter Property="BackgroundColor" Value="Transparent" />
+    <Setter Property="HeightRequest" Value="40" />
   </Style>
   <Style TargetType="Editor">
     <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}" />
     <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
-    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceAltDark}}" />
+    <Setter Property="BackgroundColor" Value="Transparent" />
   </Style>
   <Style TargetType="SearchBar">
     <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
@@ -55,22 +55,22 @@
     <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}" />
-    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceAltDark}}" />
-    <Setter Property="HeightRequest" Value="42" />
+    <Setter Property="BackgroundColor" Value="Transparent" />
+    <Setter Property="HeightRequest" Value="40" />
   </Style>
   <Style TargetType="DatePicker">
     <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}" />
-    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceAltDark}}" />
-    <Setter Property="HeightRequest" Value="42" />
+    <Setter Property="BackgroundColor" Value="Transparent" />
+    <Setter Property="HeightRequest" Value="40" />
   </Style>
   <Style TargetType="TimePicker">
     <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}" />
-    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceAltDark}}" />
-    <Setter Property="HeightRequest" Value="42" />
+    <Setter Property="BackgroundColor" Value="Transparent" />
+    <Setter Property="HeightRequest" Value="40" />
   </Style>
   <Style TargetType="RadioButton">
     <Setter Property="FontFamily" Value="{StaticResource TextFont}" />

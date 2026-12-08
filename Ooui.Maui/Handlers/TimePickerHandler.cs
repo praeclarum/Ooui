@@ -11,6 +11,7 @@ public class TimePickerHandler : OouiViewHandler<ITimePicker, Div>, ITimePickerH
         {
             [nameof(ITimePicker.Time)] = MapTime,
             [nameof(ITimePicker.Format)] = MapFormat,
+            [nameof(IView.Background)] = MapBackground,
             [nameof(ITextStyle.TextColor)] = MapTextColor,
             [nameof(ITextStyle.Font)] = MapFont,
             [nameof(ITextStyle.CharacterSpacing)] = MapCharacterSpacing,
@@ -29,7 +30,7 @@ public class TimePickerHandler : OouiViewHandler<ITimePicker, Div>, ITimePickerH
     {
         var wrapper = new Div();
         wrapper.Style["position"] = "relative";
-        wrapper.Style["display"] = "inline-block";
+        OouiStyle.SetDisplay(wrapper, "inline-block");
         input = new Input(InputType.Time);
         wrapper.AppendChild(display);
         wrapper.AppendChild(input);
@@ -66,10 +67,23 @@ public class TimePickerHandler : OouiViewHandler<ITimePicker, Div>, ITimePickerH
 
     public static void MapFormat(TimePickerHandler handler, ITimePicker picker) => handler.UpdateFormat();
 
-    public static void MapTextColor(TimePickerHandler handler, ITimePicker picker) =>
+    public static void MapTextColor(TimePickerHandler handler, ITimePicker picker)
+    {
         handler.display.Style.Color = OouiStyle.ToCss(picker.TextColor);
+        handler.input.Style.Color = OouiStyle.ToCss(picker.TextColor);
+    }
 
-    public static void MapFont(TimePickerHandler handler, ITimePicker picker) => OouiStyle.SetFont(handler.display, picker);
+    public static void MapFont(TimePickerHandler handler, ITimePicker picker)
+    {
+        OouiStyle.SetFont(handler.display, picker);
+        OouiStyle.SetFont(handler.input, picker);
+    }
+
+    public static void MapBackground(TimePickerHandler handler, ITimePicker picker)
+    {
+        OouiViewMapper.MapBackground(handler, picker);
+        handler.UpdateFormat();
+    }
 
     public static void MapCharacterSpacing(TimePickerHandler handler, ITimePicker picker) =>
         OouiStyle.SetDimension(handler.display.Style, "letter-spacing", picker.CharacterSpacing);
@@ -79,7 +93,7 @@ public class TimePickerHandler : OouiViewHandler<ITimePicker, Div>, ITimePickerH
     {
         var format = VirtualView.Format;
         var custom = OouiStyle.HasCustomFormat(format, "t");
-        OouiStyle.SetOverlay(display, input, custom);
+        OouiStyle.SetOverlay(display, input, custom, VirtualView.Background);
         display.Text = custom && VirtualView.Time is { } time ? FormatTime(time, format) : string.Empty;
     }
 

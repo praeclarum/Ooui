@@ -41,25 +41,33 @@
 
           <VerticalStackLayout Spacing="6">
             <Label Text="Subject *" Style="{StaticResource FieldLabel}" />
-            <Entry Text="{Binding Subject}" Placeholder="Short summary, e.g. “Invoice shows the wrong VAT number”" MaxLength="120" ReturnType="Next" SemanticProperties.Description="Subject" />
+            <Border Style="{StaticResource Field}">
+              <Entry Text="{Binding Subject}" Placeholder="Short summary, e.g. “Invoice shows the wrong VAT number”" MaxLength="120" ReturnType="Next" SemanticProperties.Description="Subject" />
+            </Border>
             <Label Text="{Binding SubjectError}" Style="{StaticResource Error}" IsVisible="{Binding ShowSubjectError}" />
           </VerticalStackLayout>
 
           <VerticalStackLayout Spacing="6">
             <Label Text="Customer *" Style="{StaticResource FieldLabel}" />
-            <Picker Title="Choose a customer" ItemsSource="{Binding Customers}" ItemDisplayBinding="{Binding Company}" SelectedItem="{Binding Customer}" SemanticProperties.Description="Customer" />
+            <Border Style="{StaticResource Field}">
+              <Picker Title="Choose a customer" ItemsSource="{Binding Customers}" ItemDisplayBinding="{Binding Company}" SelectedItem="{Binding Customer}" SemanticProperties.Description="Customer" />
+            </Border>
             <Label Text="{Binding CustomerError}" Style="{StaticResource Error}" IsVisible="{Binding ShowCustomerError}" />
           </VerticalStackLayout>
 
           <Grid x:Name="ContactGrid" ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="20">
             <VerticalStackLayout Spacing="6">
               <Label Text="Contact email *" Style="{StaticResource FieldLabel}" />
-              <Entry Text="{Binding ContactEmail}" Keyboard="Email" Placeholder="name@company.com" IsSpellCheckEnabled="False" SemanticProperties.Description="Contact email" />
+              <Border Style="{StaticResource Field}">
+                <Entry Text="{Binding ContactEmail}" Keyboard="Email" Placeholder="name@company.com" IsSpellCheckEnabled="False" SemanticProperties.Description="Contact email" />
+              </Border>
               <Label Text="{Binding EmailError}" Style="{StaticResource Error}" IsVisible="{Binding ShowEmailError}" />
             </VerticalStackLayout>
             <VerticalStackLayout x:Name="PhoneField" Grid.Column="1" Spacing="6">
               <Label Text="Phone" Style="{StaticResource FieldLabel}" />
-              <Entry Text="{Binding ContactPhone}" Keyboard="Telephone" Placeholder="+49 30 1234567" SemanticProperties.Description="Phone" />
+              <Border Style="{StaticResource Field}">
+                <Entry Text="{Binding ContactPhone}" Keyboard="Telephone" Placeholder="+49 30 1234567" SemanticProperties.Description="Phone" />
+              </Border>
               <Label Text="{Binding PhoneError}" Style="{StaticResource Error}" IsVisible="{Binding ShowPhoneError}" />
             </VerticalStackLayout>
           </Grid>
@@ -69,7 +77,9 @@
               <Label Text="Description *" Style="{StaticResource FieldLabel}" />
               <Label Grid.Column="1" Text="{Binding DescriptionCount}" Style="{StaticResource Muted}" FontSize="12" />
             </Grid>
-            <Editor Text="{Binding Description}" Placeholder="What happened, what did the customer expect, and since when?" HeightRequest="140" MaxLength="2000" SemanticProperties.Description="Description" />
+            <Border Style="{StaticResource Field}" Padding="10,6">
+              <Editor Text="{Binding Description}" Placeholder="What happened, what did the customer expect, and since when?" HeightRequest="140" MaxLength="2000" SemanticProperties.Description="Description" />
+            </Border>
             <Label Text="{Binding DescriptionError}" Style="{StaticResource Error}" IsVisible="{Binding ShowDescriptionError}" />
           </VerticalStackLayout>
         </VerticalStackLayout>
@@ -81,11 +91,15 @@
           <Grid x:Name="PlanningGrid" ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="20">
             <VerticalStackLayout Spacing="6">
               <Label Text="Category" Style="{StaticResource FieldLabel}" />
-              <Picker ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" SemanticProperties.Description="Category" />
+              <Border Style="{StaticResource Field}">
+                <Picker ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" SemanticProperties.Description="Category" />
+              </Border>
             </VerticalStackLayout>
             <VerticalStackLayout x:Name="DueField" Grid.Column="1" Spacing="6">
               <Label Text="Due date" Style="{StaticResource FieldLabel}" />
-              <DatePicker Date="{Binding DueDate}" MinimumDate="{Binding Today}" Format="dddd, d MMMM yyyy" SemanticProperties.Description="Due date" />
+              <Border Style="{StaticResource Field}">
+                <DatePicker Date="{Binding DueDate}" MinimumDate="{Binding Today}" Format="dddd, d MMMM yyyy" SemanticProperties.Description="Due date" />
+              </Border>
             </VerticalStackLayout>
           </Grid>
 
