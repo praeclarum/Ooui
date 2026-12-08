@@ -44,6 +44,7 @@
       <_WasmBuildInput Remove="$(PublishDir)**\*.json" />
       <_WasmBuildInput Remove="$(PublishDir)**\*.webp" />
       <_WasmBuildInput Remove="$(PublishDir)**\*.svg" />
+      <_WasmBuildInput Remove="$(PublishDir)fonts\**\*" />
     </ItemGroup>
     <Delete Files="@(_WasmBuildInput)" />
   </Target>

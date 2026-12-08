@@ -106,6 +106,7 @@ public sealed class DesignTests
             search.BackgroundColor = Microsoft.Maui.Graphics.Colors.Transparent;
             Assert.AreEqual("none", input.Style["border"]);
             Assert.AreEqual("none", input.Style["appearance"]);
+            Assert.AreEqual("#00000000", input.Style.BackgroundColor);
             Assert.AreEqual("inherit", input.Style.FontFamily);
         }
     }

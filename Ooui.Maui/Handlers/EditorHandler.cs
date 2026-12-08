@@ -55,7 +55,8 @@ public class EditorHandler : OouiViewHandler<IEditor, TextArea>, IEditorHandler
 
     public static void MapBackground(EditorHandler handler, IEditor view)
     {
-        OouiViewMapper.MapBackground(handler, view);
+        // IView.Background also carries a BackgroundColor, such as Transparent for an input inside a styled frame.
+        OouiStyle.SetBackground(handler.PlatformView.Style, view.Background);
         OouiStyle.SetInputChrome(handler.PlatformView, view.Background);
     }
 
