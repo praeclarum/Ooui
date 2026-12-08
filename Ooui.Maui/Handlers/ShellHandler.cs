@@ -2,7 +2,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
-using Microsoft.Maui.Graphics;
 using MauiPage = Microsoft.Maui.Controls.Page;
 
 namespace Ooui.Maui.Handlers;
@@ -268,7 +267,11 @@ public class ShellHandler : OouiViewHandler<IView, Div>
                 _ => (element.ToString(), null),
             };
             var label = new Span { Text = title ?? string.Empty };
-            content = ImageSources.CreateIcon(icon) is { } iconElement ? new Span(iconElement, label) : new Span(label);
+            var row = new Span();
+            if (ImageSources.CreateIcon(icon) is { } iconElement)
+                row.AppendChild(iconElement);
+            row.AppendChild(label);
+            content = row;
         }
 
         var button = new Button { Type = ButtonType.Button, ClassName = OouiBaseStyles.ShellFlyoutItemClassName };
@@ -504,7 +507,7 @@ public class ShellHandler : OouiViewHandler<IView, Div>
         IEnumerable<BindableObject?> chain = [page, CurrentContent, CurrentSection, CurrentItem, shell];
         foreach (var element in chain)
         {
-            if (element is not null && element.IsSet(property) && element.GetValue(property) is Color color)
+            if (element is not null && element.IsSet(property) && element.GetValue(property) is Microsoft.Maui.Graphics.Color color)
                 return OouiStyle.ToCss(color);
         }
         return null;
