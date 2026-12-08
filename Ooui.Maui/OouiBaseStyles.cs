@@ -45,7 +45,7 @@ public static class OouiBaseStyles
     static string ShellCss => string.Join("", new[]
     {
         $".{ShellClassName}{{display:flex;align-items:stretch;min-height:100vh;position:relative}}",
-        $".{ShellFlyoutClassName}{{flex:0 0 var(--ooui-flyout-width,280px);width:var(--ooui-flyout-width,280px);box-sizing:border-box;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;background:var(--ooui-flyout-background,Canvas);border-right:1px solid {Line};z-index:30}}",
+        $".{ShellFlyoutClassName}{{flex:0 0 var(--ooui-flyout-width,280px);width:var(--ooui-flyout-width,280px);box-sizing:border-box;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;background:var(--ooui-flyout-background,Canvas);color:var(--ooui-flyout-text,CanvasText);border-right:1px solid {Line};z-index:30}}",
         $".{ShellFlyoutItemsClassName}{{display:flex;flex-direction:column;gap:2px;padding:8px;flex:1 1 auto}}",
         $".{ShellFlyoutSeparatorClassName}{{height:1px;margin:6px 8px;background:{Line}}}",
         $".{ShellFlyoutItemClassName}{{display:flex;align-items:center;width:100%;text-align:start;font:inherit;color:inherit;background:transparent;border:none;border-radius:8px;padding:10px 12px;cursor:pointer}}",

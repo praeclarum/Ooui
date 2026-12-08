@@ -317,6 +317,11 @@ public class ShellHandler : OouiViewHandler<IView, Div>
             SetVariable(root, "--ooui-flyout-width", shell.FlyoutWidth > 0 ? $"{shell.FlyoutWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)}px" : null);
             SetVariable(root, "--ooui-flyout-background", OouiStyle.ToCss(shell.FlyoutBackground) ?? OouiStyle.ToCss(shell.FlyoutBackgroundColor));
             SetVariable(root, "--ooui-flyout-backdrop", OouiStyle.ToCss(shell.FlyoutBackdrop));
+            // Entries are text on the flyout's background, not on the page's: they take a color that reads on it.
+            var background = shell.FlyoutBackgroundColor ?? (shell.FlyoutBackground as SolidColorBrush)?.Color;
+            SetVariable(root, "--ooui-flyout-text", background is null || background.Alpha < 0.5f
+                ? null
+                : background.GetLuminosity() < 0.5f ? "#F1F4F9" : "#141B2B");
         }
     }
 

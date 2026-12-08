@@ -52,6 +52,15 @@ def why(error):
     return " / ".join(lines[:1] + lines[-4:])
 
 
+def flyout_contrast(page, theme):
+    """Unselected flyout entries must read on the flyout's own background (they once took the page's text color)."""
+    entry_colors = page.evaluate("""[...document.querySelectorAll('.ooui-shell-flyout-item:not([data-checked=true])')].map(e => {
+        const c = getComputedStyle(e).color.match(/\\d+/g).map(Number);
+        const b = getComputedStyle(document.querySelector('.ooui-shell-flyout')).backgroundColor.match(/\\d+/g).map(Number);
+        return Math.abs((c[0] + c[1] + c[2]) - (b[0] + b[1] + b[2])) / 3; })""")
+    check(f"flyout entries read on the flyout ({theme})", entry_colors and min(entry_colors) > 120, str([round(c) for c in entry_colors]))
+
+
 def dialog(page):
     return page.locator("[role=alertdialog]")
 
@@ -103,6 +112,7 @@ with sync_playwright() as playwright:
     check("tabs show icons", tab_icons == 3, f"{tab_icons} icons")
     flyout_entries = page.evaluate("[...document.querySelectorAll('.ooui-shell-flyout-item')].map(e => e.innerText.trim())")
     check("the flyout lists the destinations", all(any(title in entry for entry in flyout_entries) for title in ["Inbox", "New ticket", "Customers", "Reports", "Settings"]), str(flyout_entries))
+    flyout_contrast(page, "light")
     check("a wide window shows the flyout as a sidebar", page.locator(".ooui-shell-flyout").first.is_visible() and not page.locator(".ooui-shell-menu").first.is_visible())
     check("no horizontal overflow (desktop)", overflow(page) <= 0, f"{overflow(page)} px")
 
@@ -319,6 +329,7 @@ with sync_playwright() as playwright:
         background = page.evaluate("[...document.querySelectorAll('#ooui-body div')].map(d => getComputedStyle(d).backgroundColor).find(c => c === 'rgb(14, 19, 27)') || ''")
         check("dark theme applies", dark == "dark" and background != "", f"{dark} {background}")
         page.screenshot(path=SHOTS / "06-settings-dark.png", full_page=True)
+        flyout_contrast(page, "dark")
         text = body_text(page)
         check("the device card names the browser", "This device" in text and "Browser" in text and "Chrome" in text and "Linux" in text,
               " | ".join(line for line in text.splitlines() if "Browser" in line or "Chrome" in line)[:200])
