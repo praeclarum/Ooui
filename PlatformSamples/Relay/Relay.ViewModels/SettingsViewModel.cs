@@ -25,8 +25,11 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasChanges), nameof(ChannelSummary))] private bool chatChannel;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasChanges), nameof(ChannelSummary))] private bool phoneChannel;
 
-    public SettingsViewModel(ISettingsService settings, IThemeService theme, IDialogService dialogs, IAgentService agents)
+    readonly IAppEnvironment environment;
+
+    public SettingsViewModel(ISettingsService settings, IThemeService theme, IDialogService dialogs, IAgentService agents, IAppEnvironment environment)
     {
+        this.environment = environment;
         this.settings = settings;
         this.theme = theme;
         this.dialogs = dialogs;
@@ -35,6 +38,7 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     public IReadOnlyList<string> Themes => RelaySettings.Themes;
+    public IReadOnlyList<EnvironmentDetail> EnvironmentDetails => environment.Details;
     public string AgentName => agents.Current.Name;
     public string AgentInitials => agents.Current.Initials;
     public string SignatureCount => $"{Signature.Length} / 400";

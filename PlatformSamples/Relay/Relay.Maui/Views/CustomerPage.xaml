@@ -27,7 +27,7 @@
         </VisualStateGroupList>
       </VisualStateManager.VisualStateGroups>
 
-      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
         <Button Style="{StaticResource IconButton}" Command="{Binding BackCommand}" SemanticProperties.Description="Back">
           <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.ArrowLeft}" Size="18" /></Button.ImageSource>
         </Button>
@@ -38,7 +38,14 @@
           </Border>
           <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" FontSize="24" VerticalOptions="Center" />
         </HorizontalStackLayout>
-        <Button Grid.Column="2" Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding HasChanges}">
+        <!-- Email and PhoneDialer: mailto: and tel: in the browser. -->
+        <Button Grid.Column="2" Style="{StaticResource IconButton}" Command="{Binding WriteEmailCommand}" SemanticProperties.Description="Write an email" ToolTipProperties.Text="Write an email">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Mail}" Size="18" /></Button.ImageSource>
+        </Button>
+        <Button Grid.Column="3" Style="{StaticResource IconButton}" Command="{Binding CallCommand}" IsVisible="{Binding HasPhone}" SemanticProperties.Description="Call" ToolTipProperties.Text="Call">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Phone}" Size="18" /></Button.ImageSource>
+        </Button>
+        <Button Grid.Column="4" Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding HasChanges}">
           <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Save}" Size="16" /></Button.ImageSource>
         </Button>
       </Grid>

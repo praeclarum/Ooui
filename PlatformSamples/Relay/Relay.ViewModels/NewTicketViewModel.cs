@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -18,6 +19,7 @@ public partial class NewTicketViewModel : ObservableObject
     readonly IDialogService dialogs;
     readonly IRelayNavigator navigator;
     readonly IClock clock;
+    readonly IDeviceServices device;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(SubjectError), nameof(IsValid))] private string subject = string.Empty;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(CustomerError), nameof(IsValid))] private Customer? customer;
@@ -36,8 +38,10 @@ public partial class NewTicketViewModel : ObservableObject
 
     [ObservableProperty] private bool isSubmitting;
 
-    public NewTicketViewModel(ITicketService tickets, ICustomerService customers, IDialogService dialogs, IRelayNavigator navigator, IClock clock)
+    public NewTicketViewModel(ITicketService tickets, ICustomerService customers, IDialogService dialogs, IRelayNavigator navigator, IClock clock, IDeviceServices device)
     {
+        this.device = device;
+        Attachments.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasAttachments));
         this.tickets = tickets;
         this.customers = customers;
         this.dialogs = dialogs;
@@ -47,6 +51,8 @@ public partial class NewTicketViewModel : ObservableObject
     }
 
     public IReadOnlyList<Customer> Customers => customers.GetAll();
+    public ObservableCollection<Attachment> Attachments { get; } = [];
+    public bool HasAttachments => Attachments.Count > 0;
     public IReadOnlyList<string> Categories => TicketText.Categories;
     public IReadOnlyList<string> Priorities { get; } = Enum.GetNames<TicketPriority>();
     public DateTime Today => clock.Now.Date;
@@ -122,7 +128,7 @@ public partial class NewTicketViewModel : ObservableObject
         try
         {
             var draft = new TicketDraft(Subject, Customer!.Id, Category, Enum.Parse<TicketPriority>(Priority),
-                new DateTimeOffset(DueDate.Date.AddHours(17), clock.Now.Offset), Description, ContactEmail.Trim(), ContactPhone.Trim(), Escalate, EstimatedHours);
+                new DateTimeOffset(DueDate.Date.AddHours(17), clock.Now.Offset), Description, ContactEmail.Trim(), ContactPhone.Trim(), Escalate, EstimatedHours, Attachments.ToArray());
             var ticket = tickets.Create(draft);
             Reset();
             await dialogs.AlertAsync("Ticket created", $"{ticket.Key} is in the inbox{(ticket.Priority == TicketPriority.Urgent ? " as urgent" : string.Empty)}.");
@@ -148,6 +154,22 @@ public partial class NewTicketViewModel : ObservableObject
         Description = string.Empty;
         Escalate = false;
         EstimatedHours = 2;
+        Attachments.Clear();
+    }
+
+    /// <summary>Opens the file dialog. Kept free of awaits before the pick: browsers open it only in reply to a click.</summary>
+    [RelayCommand]
+    async Task AddAttachment()
+    {
+        if (await device.PickAttachmentAsync() is { } attachment)
+            Attachments.Add(attachment);
+    }
+
+    [RelayCommand]
+    void RemoveAttachment(Attachment? attachment)
+    {
+        if (attachment is not null)
+            Attachments.Remove(attachment);
     }
 
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")]

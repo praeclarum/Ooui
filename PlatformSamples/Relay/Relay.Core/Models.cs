@@ -70,9 +70,24 @@ public sealed class Ticket
     public bool NotifyCustomer { get; set; } = true;
     public double EstimatedHours { get; set; } = 1;
     public List<TicketMessage> Messages { get; } = [];
+    public List<Attachment> Attachments { get; } = [];
 
     public string Key => $"#{Number}";
 }
+
+/// <summary>A file attached to a ticket. Relay keeps only its description; the bytes stay with the device.</summary>
+public sealed record Attachment(string FileName, string ContentType, long Size)
+{
+    public string SizeLabel => Size switch
+    {
+        < 1024 => $"{Size} B",
+        < 1024 * 1024 => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Size / 1024.0:0.#} KB"),
+        _ => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Size / (1024.0 * 1024.0):0.#} MB"),
+    };
+}
+
+/// <summary>One line of the "This device" card in Settings.</summary>
+public sealed record EnvironmentDetail(string Label, string Value);
 
 /// <summary>What the new ticket form hands to the ticket service.</summary>
 public sealed record TicketDraft(
@@ -85,7 +100,8 @@ public sealed record TicketDraft(
     string ContactEmail,
     string ContactPhone,
     bool Escalate,
-    double EstimatedHours);
+    double EstimatedHours,
+    IReadOnlyList<Attachment>? Attachments = null);
 
 public sealed class RelaySettings
 {

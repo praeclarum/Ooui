@@ -93,8 +93,11 @@ public partial class CustomerDetailViewModel : ObservableObject
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasChanges), nameof(SatisfactionLabel))] private double satisfaction;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasChanges))] private string notes = string.Empty;
 
-    public CustomerDetailViewModel(ICustomerService customers, ITicketService tickets, IAgentService agents, IDialogService dialogs, IRelayNavigator navigator, IClock clock)
+    readonly IDeviceServices device;
+
+    public CustomerDetailViewModel(ICustomerService customers, ITicketService tickets, IAgentService agents, IDialogService dialogs, IRelayNavigator navigator, IClock clock, IDeviceServices device)
     {
+        this.device = device;
         this.customers = customers;
         this.tickets = tickets;
         this.agents = agents;
@@ -169,6 +172,22 @@ public partial class CustomerDetailViewModel : ObservableObject
         if (HasChanges && !await dialogs.ConfirmAsync("Discard changes?", "Your edits to this customer are not saved.", "Discard", "Keep editing"))
             return;
         await navigator.BackAsync();
+    }
+
+    public bool HasPhone => !string.IsNullOrWhiteSpace(original?.Phone);
+
+    [RelayCommand]
+    async Task WriteEmail()
+    {
+        if (original is not null && EmailError is null)
+            await device.EmailAsync(Email.Trim(), $"Your {original.Company} account");
+    }
+
+    [RelayCommand]
+    void Call()
+    {
+        if (!string.IsNullOrWhiteSpace(Phone))
+            device.Call(Phone.Trim());
     }
 
     [RelayCommand]

@@ -49,6 +49,33 @@ sealed class FakeTheme : IThemeService
     public void Apply(string theme) => Applied = theme;
 }
 
+sealed class FakeDevice : IDeviceServices
+{
+    public List<string> Calls { get; } = [];
+    public Attachment? NextAttachment { get; set; }
+    public Task CopyAsync(string text) { Calls.Add($"copy:{text}"); return Task.CompletedTask; }
+    public Task ShareAsync(string title, string text, string? link) { Calls.Add($"share:{title}"); return Task.CompletedTask; }
+    public Task<Attachment?> PickAttachmentAsync() { Calls.Add("pick"); return Task.FromResult(NextAttachment); }
+    public Task EmailAsync(string address, string subject) { Calls.Add($"email:{address}:{subject}"); return Task.CompletedTask; }
+    public void Call(string phoneNumber) => Calls.Add($"call:{phoneNumber}");
+}
+
+sealed class FakeNetwork : INetworkStatus
+{
+    bool online = true;
+    public bool IsOnline
+    {
+        get => online;
+        set { online = value; Changed?.Invoke(this, EventArgs.Empty); }
+    }
+    public event EventHandler? Changed;
+}
+
+sealed class FakeEnvironment : IAppEnvironment
+{
+    public IReadOnlyList<EnvironmentDetail> Details { get; } = [new("Platform", "Test")];
+}
+
 sealed class Fixture
 {
     public FixedClock Clock { get; } = new();
@@ -57,12 +84,14 @@ sealed class Fixture
     public TicketService Tickets { get; }
     public FakeDialogs Dialogs { get; } = new();
     public FakeNavigator Navigator { get; } = new();
+    public FakeDevice Device { get; } = new();
+    public FakeNetwork Network { get; } = new();
 
     public Fixture() => Tickets = new TicketService(Clock, Agents);
 
-    public InboxViewModel Inbox() => new(Tickets, Customers, Agents, Dialogs, Navigator, Clock);
-    public TicketDetailViewModel Detail() => new(Tickets, Customers, Agents, Dialogs, Navigator, Clock);
-    public NewTicketViewModel NewTicket() => new(Tickets, Customers, Dialogs, Navigator, Clock);
+    public InboxViewModel Inbox() => new(Tickets, Customers, Agents, Dialogs, Navigator, Clock, Network);
+    public TicketDetailViewModel Detail() => new(Tickets, Customers, Agents, Dialogs, Navigator, Clock, Device);
+    public NewTicketViewModel NewTicket() => new(Tickets, Customers, Dialogs, Navigator, Clock, Device);
     public CustomersViewModel CustomerList() => new(Customers, Tickets, Navigator);
-    public CustomerDetailViewModel CustomerDetail() => new(Customers, Tickets, Agents, Dialogs, Navigator, Clock);
+    public CustomerDetailViewModel CustomerDetail() => new(Customers, Tickets, Agents, Dialogs, Navigator, Clock, Device);
 }

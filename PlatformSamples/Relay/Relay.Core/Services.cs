@@ -31,6 +31,44 @@ public interface IThemeService
     void Apply(string theme);
 }
 
+/// <summary>What the device does for the view models: the clipboard, sharing, picking files, mail and calls.</summary>
+public interface IDeviceServices
+{
+    Task CopyAsync(string text);
+    Task ShareAsync(string title, string text, string? link);
+    /// <summary>Lets the agent pick a file; null when they cancel.</summary>
+    Task<Attachment?> PickAttachmentAsync();
+    Task EmailAsync(string address, string subject);
+    void Call(string phoneNumber);
+}
+
+/// <summary>Whether the device is online, and when that changes.</summary>
+public interface INetworkStatus
+{
+    bool IsOnline { get; }
+    event EventHandler? Changed;
+}
+
+/// <summary>Describes the app and the device it runs on, for the Settings page.</summary>
+public interface IAppEnvironment
+{
+    IReadOnlyList<EnvironmentDetail> Details { get; }
+}
+
+/// <summary>Small values that outlive the app; the MAUI app keeps them in Preferences.</summary>
+public interface IKeyValueStore
+{
+    string? Get(string key);
+    void Set(string key, string value);
+}
+
+public sealed class MemoryKeyValueStore : IKeyValueStore
+{
+    readonly Dictionary<string, string> values = new();
+    public string? Get(string key) => values.TryGetValue(key, out var value) ? value : null;
+    public void Set(string key, string value) => values[key] = value;
+}
+
 public interface IAgentService
 {
     IReadOnlyList<Agent> GetAll();
@@ -175,6 +213,8 @@ public sealed class TicketService : ITicketService
             DueAt = draft.DueAt,
             EstimatedHours = draft.EstimatedHours,
         };
+        if (draft.Attachments is { } attachments)
+            ticket.Attachments.AddRange(attachments);
         ticket.Messages.Add(new TicketMessage("Customer", true, ticket.CreatedAt, draft.Description.Trim()));
         tickets.Insert(0, ticket);
         Changed?.Invoke(this, EventArgs.Empty);
@@ -215,9 +255,66 @@ public sealed class TicketService : ITicketService
     }
 }
 
+/// <summary>Keeps the settings in a key-value store, so they survive a restart (or a reload in the browser).</summary>
 public sealed class SettingsService : ISettingsService
 {
-    public RelaySettings Current { get; private set; } = new();
+    const string Prefix = "settings.";
+    readonly IKeyValueStore store;
 
-    public void Save(RelaySettings settings) => Current = settings.Copy();
+    public SettingsService() : this(new MemoryKeyValueStore())
+    {
+    }
+
+    public SettingsService(IKeyValueStore store)
+    {
+        this.store = store;
+        Current = Load();
+    }
+
+    public RelaySettings Current { get; private set; }
+
+    public void Save(RelaySettings settings)
+    {
+        Current = settings.Copy();
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        Write(nameof(RelaySettings.Signature), settings.Signature);
+        Write(nameof(RelaySettings.NotifyNewTickets), settings.NotifyNewTickets.ToString(invariant));
+        Write(nameof(RelaySettings.NotifyMentions), settings.NotifyMentions.ToString(invariant));
+        Write(nameof(RelaySettings.DigestTime), settings.DigestTime.ToString("c", invariant));
+        Write(nameof(RelaySettings.QuietHours), settings.QuietHours.ToString(invariant));
+        Write(nameof(RelaySettings.QuietFrom), settings.QuietFrom.ToString("c", invariant));
+        Write(nameof(RelaySettings.QuietUntil), settings.QuietUntil.ToString("c", invariant));
+        Write(nameof(RelaySettings.Theme), settings.Theme);
+        Write(nameof(RelaySettings.AutoCloseDays), settings.AutoCloseDays.ToString(invariant));
+        Write(nameof(RelaySettings.EmailChannel), settings.EmailChannel.ToString(invariant));
+        Write(nameof(RelaySettings.ChatChannel), settings.ChatChannel.ToString(invariant));
+        Write(nameof(RelaySettings.PhoneChannel), settings.PhoneChannel.ToString(invariant));
+    }
+
+    void Write(string name, string value) => store.Set(Prefix + name, value);
+
+    RelaySettings Load()
+    {
+        var settings = new RelaySettings();
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        string? Read(string name) => store.Get(Prefix + name);
+        bool Flag(string name, bool fallback) => bool.TryParse(Read(name), out var value) ? value : fallback;
+        TimeSpan Time(string name, TimeSpan fallback) => TimeSpan.TryParseExact(Read(name), "c", invariant, out var value) ? value : fallback;
+
+        settings.Signature = Read(nameof(RelaySettings.Signature)) ?? settings.Signature;
+        settings.NotifyNewTickets = Flag(nameof(RelaySettings.NotifyNewTickets), settings.NotifyNewTickets);
+        settings.NotifyMentions = Flag(nameof(RelaySettings.NotifyMentions), settings.NotifyMentions);
+        settings.DigestTime = Time(nameof(RelaySettings.DigestTime), settings.DigestTime);
+        settings.QuietHours = Flag(nameof(RelaySettings.QuietHours), settings.QuietHours);
+        settings.QuietFrom = Time(nameof(RelaySettings.QuietFrom), settings.QuietFrom);
+        settings.QuietUntil = Time(nameof(RelaySettings.QuietUntil), settings.QuietUntil);
+        if (Read(nameof(RelaySettings.Theme)) is { } theme && RelaySettings.Themes.Contains(theme))
+            settings.Theme = theme;
+        if (int.TryParse(Read(nameof(RelaySettings.AutoCloseDays)), System.Globalization.NumberStyles.Integer, invariant, out var days))
+            settings.AutoCloseDays = days;
+        settings.EmailChannel = Flag(nameof(RelaySettings.EmailChannel), settings.EmailChannel);
+        settings.ChatChannel = Flag(nameof(RelaySettings.ChatChannel), settings.ChatChannel);
+        settings.PhoneChannel = Flag(nameof(RelaySettings.PhoneChannel), settings.PhoneChannel);
+        return settings;
+    }
 }

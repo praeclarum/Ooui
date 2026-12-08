@@ -5,6 +5,7 @@
              xmlns:core="clr-namespace:Relay.Core;assembly=Relay.Core"
              xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
              x:Class="Relay.Maui.Views.NewTicketPage"
+             x:Name="Page"
              x:DataType="vm:NewTicketViewModel"
              Style="{StaticResource Page}"
              Title="New ticket">
@@ -81,6 +82,32 @@
               <Editor Text="{Binding Description}" Placeholder="What happened, what did the customer expect, and since when?" HeightRequest="140" MaxLength="2000" SemanticProperties.Description="Description" />
             </Border>
             <Label Text="{Binding DescriptionError}" Style="{StaticResource Error}" IsVisible="{Binding ShowDescriptionError}" />
+          </VerticalStackLayout>
+
+          <!-- FilePicker: the browser's file dialog, the document picker on the other platforms. -->
+          <VerticalStackLayout Spacing="8">
+            <Label Text="Attachments" Style="{StaticResource FieldLabel}" />
+            <FlexLayout Wrap="Wrap" AlignItems="Center" BindableLayout.ItemsSource="{Binding Attachments}">
+              <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="core:Attachment">
+                  <Border Style="{StaticResource Pill}" Margin="0,0,8,8" Padding="10,4,4,4">
+                    <HorizontalStackLayout Spacing="6">
+                      <Label Text="{x:Static relay:Icons.Paperclip}" Style="{StaticResource Icon}" FontSize="14" />
+                      <Label Text="{Binding FileName}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                      <Label Text="{Binding SizeLabel}" Style="{StaticResource Muted}" FontSize="12" VerticalOptions="Center" />
+                      <Button Style="{StaticResource IconButton}" Padding="4" MinimumHeightRequest="0" MinimumWidthRequest="0"
+                              Command="{Binding BindingContext.RemoveAttachmentCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}"
+                              SemanticProperties.Description="{Binding FileName, StringFormat='Remove {0}'}">
+                        <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.X}" Size="14" /></Button.ImageSource>
+                      </Button>
+                    </HorizontalStackLayout>
+                  </Border>
+                </DataTemplate>
+              </BindableLayout.ItemTemplate>
+            </FlexLayout>
+            <Button Text="Attach a file" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" Command="{Binding AddAttachmentCommand}">
+              <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Paperclip}" Size="16" /></Button.ImageSource>
+            </Button>
           </VerticalStackLayout>
         </VerticalStackLayout>
       </Border>

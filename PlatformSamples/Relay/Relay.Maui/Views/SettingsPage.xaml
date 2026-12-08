@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:relay="clr-namespace:Relay.Maui"
+             xmlns:core="clr-namespace:Relay.Core;assembly=Relay.Core"
              xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
              x:Class="Relay.Maui.Views.SettingsPage"
              x:DataType="vm:SettingsViewModel"
@@ -133,6 +134,26 @@
               <Label Text="Phone" VerticalOptions="Center" />
             </HorizontalStackLayout>
             <Label Text="{Binding ChannelSummary}" Style="{StaticResource Muted}" FontSize="12" />
+          </VerticalStackLayout>
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- AppInfo, DeviceInfo and DeviceDisplay. -->
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="12">
+          <HorizontalStackLayout Spacing="8">
+            <Label Text="{x:Static relay:Icons.MonitorSmartphone}" Style="{StaticResource Icon}" />
+            <Label Text="This device" Style="{StaticResource SectionTitle}" />
+          </HorizontalStackLayout>
+          <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding EnvironmentDetails}">
+            <BindableLayout.ItemTemplate>
+              <DataTemplate x:DataType="core:EnvironmentDetail">
+                <Grid ColumnDefinitions="120,*" ColumnSpacing="12">
+                  <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
+                  <Label Grid.Column="1" Text="{Binding Value}" />
+                </Grid>
+              </DataTemplate>
+            </BindableLayout.ItemTemplate>
           </VerticalStackLayout>
         </VerticalStackLayout>
       </Border>

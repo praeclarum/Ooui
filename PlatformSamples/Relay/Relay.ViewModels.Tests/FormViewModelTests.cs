@@ -130,7 +130,7 @@ public sealed class FormViewModelTests
         var store = new SettingsService();
         var theme = new FakeTheme();
         var dialogs = new FakeDialogs();
-        var settings = new SettingsViewModel(store, theme, dialogs, new AgentService());
+        var settings = new SettingsViewModel(store, theme, dialogs, new AgentService(), new FakeEnvironment());
 
         settings.Theme = "Dark";
         Assert.AreEqual("Dark", theme.Applied);
@@ -143,5 +143,83 @@ public sealed class FormViewModelTests
         await settings.SaveCommand.ExecuteAsync(null);
         Assert.AreEqual("Dark", store.Current.Theme);
         Assert.IsFalse(settings.HasChanges);
+    }
+
+    [TestMethod]
+    public void SavedSettingsComeBackFromTheStore()
+    {
+        var store = new MemoryKeyValueStore();
+        var first = new SettingsService(store);
+        var changed = first.Current.Copy();
+        changed.Theme = "Dark";
+        changed.DigestTime = new TimeSpan(9, 15, 0);
+        changed.AutoCloseDays = 3;
+        changed.PhoneChannel = true;
+        first.Save(changed);
+
+        var restarted = new SettingsService(store);
+        Assert.AreEqual("Dark", restarted.Current.Theme);
+        Assert.AreEqual(new TimeSpan(9, 15, 0), restarted.Current.DigestTime);
+        Assert.AreEqual(3, restarted.Current.AutoCloseDays);
+        Assert.IsTrue(restarted.Current.PhoneChannel);
+
+        // A saved theme applies as soon as the settings page model exists, so the app starts in it.
+        var theme = new FakeTheme();
+        _ = new SettingsViewModel(restarted, theme, new FakeDialogs(), new AgentService(), new FakeEnvironment());
+        Assert.AreEqual("Dark", theme.Applied);
+    }
+
+    [TestMethod]
+    public async Task AttachmentsGoWithTheNewTicket()
+    {
+        var fixture = new Fixture();
+        var form = fixture.NewTicket();
+        fixture.Device.NextAttachment = new Attachment("invoice.pdf", "application/pdf", 48_300);
+        await form.AddAttachmentCommand.ExecuteAsync(null);
+        fixture.Device.NextAttachment = null;
+        await form.AddAttachmentCommand.ExecuteAsync(null);
+        Assert.AreEqual(1, form.Attachments.Count, "a cancelled pick adds nothing");
+        Assert.AreEqual("47.2 KB", form.Attachments[0].SizeLabel);
+
+        form.Subject = "Invoice shows the wrong VAT";
+        form.Customer = fixture.Customers.GetAll()[0];
+        form.Description = "See the attached invoice.";
+        await form.SubmitCommand.ExecuteAsync(null);
+
+        var created = fixture.Tickets.GetAll()[0];
+        Assert.AreEqual("invoice.pdf", created.Attachments.Single().FileName);
+        Assert.IsFalse(form.HasAttachments, "the form starts empty again");
+    }
+
+    [TestMethod]
+    public async Task ATicketCanBeCopiedSharedAndAnswered()
+    {
+        var fixture = new Fixture();
+        var detail = fixture.Detail();
+        var ticket = fixture.Tickets.Find(1042)!;
+        detail.Load(ticket);
+
+        await detail.CopyKeyCommand.ExecuteAsync(null);
+        await detail.ShareCommand.ExecuteAsync(null);
+        await detail.EmailCustomerCommand.ExecuteAsync(null);
+
+        StringAssert.StartsWith(fixture.Device.Calls[0], "copy:#1042 ");
+        Assert.AreEqual("share:#1042", fixture.Device.Calls[1]);
+        StringAssert.StartsWith(fixture.Device.Calls[2], $"email:{detail.CustomerEmail}:Re: ");
+        Assert.AreEqual("Copied #1042 to the clipboard.", detail.Notice);
+    }
+
+    [TestMethod]
+    public void TheInboxKnowsWhenTheDeviceIsOffline()
+    {
+        var fixture = new Fixture();
+        var inbox = fixture.Inbox();
+        var raised = false;
+        inbox.PropertyChanged += (_, args) => raised |= args.PropertyName == nameof(InboxViewModel.IsOffline);
+
+        fixture.Network.IsOnline = false;
+
+        Assert.IsTrue(inbox.IsOffline);
+        Assert.IsTrue(raised);
     }
 }

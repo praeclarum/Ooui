@@ -29,6 +29,15 @@
         </VisualStateGroupList>
       </VisualStateManager.VisualStateGroups>
 
+      <!-- Connectivity: shown while the browser (or device) is offline. -->
+      <Border Style="{StaticResource Card}" Padding="14,10" IsVisible="{Binding IsOffline}"
+              BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}">
+        <HorizontalStackLayout Spacing="10">
+          <Label Text="{x:Static relay:Icons.WifiOff}" Style="{StaticResource Icon}" />
+          <Label Text="You are offline. Changes stay on this device until the connection is back." FontAttributes="Bold" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+      </Border>
+
       <!-- Title and counters -->
       <VerticalStackLayout Spacing="14">
         <VerticalStackLayout Spacing="4">

@@ -41,4 +41,9 @@ public static class Icons
     public const string Minus = "\ue11c";
     public const string Check = "\ue06c";
     public const string Ticket = "\ue20f";
+    public const string Paperclip = "\ue12d";
+    public const string Copy = "\ue09e";
+    public const string Share = "\ue156";
+    public const string WifiOff = "\ue1af";
+    public const string MonitorSmartphone = "\ue3a2";
 }

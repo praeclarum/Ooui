@@ -38,8 +38,12 @@ public partial class InboxViewModel : ObservableObject
     [ObservableProperty]
     private bool isRefreshing;
 
-    public InboxViewModel(ITicketService tickets, ICustomerService customers, IAgentService agents, IDialogService dialogs, IRelayNavigator navigator, IClock clock)
+    readonly INetworkStatus network;
+
+    public InboxViewModel(ITicketService tickets, ICustomerService customers, IAgentService agents, IDialogService dialogs, IRelayNavigator navigator, IClock clock, INetworkStatus network)
     {
+        this.network = network;
+        network.Changed += (_, _) => OnPropertyChanged(nameof(IsOffline));
         this.tickets = tickets;
         this.customers = customers;
         this.agents = agents;
@@ -66,6 +70,9 @@ public partial class InboxViewModel : ObservableObject
     public int UrgentCount => tickets.GetAll().Count(ticket => ticket.Status != TicketStatus.Resolved && ticket.Priority == TicketPriority.Urgent);
     public int OverdueCount => tickets.GetAll().Count(ticket => ticket.Status != TicketStatus.Resolved && ticket.DueAt < clock.Now);
     public int UnassignedCount => tickets.GetAll().Count(ticket => ticket.Status != TicketStatus.Resolved && ticket.AssigneeId is null);
+
+    /// <summary>Shown as a banner: tickets stay on this device until the connection is back.</summary>
+    public bool IsOffline => !network.IsOnline;
 
     public IReadOnlyList<int> SelectedNumbers => selected;
     public bool HasSelection => selected.Count > 0;

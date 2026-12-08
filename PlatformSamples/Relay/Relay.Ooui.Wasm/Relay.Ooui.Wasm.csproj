@@ -15,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Ooui.Maui\Ooui.Maui.csproj" />
+    <ProjectReference Include="..\..\..\Ooui.Maui.Essentials\Ooui.Maui.Essentials.csproj" />
     <ProjectReference Include="..\Relay.Maui\Relay.Maui.csproj" />
   </ItemGroup>
   <ItemGroup>

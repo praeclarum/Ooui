@@ -18,6 +18,10 @@ public static class RelayAppServices
         services.TryAddSingleton<IDialogService, MauiDialogService>();
         services.TryAddSingleton<IThemeService, MauiThemeService>();
         services.TryAddSingleton<IRelayNavigator, RelayNavigator>();
+        services.TryAddSingleton<IDeviceServices, MauiDeviceServices>();
+        services.TryAddSingleton<INetworkStatus, MauiNetworkStatus>();
+        services.TryAddSingleton<IAppEnvironment, MauiAppEnvironment>();
+        services.TryAddSingleton<IKeyValueStore, PreferencesKeyValueStore>();
 
         services.TryAddSingleton<InboxViewModel>();
         services.TryAddSingleton<NewTicketViewModel>();

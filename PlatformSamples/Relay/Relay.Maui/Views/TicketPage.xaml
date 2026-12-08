@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:relay="clr-namespace:Relay.Maui"
              xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
+             xmlns:core="clr-namespace:Relay.Core;assembly=Relay.Core"
              x:Class="Relay.Maui.Views.TicketPage"
              x:DataType="vm:TicketDetailViewModel"
              Style="{StaticResource Page}"
@@ -28,7 +29,7 @@
       </VisualStateManager.VisualStateGroups>
 
       <!-- Header -->
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
         <Button Style="{StaticResource IconButton}" Command="{Binding BackCommand}" SemanticProperties.Description="Back">
           <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.ArrowLeft}" Size="18" /></Button.ImageSource>
         </Button>
@@ -36,13 +37,21 @@
           <Label Text="{Binding Title}" Style="{StaticResource Muted}" FontAttributes="Bold" />
           <Label Text="{Binding Opened}" Style="{StaticResource Muted}" FontSize="12" />
         </VerticalStackLayout>
-        <Button Grid.Column="2" Text="Delete" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}">
+        <Button Grid.Column="2" Style="{StaticResource IconButton}" Command="{Binding CopyKeyCommand}" SemanticProperties.Description="Copy ticket" ToolTipProperties.Text="Copy number and subject">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Copy}" Size="18" /></Button.ImageSource>
+        </Button>
+        <Button Grid.Column="3" Style="{StaticResource IconButton}" Command="{Binding ShareCommand}" SemanticProperties.Description="Share ticket" ToolTipProperties.Text="Share">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Share}" Size="18" /></Button.ImageSource>
+        </Button>
+        <Button Grid.Column="4" Text="Delete" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}">
           <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Trash}" Size="16" /></Button.ImageSource>
         </Button>
-        <Button Grid.Column="3" Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding HasChanges}">
+        <Button Grid.Column="5" Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding HasChanges}">
           <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Save}" Size="16" /></Button.ImageSource>
         </Button>
       </Grid>
+
+      <Label Text="{Binding Notice}" IsVisible="{Binding HasNotice}" Style="{StaticResource Muted}" FontAttributes="Bold" SemanticProperties.Description="Status" />
 
       <Grid x:Name="Columns" ColumnDefinitions="*,320" ColumnSpacing="20" RowSpacing="20">
         <!-- Conversation -->
@@ -53,6 +62,23 @@
               <Entry Text="{Binding Subject}" FontSize="18" FontAttributes="Bold" HeightRequest="46" SemanticProperties.Description="Subject" />
             </Border>
             <Label Text="{Binding SubjectError}" Style="{StaticResource Error}" IsVisible="{Binding SubjectError, Converter={StaticResource HasText}}" />
+          </VerticalStackLayout>
+
+          <VerticalStackLayout Spacing="8" IsVisible="{Binding HasAttachments}">
+            <Label Text="Attachments" Style="{StaticResource SectionTitle}" />
+            <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Attachments}">
+              <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="core:Attachment">
+                  <Border Style="{StaticResource Pill}" Margin="0,0,8,8" Padding="10,6">
+                    <HorizontalStackLayout Spacing="6">
+                      <Label Text="{x:Static relay:Icons.Paperclip}" Style="{StaticResource Icon}" FontSize="14" />
+                      <Label Text="{Binding FileName}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                      <Label Text="{Binding SizeLabel}" Style="{StaticResource Muted}" FontSize="12" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                  </Border>
+                </DataTemplate>
+              </BindableLayout.ItemTemplate>
+            </FlexLayout>
           </VerticalStackLayout>
 
           <Label Text="Conversation" Style="{StaticResource SectionTitle}" />

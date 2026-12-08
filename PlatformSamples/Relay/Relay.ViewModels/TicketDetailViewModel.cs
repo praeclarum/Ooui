@@ -20,6 +20,7 @@ public partial class TicketDetailViewModel : ObservableObject
     readonly IDialogService dialogs;
     readonly IRelayNavigator navigator;
     readonly IClock clock;
+    readonly IDeviceServices device;
     Ticket? ticket;
     bool loading;
 
@@ -41,8 +42,11 @@ public partial class TicketDetailViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SendReplyCommand))]
     private bool isSending;
 
-    public TicketDetailViewModel(ITicketService tickets, ICustomerService customers, IAgentService agents, IDialogService dialogs, IRelayNavigator navigator, IClock clock)
+    [ObservableProperty] private string notice = string.Empty;
+
+    public TicketDetailViewModel(ITicketService tickets, ICustomerService customers, IAgentService agents, IDialogService dialogs, IRelayNavigator navigator, IClock clock, IDeviceServices device)
     {
+        this.device = device;
         this.tickets = tickets;
         this.customers = customers;
         this.agents = agents;
@@ -57,6 +61,9 @@ public partial class TicketDetailViewModel : ObservableObject
     public ObservableCollection<MessageViewModel> Messages { get; } = [];
 
     public string Key => ticket?.Key ?? string.Empty;
+    public IReadOnlyList<Attachment> Attachments => ticket?.Attachments ?? [];
+    public bool HasAttachments => Attachments.Count > 0;
+    public bool HasNotice => Notice.Length > 0;
     public string Title => ticket is null ? string.Empty : $"{ticket.Key} · {ticket.Category}";
     public Customer? Customer => customers.Find(ticket?.CustomerId);
     public string CustomerName => Customer?.Name ?? string.Empty;
@@ -98,9 +105,39 @@ public partial class TicketDetailViewModel : ObservableObject
         NotifyCustomer = value.NotifyCustomer;
         EstimatedHours = value.EstimatedHours;
         Reply = string.Empty;
+        Notice = string.Empty;
         loading = false;
         RefreshMessages();
         OnPropertyChanged(string.Empty);
+    }
+
+    partial void OnNoticeChanged(string value) => OnPropertyChanged(nameof(HasNotice));
+
+    /// <summary>A plain-text summary to paste into chat or a mail: number, subject, customer.</summary>
+    public string ShareText => ticket is null ? string.Empty : $"{ticket.Key} {ticket.Subject} ({CustomerName}, {CustomerCompany})";
+
+    [RelayCommand]
+    async Task CopyKey()
+    {
+        if (ticket is null)
+            return;
+        await device.CopyAsync(ShareText);
+        Notice = $"Copied {ticket.Key} to the clipboard.";
+    }
+
+    [RelayCommand]
+    async Task Share()
+    {
+        if (ticket is null)
+            return;
+        await device.ShareAsync(ticket.Key, ShareText, null);
+    }
+
+    [RelayCommand]
+    async Task EmailCustomer()
+    {
+        if (ticket is not null && CustomerEmail.Length > 0)
+            await device.EmailAsync(CustomerEmail, $"Re: {ticket.Subject} [{ticket.Key}]");
     }
 
     int AssigneeIndexOf(string? agentId)
