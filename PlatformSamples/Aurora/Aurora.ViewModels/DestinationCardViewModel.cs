@@ -18,14 +18,12 @@ public partial class DestinationCardViewModel : ObservableObject
         this.favorites.Changed += (_, _) =>
         {
             OnPropertyChanged(nameof(IsFavorite));
-            OnPropertyChanged(nameof(FavoriteIcon));
             OnPropertyChanged(nameof(FavoriteLabel));
         };
     }
 
     public Destination Destination { get; }
     public bool IsFavorite => favorites.IsFavorite(Destination.Id);
-    public string FavoriteIcon => IsFavorite ? "♥" : "♡";
     public string FavoriteLabel => IsFavorite ? "Saved" : "Save";
     public string ImageUrl => Destination.Image;
     public string Category => Destination.Categories.FirstOrDefault() ?? "Escape";

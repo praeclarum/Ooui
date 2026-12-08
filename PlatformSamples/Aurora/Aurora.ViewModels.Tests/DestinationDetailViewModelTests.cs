@@ -30,7 +30,7 @@ public sealed class DestinationDetailViewModelTests
 
         viewModel.ToggleFavoriteCommand.Execute(null);
         Assert.IsTrue(favorites.IsFavorite("kyoto"));
-        Assert.AreEqual("♥ Saved", viewModel.FavoriteButtonText);
+        Assert.AreEqual("Saved", viewModel.FavoriteButtonText);
 
         viewModel.ToggleSavedCommand.Execute(null);
         Assert.AreEqual(new("kyoto", 4, 6, true), trips.Current);

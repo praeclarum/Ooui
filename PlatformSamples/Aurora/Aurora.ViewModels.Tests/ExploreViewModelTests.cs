@@ -58,7 +58,7 @@ public sealed class ExploreViewModelTests
         var card = viewModel.Destinations.Single(card => card.Destination.Id == "kyoto");
         card.ToggleFavoriteCommand.Execute(null);
         Assert.IsTrue(card.IsFavorite);
-        Assert.AreEqual("♥", card.FavoriteIcon);
+        Assert.IsTrue(card.IsFavorite);
         Assert.AreEqual("1", viewModel.FavoriteCount);
 
         viewModel.ToggleFavoritesCommand.Execute(null);

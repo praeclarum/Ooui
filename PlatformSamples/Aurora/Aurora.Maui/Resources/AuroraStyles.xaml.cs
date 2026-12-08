@@ -8,6 +8,7 @@ public partial class AuroraStyles : ResourceDictionary
     public AuroraStyles()
     {
         Add("RelativeImageSource", new RelativeImageSourceConverter());
+        Add("IconGlyph", new IconConverter());
         this.LoadFromXaml(typeof(AuroraStyles));
     }
 }

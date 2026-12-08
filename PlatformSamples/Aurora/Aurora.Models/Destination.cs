@@ -18,6 +18,7 @@ public sealed record Destination(
     IReadOnlyList<Experience> Experiences,
     IReadOnlyList<ItineraryDay> Itinerary);
 
+/// <param name="Icon">The name of an icon, such as "waves"; the views turn it into a glyph.</param>
 public sealed record Experience(string Name, string Detail, string Icon);
 
 public sealed record ItineraryDay(string Title, string Detail, string Image);

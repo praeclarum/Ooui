@@ -8,50 +8,74 @@
   <Color x:Key="Cream">#F7F5EF</Color>
   <Color x:Key="Paper">#FFFEFA</Color>
   <Color x:Key="Ink">#19382F</Color>
-  <Color x:Key="Muted">#718077</Color>
+  <Color x:Key="Muted">#5A6A61</Color>
   <Color x:Key="Line">#E4E8DF</Color>
-  <Color x:Key="Clay">#B85C38</Color>
+  <Color x:Key="Clay">#A0502F</Color>
   <Color x:Key="Peach">#F4E4D8</Color>
 
   <Shadow x:Key="CardShadow" Brush="#173F35" Opacity="0.12" Radius="22" Offset="0,8" />
   <Shadow x:Key="FloatingShadow" Brush="#173F35" Opacity="0.2" Radius="32" Offset="0,12" />
+
+  <x:String x:Key="SerifFont">Fraunces</x:String>
+  <x:String x:Key="SansFont">DMSans</x:String>
+
+  <!-- Implicit styles give unstyled text the app's sans serif; keyed text styles below set it themselves. -->
+  <Style TargetType="Label">
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+    <Setter Property="TextColor" Value="{StaticResource Ink}" />
+  </Style>
+  <Style TargetType="SearchBar">
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+  </Style>
+  <Style x:Key="Icon" TargetType="Label">
+    <Setter Property="FontFamily" Value="Lucide" />
+    <Setter Property="TextColor" Value="{StaticResource Clay}" />
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="VerticalOptions" Value="Center" />
+  </Style>
 
   <Style x:Key="Page" TargetType="ContentPage">
     <Setter Property="BackgroundColor" Value="{StaticResource Cream}" />
   </Style>
   <Style x:Key="Brand" TargetType="Label">
     <Setter Property="TextColor" Value="{StaticResource Forest}" />
-    <Setter Property="FontFamily" Value="Georgia" />
+    <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
     <Setter Property="FontSize" Value="30" />
     <Setter Property="FontAttributes" Value="Bold" />
+    <Setter Property="CharacterSpacing" Value="-0.5" />
   </Style>
   <Style x:Key="Eyebrow" TargetType="Label">
     <Setter Property="TextColor" Value="{StaticResource Clay}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="FontAttributes" Value="Bold" />
-    <Setter Property="CharacterSpacing" Value="2.2" />
+    <Setter Property="CharacterSpacing" Value="2" />
   </Style>
   <Style x:Key="Title" TargetType="Label">
     <Setter Property="TextColor" Value="{StaticResource Ink}" />
-    <Setter Property="FontFamily" Value="Georgia" />
-    <Setter Property="FontSize" Value="34" />
-    <Setter Property="LineHeight" Value="1.12" />
+    <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+    <Setter Property="FontSize" Value="36" />
+    <Setter Property="LineHeight" Value="1.1" />
+    <Setter Property="CharacterSpacing" Value="-0.4" />
   </Style>
   <Style x:Key="HeroTitle" TargetType="Label">
     <Setter Property="TextColor" Value="White" />
-    <Setter Property="FontFamily" Value="Georgia" />
-    <Setter Property="FontSize" Value="48" />
-    <Setter Property="LineHeight" Value="1.05" />
+    <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+    <Setter Property="FontSize" Value="58" />
+    <Setter Property="LineHeight" Value="1.02" />
+    <Setter Property="CharacterSpacing" Value="-1" />
   </Style>
   <Style x:Key="Body" TargetType="Label">
     <Setter Property="TextColor" Value="{StaticResource Muted}" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="LineHeight" Value="1.55" />
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="LineHeight" Value="1.6" />
   </Style>
   <Style x:Key="Small" TargetType="Label">
     <Setter Property="TextColor" Value="{StaticResource Muted}" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="1.4" />
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="LineHeight" Value="1.45" />
   </Style>
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="BackgroundColor" Value="{StaticResource Paper}" />
@@ -63,10 +87,11 @@
     </Setter>
   </Style>
   <Style x:Key="PrimaryButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
     <Setter Property="BackgroundColor" Value="{StaticResource Forest}" />
     <Setter Property="TextColor" Value="White" />
     <Setter Property="CornerRadius" Value="24" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="FontAttributes" Value="Bold" />
     <Setter Property="HeightRequest" Value="48" />
     <Setter Property="Padding" Value="22,0" />
@@ -91,12 +116,13 @@
     </Setter>
   </Style>
   <Style x:Key="LightButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
     <Setter Property="BackgroundColor" Value="{StaticResource Cream}" />
     <Setter Property="TextColor" Value="{StaticResource Forest}" />
     <Setter Property="BorderColor" Value="{StaticResource Line}" />
     <Setter Property="BorderWidth" Value="1" />
     <Setter Property="CornerRadius" Value="22" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="HeightRequest" Value="44" />
     <Setter Property="Padding" Value="18,0" />
     <Setter Property="HorizontalOptions" Value="Start" />
@@ -121,6 +147,7 @@
     </Setter>
   </Style>
   <Style x:Key="IconButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
     <Setter Property="BackgroundColor" Value="{StaticResource Paper}" />
     <Setter Property="TextColor" Value="{StaticResource Forest}" />
     <Setter Property="CornerRadius" Value="19" />
@@ -145,5 +172,16 @@
         </VisualStateGroup>
       </VisualStateGroupList>
     </Setter>
+  </Style>
+  <!-- Buttons with the Lucide arrow-up-right after the text (U+E04D, see Icons.ArrowUpRight). -->
+  <Style x:Key="PrimaryArrowButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+    <Setter Property="ContentLayout" Value="Right,8" />
+    <Setter Property="ImageSource">
+      <Setter.Value><FontImageSource FontFamily="Lucide" Glyph="&#xe04d;" Size="16" /></Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="CreamArrowButton" TargetType="Button" BasedOn="{StaticResource PrimaryArrowButton}">
+    <Setter Property="BackgroundColor" Value="{StaticResource Cream}" />
+    <Setter Property="TextColor" Value="{StaticResource Forest}" />
   </Style>
 </ResourceDictionary>

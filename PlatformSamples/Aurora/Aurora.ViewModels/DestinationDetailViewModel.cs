@@ -39,7 +39,7 @@ public partial class DestinationDetailViewModel : ObservableObject
         RefreshDetails();
     }
 
-    public string FavoriteButtonText => IsFavorite ? "♥ Saved" : "♡ Save journey";
+    public string FavoriteButtonText => IsFavorite ? "Saved" : "Save journey";
     public string PlannerButtonText => IsSaved ? "✓ Added to your plans" : "Plan this journey";
     public string TotalPrice => Destination is null ? string.Empty : $"From €{Destination.Price * Travelers:N0}";
     public string TravelerSummary => Destination is null ? string.Empty : $"{Travelers} {(Travelers == 1 ? "traveller" : "travellers")} · {Destination.Duration}";
