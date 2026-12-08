@@ -671,9 +671,23 @@ namespace Ooui
 
         static void Error (string message, Exception ex)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine ("{0}: {1}", message, ex);
-            Console.ResetColor ();
+            // The browser console has no colors: setting one throws PlatformNotSupportedException there,
+            // which used to replace the real exception.
+            var colored = TrySetErrorColor ();
+            Console.Error.WriteLine ("{0}: {1}", message, ex);
+            if (colored)
+                Console.ResetColor ();
+        }
+
+        static bool TrySetErrorColor ()
+        {
+            try {
+                Console.ForegroundColor = ConsoleColor.Red;
+                return true;
+            }
+            catch (PlatformNotSupportedException) {
+                return false;
+            }
         }
 
         static readonly Dictionary<string, WebAssemblySession> globalElementSessions = new Dictionary<string, WebAssemblySession> ();
