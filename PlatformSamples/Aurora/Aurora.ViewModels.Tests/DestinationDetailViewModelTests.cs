@@ -5,6 +5,11 @@ namespace Aurora.ViewModels.Tests;
 [TestClass]
 public sealed class DestinationDetailViewModelTests
 {
+    // Prices use the current culture's group separator; pin the culture the expectations were written in,
+    // so the test passes on an en-US build agent too.
+    [TestInitialize]
+    public void UseGermanCulture() => System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+
     [TestMethod]
     public async Task FavoriteTravelersAndPlanStayInTheirServices()
     {
