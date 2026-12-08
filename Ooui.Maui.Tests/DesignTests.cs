@@ -168,6 +168,27 @@ public sealed class DesignTests
     }
 
     [TestMethod]
+    public void LabelsKeepLineBreaksAndTruncateLikeMaui()
+    {
+        var (context, scope) = CreateContext();
+        using (scope)
+        {
+            var label = new Label { Text = "Go somewhere\nthat moves you." };
+            var span = (Span)label.ToOouiElement(context);
+            Assert.AreEqual("pre-line", span.Style["white-space"]);
+
+            label.LineBreakMode = LineBreakMode.TailTruncation;
+            Assert.AreEqual("pre", span.Style["white-space"]);
+            Assert.AreEqual("ellipsis", span.Style["text-overflow"]);
+
+            label.LineBreakMode = LineBreakMode.WordWrap;
+            label.MaxLines = 2;
+            Assert.AreEqual("-webkit-box", span.Style.Display);
+            Assert.AreEqual(2, span.Style["-webkit-line-clamp"]);
+        }
+    }
+
+    [TestMethod]
     public void RemovedStyleValueIsClearedNotInherited()
     {
         var div = new Div();

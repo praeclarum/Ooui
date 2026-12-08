@@ -15,6 +15,8 @@ public class LabelHandler : OouiViewHandler<ILabel, Span>, ILabelHandler
             [nameof(ILabel.LineHeight)] = MapLineHeight,
             [nameof(ILabel.Padding)] = MapPadding,
             [nameof(ILabel.TextDecorations)] = MapTextDecorations,
+            [nameof(Microsoft.Maui.Controls.Label.LineBreakMode)] = MapLineBreakMode,
+            [nameof(Microsoft.Maui.Controls.Label.MaxLines)] = MapLineBreakMode,
         };
 
     public LabelHandler() : base(Mapper) { }
@@ -46,6 +48,29 @@ public class LabelHandler : OouiViewHandler<ILabel, Span>, ILabelHandler
         handler.PlatformView.Style.LineHeight = label.LineHeight >= 0 ? label.LineHeight : null;
 
     public static void MapPadding(LabelHandler handler, ILabel label) => OouiStyle.SetThickness(handler.PlatformView.Style, label.Padding);
+
+    /// <summary>
+    /// Wrapping keeps the line breaks of the text, as MAUI does; the truncation modes end the single line with an
+    /// ellipsis (head and middle truncation are shown as tail truncation); <c>MaxLines</c> clamps wrapped text.
+    /// </summary>
+    public static void MapLineBreakMode(LabelHandler handler, ILabel label)
+    {
+        var mode = (label as Microsoft.Maui.Controls.Label)?.LineBreakMode ?? LineBreakMode.WordWrap;
+        var maxLines = (label as Microsoft.Maui.Controls.Label)?.MaxLines ?? -1;
+        var style = handler.PlatformView.Style;
+        var truncate = mode is LineBreakMode.HeadTruncation or LineBreakMode.MiddleTruncation or LineBreakMode.TailTruncation;
+        var wraps = mode is LineBreakMode.WordWrap or LineBreakMode.CharacterWrap;
+        var clamp = wraps && maxLines > 0;
+
+        style["white-space"] = wraps ? "pre-line" : "pre";
+        style["overflow-wrap"] = mode == LineBreakMode.WordWrap ? "break-word" : null;
+        style["word-break"] = mode == LineBreakMode.CharacterWrap ? "break-all" : null;
+        style["overflow"] = truncate || clamp ? "hidden" : null;
+        style["text-overflow"] = truncate ? "ellipsis" : null;
+        style["-webkit-line-clamp"] = clamp ? maxLines : null;
+        style["-webkit-box-orient"] = clamp ? "vertical" : null;
+        OouiStyle.SetDisplay(handler.PlatformView, clamp ? "-webkit-box" : "block");
+    }
 
     public static void MapTextDecorations(LabelHandler handler, ILabel label) =>
         handler.PlatformView.Style.TextDecoration = label.TextDecorations switch
