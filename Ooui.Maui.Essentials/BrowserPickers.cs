@@ -19,14 +19,33 @@ sealed class BrowserFilePicker(IBrowserHost host) : IFilePicker
 
     async Task<IReadOnlyList<FileResult>> PickAsync(PickOptions? options, bool multiple)
     {
-        var files = await host.PickFilesAsync(Accept(options?.FileTypes), multiple, capture: null);
+        var files = await host.PickFilesAsync(Accept(options), multiple, capture: null);
         return files.Select(BrowserFiles.Save).ToArray();
     }
 
     /// <summary>
-    /// The input's accept attribute. A file type can list values for <see cref="OouiDevicePlatform.Browser"/>;
-    /// without them the browser understands the extensions (WinUI, ".pdf") and MIME types (Android,
-    /// "application/pdf") listed for the other platforms, so those are used.
+    /// The input's accept attribute: the types of <see cref="BrowserPickOptions"/>, or those of
+    /// <see cref="PickOptions.FileTypes"/> where MAUI lets them be created.
+    /// </summary>
+    internal static string Accept(PickOptions? options)
+    {
+        if (options is BrowserPickOptions browser)
+            return Join(browser.BrowserFileTypes);
+        try
+        {
+            return Accept(options?.FileTypes);
+        }
+        catch (TypeInitializationException)
+        {
+            // MAUI 11's non-platform build cannot initialize FilePickerFileType at all (see BrowserPickOptions).
+            return "";
+        }
+    }
+
+    /// <summary>
+    /// A file type can list values for <see cref="OouiDevicePlatform.Browser"/>; without them the browser
+    /// understands the extensions (WinUI, ".pdf") and MIME types (Android, "application/pdf") listed for the other
+    /// platforms, so those are used.
     /// </summary>
     internal static string Accept(FilePickerFileType? types)
     {
@@ -42,6 +61,11 @@ sealed class BrowserFilePicker(IBrowserHost host) : IFilePicker
             // No values for the browser.
         }
         values ??= AllPlatformValues(types);
+        return Join(values);
+    }
+
+    internal static string Join(IEnumerable<string> values)
+    {
         var tokens = new List<string>();
         foreach (var raw in values)
         {
@@ -70,6 +94,26 @@ sealed class BrowserFilePicker(IBrowserHost host) : IFilePicker
             ? all.Values.SelectMany(list => list ?? [])
             : [];
     }
+}
+
+/// <summary>
+/// Pick options with the file types for the browser's file dialog: extensions (".pdf") and MIME types
+/// ("application/pdf", "image/*"). MAUI 11's own <see cref="FilePickerFileType"/> cannot be used outside its
+/// platform builds (its predefined types throw while the class is set up, which breaks the whole class), so
+/// browser code passes these instead:
+/// <code>
+/// var options = OperatingSystem.IsBrowser()
+///     ? new BrowserPickOptions(".pdf", "image/*")
+///     : new PickOptions { FileTypes = myFileTypes };
+/// </code>
+/// </summary>
+public class BrowserPickOptions : PickOptions
+{
+    public BrowserPickOptions(params string[] browserFileTypes) =>
+        BrowserFileTypes = browserFileTypes.ToList();
+
+    /// <summary>Extensions and MIME types the dialog offers; empty means any file.</summary>
+    public IList<string> BrowserFileTypes { get; }
 }
 
 /// <summary>

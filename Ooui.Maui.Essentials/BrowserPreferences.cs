@@ -81,18 +81,18 @@ sealed class BrowserPreferences : IPreferences
     static T Read<T>(string text)
     {
         var type = typeof(T);
-        object value =
-            type == typeof(string) ? text :
-            type == typeof(bool) ? bool.Parse(text) :
-            type == typeof(int) ? int.Parse(text, CultureInfo.InvariantCulture) :
-            type == typeof(long) ? long.Parse(text, CultureInfo.InvariantCulture) :
-            type == typeof(short) ? short.Parse(text, CultureInfo.InvariantCulture) :
-            type == typeof(float) ? float.Parse(text, CultureInfo.InvariantCulture) :
-            type == typeof(double) ? double.Parse(text, CultureInfo.InvariantCulture) :
-            type == typeof(decimal) ? decimal.Parse(text, CultureInfo.InvariantCulture) :
-            type == typeof(DateTime) ? DateTime.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind) :
-            type == typeof(DateTimeOffset) ? DateTimeOffset.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind) :
-            throw Unsupported(type);
+        object value;
+        if (type == typeof(string)) value = text;
+        else if (type == typeof(bool)) value = bool.Parse(text);
+        else if (type == typeof(int)) value = int.Parse(text, CultureInfo.InvariantCulture);
+        else if (type == typeof(long)) value = long.Parse(text, CultureInfo.InvariantCulture);
+        else if (type == typeof(short)) value = short.Parse(text, CultureInfo.InvariantCulture);
+        else if (type == typeof(float)) value = float.Parse(text, CultureInfo.InvariantCulture);
+        else if (type == typeof(double)) value = double.Parse(text, CultureInfo.InvariantCulture);
+        else if (type == typeof(decimal)) value = decimal.Parse(text, CultureInfo.InvariantCulture);
+        else if (type == typeof(DateTime)) value = DateTime.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        else if (type == typeof(DateTimeOffset)) value = DateTimeOffset.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        else throw Unsupported(type);
         return (T)value;
     }
 

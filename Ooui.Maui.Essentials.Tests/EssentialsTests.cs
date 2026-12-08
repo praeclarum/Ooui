@@ -126,26 +126,19 @@ public sealed class PreferencesTests
 [TestClass]
 public sealed class PickerTests
 {
-    static FilePickerFileType PdfType() => new(new Dictionary<DevicePlatform, IEnumerable<string>>
-    {
-        [DevicePlatform.WinUI] = [".pdf"],
-        [DevicePlatform.Android] = ["application/pdf"],
-        [DevicePlatform.iOS] = ["com.adobe.pdf"],
-    });
-
     [TestMethod]
     public void AcceptUsesWhatABrowserUnderstands()
     {
-        new FakeBrowserHost().InstallForTest();
-        Assert.AreEqual(".pdf,application/pdf", BrowserFilePicker.Accept(PdfType()));
-        Assert.AreEqual("", BrowserFilePicker.Accept(null));
+        Assert.AreEqual(".pdf,application/pdf,.csv", BrowserFilePicker.Accept(new BrowserPickOptions(".pdf", "application/pdf", "csv", "com.adobe.pdf", ".PDF")));
+        Assert.AreEqual("", BrowserFilePicker.Accept((PickOptions?)null));
+        Assert.AreEqual("", BrowserFilePicker.Accept(PickOptions.Default));
+    }
 
-        var browserOnly = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
-        {
-            [OouiDevicePlatform.Browser] = [".csv", "text/csv"],
-            [DevicePlatform.WinUI] = [".xlsx"],
-        });
-        Assert.AreEqual(".csv,text/csv", BrowserFilePicker.Accept(browserOnly));
+    [TestMethod]
+    public void MauisOwnFileTypesCannotBeMadeOutsideItsPlatformBuilds()
+    {
+        // The reason for BrowserPickOptions. When a MAUI release fixes this, Accept(FilePickerFileType) takes over.
+        Assert.ThrowsExactly<TypeInitializationException>(() => new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>()));
     }
 
     [TestMethod]
@@ -154,7 +147,7 @@ public sealed class PickerTests
         var host = new FakeBrowserHost().InstallForTest();
         host.NextPick = [new PickedFile("report.pdf", "application/pdf", Encoding.UTF8.GetBytes("%PDF-1.7"))];
 
-        var result = await FilePicker.Default.PickAsync(new PickOptions { FileTypes = PdfType() });
+        var result = await FilePicker.Default.PickAsync(new BrowserPickOptions(".pdf", "application/pdf"));
 
         Assert.IsNotNull(result);
         Assert.AreEqual("report.pdf", result.FileName);
