@@ -32,12 +32,14 @@ public partial class ExploreViewModel : ObservableObject
         cards = destinations.GetAll().ToDictionary(
             destination => destination.Id,
             destination => new DestinationCardViewModel(destination, favorites, navigator));
+        CategoryChips = Categories.Select(name => new CategoryChipViewModel(name) { IsSelected = name == SelectedCategory }).ToArray();
         favorites.Changed += (_, _) => Refresh();
         Refresh();
     }
 
     public string HeroImage => "images/lofoten.webp";
     public IReadOnlyList<string> Categories { get; } = ["All", "Nature", "Culture", "Hiking", "Food", "Ocean", "Wellness"];
+    public IReadOnlyList<CategoryChipViewModel> CategoryChips { get; }
     public ObservableCollection<DestinationCardViewModel> Destinations { get; } = [];
     public string FavoriteCount => favorites.Count.ToString();
     public string FavoritesLabel => $"Saved · {FavoriteCount}";
@@ -50,7 +52,12 @@ public partial class ExploreViewModel : ObservableObject
         : "Try another search or explore all of our journeys.";
     public string ResultSummary => $"{Destinations.Count} thoughtfully paced {(Destinations.Count == 1 ? "journey" : "journeys")}";
 
-    partial void OnSelectedCategoryChanged(string value) => Refresh();
+    partial void OnSelectedCategoryChanged(string value)
+    {
+        foreach (var chip in CategoryChips)
+            chip.IsSelected = chip.Name == value;
+        Refresh();
+    }
     partial void OnQueryChanged(string value) => Refresh();
     partial void OnFavoritesOnlyChanged(bool value) => Refresh();
 

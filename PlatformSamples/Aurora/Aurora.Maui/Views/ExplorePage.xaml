@@ -78,14 +78,22 @@
         </HorizontalStackLayout>
         <Label Text="What are you in the mood for?" Style="{StaticResource Title}" SemanticProperties.HeadingLevel="Level2" />
         <Label Text="Not just a destination. A feeling you want to take home." Style="{StaticResource Body}" />
-        <CollectionView ItemsSource="{Binding Categories}" SelectionMode="None" HeightRequest="56" AutomationId="categories">
-          <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" /></CollectionView.ItemsLayout>
-          <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="x:String">
-              <Button Text="{Binding .}" Style="{StaticResource LightButton}" Command="{Binding BindingContext.SelectCategoryCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" HeightRequest="38" CornerRadius="19" />
+        <!-- The chips wrap instead of scrolling sideways; the active category is filled. -->
+        <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding CategoryChips}" AutomationId="categories">
+          <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="vm:CategoryChipViewModel">
+              <Button Text="{Binding Name}" Style="{StaticResource LightButton}" Command="{Binding BindingContext.SelectCategoryCommand, Source={x:Reference Page}}" CommandParameter="{Binding Name}" HeightRequest="38" CornerRadius="19" Margin="0,0,8,8">
+                <Button.Triggers>
+                  <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{StaticResource Forest}" />
+                    <Setter Property="TextColor" Value="White" />
+                    <Setter Property="BorderColor" Value="{StaticResource Forest}" />
+                  </DataTrigger>
+                </Button.Triggers>
+              </Button>
             </DataTemplate>
-          </CollectionView.ItemTemplate>
-        </CollectionView>
+          </BindableLayout.ItemTemplate>
+        </FlexLayout>
         <Border BackgroundColor="{StaticResource Paper}" Stroke="{StaticResource Line}" StrokeThickness="1" Padding="18,4" AutomationId="search-panel">
           <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">

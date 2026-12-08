@@ -42,12 +42,14 @@ public sealed class ExploreViewModelTests
         viewModel.SelectCategoryCommand.Execute("Hiking");
         Assert.HasCount(2, viewModel.Destinations);
         Assert.IsTrue(viewModel.Destinations.All(card => card.Destination.Categories.Contains("Hiking")));
+        Assert.AreEqual("Hiking", viewModel.CategoryChips.Single(chip => chip.IsSelected).Name);
 
         viewModel.Query = "Kyoto";
         viewModel.ToggleFavoritesCommand.Execute(null);
         viewModel.ClearFiltersCommand.Execute(null);
         Assert.HasCount(6, viewModel.Destinations);
         Assert.AreEqual("All", viewModel.SelectedCategory);
+        Assert.AreEqual("All", viewModel.CategoryChips.Single(chip => chip.IsSelected).Name);
         Assert.AreEqual(string.Empty, viewModel.Query);
         Assert.IsFalse(viewModel.FavoritesOnly);
     }
