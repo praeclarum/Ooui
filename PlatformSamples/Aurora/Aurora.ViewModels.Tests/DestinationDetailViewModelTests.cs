@@ -24,7 +24,10 @@ public sealed class DestinationDetailViewModelTests
         Assert.AreEqual("2 travellers · 6 days", viewModel.TravelerSummary);
         Assert.HasCount(3, viewModel.Journey);
 
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
         viewModel.Travelers = 4;
+        CollectionAssert.Contains(changed, nameof(viewModel.TravelerSummary), "The summary next to the stepper has to update.");
         Assert.AreEqual("From €7.560", viewModel.TotalPrice);
         Assert.AreEqual("4 travellers · 6 days", viewModel.TravelerSummary);
 

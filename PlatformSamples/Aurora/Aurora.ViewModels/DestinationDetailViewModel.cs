@@ -76,7 +76,11 @@ public partial class DestinationDetailViewModel : ObservableObject
     [RelayCommand]
     Task Explore() => navigator.ExploreAsync();
 
-    void RefreshPrice() => OnPropertyChanged(nameof(TotalPrice));
+    void RefreshPrice()
+    {
+        OnPropertyChanged(nameof(TotalPrice));
+        OnPropertyChanged(nameof(TravelerSummary));
+    }
 
     void RefreshDetails()
     {
