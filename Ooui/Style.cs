@@ -398,6 +398,17 @@ namespace Ooui
             }
         }
 
+        /// <summary>
+        /// Gets a property that has been set. Unlike the indexer, which reports a missing property as
+        /// "inherit", this tells a removed property apart from one set to "inherit".
+        /// </summary>
+        public bool TryGetProperty (string propertyName, out Value value)
+        {
+            lock (properties) {
+                return properties.TryGetValue (propertyName, out value);
+            }
+        }
+
         public static string GetJsName (string propertyName)
         {
             var o = new System.Text.StringBuilder ();

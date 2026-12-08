@@ -43,6 +43,7 @@ public static class OouiViewMapper
             [nameof(IView.RotationX)] = MapTransform,
             [nameof(IView.RotationY)] = MapTransform,
             [VisualStateGroupsPropertyName] = MapVisualStateGroups,
+            [nameof(IView.Semantics)] = MapSemantics,
         };
 
     // The attached property's name, which MAUI reports to the handler when a style or XAML sets the groups.
@@ -80,6 +81,9 @@ public static class OouiViewMapper
     public static void MapVisibility(IViewHandler handler, IView view) => OouiStyle.SetVisible(Element(handler), view.Visibility == Visibility.Visible);
     public static void MapInputTransparent(IViewHandler handler, IView view) => Element(handler).Style["pointer-events"] = view.InputTransparent ? "none" : null;
     public static void MapToolTip(IViewHandler handler, IView view) => Element(handler).Title = (view as IToolTipElement)?.ToolTip?.ToString() ?? string.Empty;
+
+    public static void MapSemantics(IViewHandler handler, IView view) =>
+        OouiSemantics.Apply(Element(handler), view.Semantics);
 
     public static void MapVisualStateGroups(IViewHandler handler, IView view)
     {

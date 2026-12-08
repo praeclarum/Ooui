@@ -9,6 +9,7 @@ public class EntryHandler : OouiViewHandler<IEntry, TextInput>, IEntryHandler
     public static readonly IPropertyMapper<IEntry, EntryHandler> Mapper =
         new PropertyMapper<IEntry, EntryHandler>(OouiViewMapper.Mapper)
         {
+            [nameof(IView.Background)] = MapBackground,
             [nameof(IText.Text)] = MapText,
             [nameof(ITextStyle.TextColor)] = MapTextColor,
             [nameof(ITextStyle.Font)] = MapFont,
@@ -84,6 +85,12 @@ public class EntryHandler : OouiViewHandler<IEntry, TextInput>, IEntryHandler
     }
 
     void UpdateReturnType() => MapReturnType (this, VirtualView);
+
+    public static void MapBackground(EntryHandler handler, IEntry view)
+    {
+        OouiViewMapper.MapBackground(handler, view);
+        OouiStyle.SetInputChrome(handler.PlatformView, view.Background);
+    }
 
     public static void MapText(EntryHandler handler, IEntry entry)
     {

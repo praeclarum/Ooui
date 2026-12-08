@@ -8,6 +8,7 @@ public class SearchBarHandler : OouiViewHandler<ISearchBar, TextInput>, ISearchB
     public static readonly IPropertyMapper<ISearchBar, SearchBarHandler> Mapper =
         new PropertyMapper<ISearchBar, SearchBarHandler>(OouiViewMapper.Mapper)
         {
+            [nameof(IView.Background)] = MapBackground,
             [nameof(IText.Text)] = MapText,
             [nameof(ITextStyle.TextColor)] = MapTextColor,
             [nameof(ITextStyle.Font)] = MapFont,
@@ -56,6 +57,12 @@ public class SearchBarHandler : OouiViewHandler<ISearchBar, TextInput>, ISearchB
     {
         if (VirtualView is BindableObject bindable)
             bindable.SetValue(Microsoft.Maui.Controls.SearchBar.TextProperty, PlatformView.Value);
+    }
+
+    public static void MapBackground(SearchBarHandler handler, ISearchBar view)
+    {
+        OouiViewMapper.MapBackground(handler, view);
+        OouiStyle.SetInputChrome(handler.PlatformView, view.Background);
     }
 
     public static void MapText(SearchBarHandler handler, ISearchBar searchBar)

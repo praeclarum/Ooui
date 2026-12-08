@@ -18,9 +18,16 @@ namespace Ooui.Maui;
 public static class OouiMauiExtensions
 {
     /// <summary>Registers the experimental Ooui handlers for a server-hosted MAUI application.</summary>
-    public static MauiAppBuilder UseOoui(this MauiAppBuilder builder)
+    /// <param name="builder">The app builder.</param>
+    /// <param name="configure">Changes the <see cref="OouiOptions"/>, such as where the font files are served from.</param>
+    public static MauiAppBuilder UseOoui(this MauiAppBuilder builder, Action<OouiOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        var options = new OouiOptions();
+        configure?.Invoke(options);
+        builder.Services.Replace(ServiceDescriptor.Singleton(options));
+        // ConfigureFonts hands its fonts to this registrar; sessions turn them into @font-face rules.
+        builder.Services.Replace(ServiceDescriptor.Singleton<IFontRegistrar, OouiFontRegistrar>());
         var dispatcher = new OouiDispatcher();
         DispatcherProvider.SetCurrent(dispatcher);
         builder.Services.TryAddSingleton<IDispatcher>(dispatcher);

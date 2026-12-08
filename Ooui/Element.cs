@@ -255,7 +255,10 @@ namespace Ooui
 
         void HandleStylePropertyChanged (object sender, PropertyChangedEventArgs e)
         {
-            SendSet ("style." + Style.GetJsName (e.PropertyName), Style[e.PropertyName]);
+            // A removed property is cleared with an empty string. Sending the indexer's "inherit" would make the
+            // element copy its parent's value: a removed box-shadow or border would show the parent's.
+            var value = Style.TryGetProperty (e.PropertyName, out var v) ? v : "";
+            SendSet ("style." + Style.GetJsName (e.PropertyName), value);
         }
 
         void Document_MessageSent (Message message)

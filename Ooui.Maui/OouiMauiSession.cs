@@ -6,6 +6,7 @@ namespace Ooui.Maui;
 public sealed class OouiMauiSession : Div, IDisposable
 {
     readonly IWindow window;
+    readonly Element content;
     bool disposed;
 
     public OouiMauiSession(IApplication application, IMauiContext context)
@@ -13,9 +14,13 @@ public sealed class OouiMauiSession : Div, IDisposable
         ArgumentNullException.ThrowIfNull(application);
         ArgumentNullException.ThrowIfNull(context);
         window = application.CreateWindow(new ActivationState(context));
-        var content = window.Content?.ToOouiElement(context)
+        content = window.Content?.ToOouiElement(context)
             ?? throw new InvalidOperationException("The MAUI window has no content.");
         AppendChild(content);
+        if (context.Services.GetService(typeof(IFontRegistrar)) is OouiFontRegistrar fonts &&
+            context.Services.GetService(typeof(OouiOptions)) is OouiOptions options &&
+            fonts.CreateStyleSheet(options) is { Length: > 0 } css)
+            AppendChild(new StyleSheetElement(css));
         window.Created();
         window.Activated();
     }
@@ -89,7 +94,7 @@ public sealed class OouiMauiSession : Div, IDisposable
         finally
         {
             window.Content?.DisconnectHandlers();
-            RemoveChild(Children[0]);
+            RemoveChild(content);
         }
     }
 }

@@ -222,12 +222,24 @@ public sealed class FormControlTests
         Assert.AreEqual(6.5, slider.Value);
         Assert.AreEqual("10", range.GetStringAttribute("max", ""));
 
-        var stepper = new Stepper { Minimum = 0, Maximum = 5, Increment = 0.5, Value = 1 };
-        var number = (Input)stepper.ToOouiElement(context);
-        Assert.AreEqual("0.5", number.GetStringAttribute("step", ""));
-        number.Receive(Message.Event(number.Id, "change", "8"));
-        Assert.AreEqual(5, stepper.Value);
-        Assert.AreEqual("5", number.Value);
+        var stepper = new Stepper { Minimum = 0, Maximum = 2, Increment = 0.5, Value = 1 };
+        var group = (Div)stepper.ToOouiElement(context);
+        var decrease = (Ooui.Button)group.Children[0];
+        var increase = (Ooui.Button)group.Children[1];
+        Assert.AreEqual("Increase", increase.GetStringAttribute("aria-label", ""));
+
+        increase.Receive(Message.Event(increase.Id, "click"));
+        Assert.AreEqual(1.5, stepper.Value);
+        increase.Receive(Message.Event(increase.Id, "click"));
+        increase.Receive(Message.Event(increase.Id, "click"));
+        Assert.AreEqual(2, stepper.Value, "The value stays inside the range.");
+        Assert.IsTrue(increase.IsDisabled);
+        Assert.IsFalse(decrease.IsDisabled);
+        Assert.AreEqual("2", group.GetStringAttribute("aria-valuenow", ""));
+
+        stepper.Value = 0;
+        Assert.IsTrue(decrease.IsDisabled);
+        Assert.IsFalse(increase.IsDisabled);
     }
 
     [TestMethod]

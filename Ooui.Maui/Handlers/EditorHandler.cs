@@ -8,6 +8,7 @@ public class EditorHandler : OouiViewHandler<IEditor, TextArea>, IEditorHandler
     public static readonly IPropertyMapper<IEditor, EditorHandler> Mapper =
         new PropertyMapper<IEditor, EditorHandler>(OouiViewMapper.Mapper)
         {
+            [nameof(IView.Background)] = MapBackground,
             [nameof(IText.Text)] = MapText,
             [nameof(ITextStyle.TextColor)] = MapTextColor,
             [nameof(ITextStyle.Font)] = MapFont,
@@ -50,6 +51,12 @@ public class EditorHandler : OouiViewHandler<IEditor, TextArea>, IEditorHandler
     {
         OnInput(sender, args);
         VirtualView.Completed();
+    }
+
+    public static void MapBackground(EditorHandler handler, IEditor view)
+    {
+        OouiViewMapper.MapBackground(handler, view);
+        OouiStyle.SetInputChrome(handler.PlatformView, view.Background);
     }
 
     public static void MapText(EditorHandler handler, IEditor editor)

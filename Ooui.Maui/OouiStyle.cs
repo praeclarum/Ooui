@@ -51,6 +51,19 @@ internal static class OouiStyle
     /// background color; gradients become background images. Unknown paints clear both, so switching
     /// from a gradient to a solid color (or back) never leaves the previous value behind.
     /// </summary>
+    /// <summary>
+    /// A text input with a MAUI background is drawn by the app, so the browser's own frame (the inset border
+    /// and the search field look) goes. Without a background the input keeps the browser's default look,
+    /// as it keeps the platform look on Android, iOS and Windows.
+    /// </summary>
+    public static void SetInputChrome(Element element, Paint? background)
+    {
+        var custom = background is not null;
+        element.Style["border"] = custom ? "none" : null;
+        element.Style["appearance"] = custom ? "none" : null;
+        element.Style["-webkit-appearance"] = custom ? "none" : null;
+    }
+
     public static void SetBackground(Style style, Paint? paint)
     {
         switch (paint)

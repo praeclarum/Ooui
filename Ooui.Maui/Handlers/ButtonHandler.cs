@@ -9,6 +9,9 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
         new PropertyMapper<IButton, ButtonHandler>(OouiViewMapper.Mapper)
         {
             [nameof(IText.Text)] = MapText,
+            [nameof(IImage.Source)] = MapImageSource,
+            [nameof(Microsoft.Maui.Controls.Button.ImageSource)] = MapImageSource,
+            [nameof(Microsoft.Maui.Controls.Button.ContentLayout)] = MapImageSource,
             [nameof(ITextStyle.TextColor)] = (handler, button) => OouiStyle.SetTextColor((Element)handler.PlatformView!, button as ITextStyle),
             [nameof(ITextStyle.Font)] = (handler, button) => OouiStyle.SetFont((Element)handler.PlatformView!, button as ITextStyle),
             [nameof(IButton.Padding)] = MapPadding,
@@ -97,7 +100,87 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
         OouiVisualStates.Refresh(PlatformView);
     }
 
-    public static void MapText(ButtonHandler handler, IButton button) => handler.PlatformView.Text = (button as IText)?.Text;
+    Element? icon;
+    Span? label;
+
+    public static void MapText(ButtonHandler handler, IButton button) => handler.UpdateContent();
+
+    public static void MapImageSource(ButtonHandler handler, IButton button) => handler.UpdateContent();
+
+    /// <summary>
+    /// A button without an image is the browser button with its text. With an <c>ImageSource</c> it holds the
+    /// icon and the text side by side as <c>ContentLayout</c> says: a <see cref="FontImageSource"/> becomes a
+    /// glyph in its font, any other source an image.
+    /// </summary>
+    void UpdateContent()
+    {
+        var text = (VirtualView as IText)?.Text;
+        var source = (VirtualView as Microsoft.Maui.Controls.Button)?.ImageSource;
+        var iconElement = CreateIcon(source);
+        if (iconElement is null)
+        {
+            icon = null;
+            label = null;
+            OouiStyle.SetDisplay(PlatformView, null);
+            PlatformView.Style["flex-direction"] = null;
+            PlatformView.Style["gap"] = null;
+            PlatformView.Style["align-items"] = null;
+            PlatformView.Style["justify-content"] = null;
+            PlatformView.Text = text ?? string.Empty;
+            return;
+        }
+
+        icon = iconElement;
+        while (PlatformView.Children.Count > 0)
+            PlatformView.RemoveChild(PlatformView.Children[0]);
+        PlatformView.AppendChild(icon);
+        if (!string.IsNullOrEmpty(text))
+        {
+            label = new Span { Text = text };
+            PlatformView.AppendChild(label);
+        }
+        else
+        {
+            label = null;
+        }
+
+        var layout = (VirtualView as Microsoft.Maui.Controls.Button)?.ContentLayout;
+        OouiStyle.SetDisplay(PlatformView, "inline-flex");
+        PlatformView.Style["align-items"] = "center";
+        PlatformView.Style["justify-content"] = "center";
+        PlatformView.Style["flex-direction"] = layout?.Position switch
+        {
+            Microsoft.Maui.Controls.Button.ButtonContentLayout.ImagePosition.Top => "column",
+            Microsoft.Maui.Controls.Button.ButtonContentLayout.ImagePosition.Right => "row-reverse",
+            Microsoft.Maui.Controls.Button.ButtonContentLayout.ImagePosition.Bottom => "column-reverse",
+            _ => "row",
+        };
+        OouiStyle.SetDimension(PlatformView.Style, "gap", layout?.Spacing ?? 10);
+    }
+
+    static Element? CreateIcon(Microsoft.Maui.Controls.ImageSource? source)
+    {
+        switch (source)
+        {
+            case Microsoft.Maui.Controls.FontImageSource font when !string.IsNullOrEmpty(font.Glyph):
+                var glyph = new Span { Text = font.Glyph };
+                glyph.SetAttribute("aria-hidden", "true");
+                glyph.Style.FontFamily = string.IsNullOrEmpty(font.FontFamily) ? "inherit" : font.FontFamily;
+                OouiStyle.SetDimension(glyph.Style, "font-size", font.Size);
+                glyph.Style["line-height"] = "1";
+                glyph.Style["font-style"] = "normal";
+                glyph.Style["font-weight"] = "normal";
+                glyph.Style.Color = OouiStyle.ToCss(font.Color);
+                return glyph;
+            case not null when ImageSources.ToUrl(source) is { } url:
+                var image = new Image { Source = url };
+                image.SetAttribute("alt", "");
+                image.Style["height"] = "1.25em";
+                return image;
+            default:
+                return null;
+        }
+    }
 
     public static void MapPadding(ButtonHandler handler, IButton button) => OouiStyle.SetThickness(handler.PlatformView.Style, button.Padding);
 
