@@ -24,6 +24,7 @@ public static partial class Program
             fonts.AddFont("Lucide.woff2", Icons.FontFamily);
         });
         builder.Services.AddRelayApp();
+        OouiDialogs.AccentColor = "#3b5bdb";
         builder.Build().Publish("/");
     }
 

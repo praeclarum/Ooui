@@ -28,6 +28,8 @@ public static class OouiMauiExtensions
         builder.Services.Replace(ServiceDescriptor.Singleton(options));
         // ConfigureFonts hands its fonts to this registrar; sessions turn them into @font-face rules.
         builder.Services.Replace(ServiceDescriptor.Singleton<IFontRegistrar, OouiFontRegistrar>());
+        // DisplayAlertAsync, DisplayActionSheetAsync and DisplayPromptAsync render as HTML dialogs.
+        builder.Services.TryAddSingleton<Microsoft.Maui.Controls.Platform.IAlertManagerSubscription, OouiDialogs>();
         var dispatcher = new OouiDispatcher();
         DispatcherProvider.SetCurrent(dispatcher);
         builder.Services.TryAddSingleton<IDispatcher>(dispatcher);

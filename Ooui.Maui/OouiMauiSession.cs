@@ -14,6 +14,10 @@ public sealed class OouiMauiSession : Div, IDisposable
         ArgumentNullException.ThrowIfNull(application);
         ArgumentNullException.ThrowIfNull(context);
         window = application.CreateWindow(new ActivationState(context));
+        // The window gets its handler first: pages look for it when they connect, for example for dialogs.
+        var windowHandler = new Handlers.WindowHandler(this);
+        windowHandler.SetMauiContext(context);
+        window.Handler = windowHandler;
         content = window.Content?.ToOouiElement(context)
             ?? throw new InvalidOperationException("The MAUI window has no content.");
         AppendChild(content);
@@ -94,6 +98,7 @@ public sealed class OouiMauiSession : Div, IDisposable
         finally
         {
             window.Content?.DisconnectHandlers();
+            window.Handler?.DisconnectHandler();
             RemoveChild(content);
         }
     }
