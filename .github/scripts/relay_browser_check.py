@@ -41,10 +41,15 @@ def click_text(page, text, role=None, exact=True):
         try:
             locator.first.click(timeout=5000)
         except Exception as error:  # report and go on, so one broken step does not hide the others
-            lines = str(error).splitlines()
-            reason = next((line.strip() for line in lines if "intercepts" in line or "not stable" in line or "not visible" in line or "not enabled" in line), "")
-            check(f"click {text!r}", False, f"{lines[0]} {reason}")
+            check(f"click {text!r}", False, why(error))
+            page.screenshot(path=SHOTS / f"failed-click-{text.replace(' ', '-').lower()}.png")
     page.wait_for_timeout(400)
+
+
+def why(error):
+    """The first line of a Playwright error and the last lines of its call log, which say what got in the way."""
+    lines = [line.strip() for line in str(error).splitlines() if line.strip()]
+    return " / ".join(lines[:1] + lines[-4:])
 
 
 def dialog(page):
@@ -120,7 +125,10 @@ with sync_playwright() as playwright:
         page.wait_for_timeout(800)
         check("coming back hides it", "You are offline" not in body_text(page))
     except Exception as error:
-        check('step: Essentials: theme and connectivity', False, str(error).splitlines()[0])
+        check('step: Essentials: theme and connectivity', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('Essentials: theme and connectivity')
 
     # A ticket row is tappable and opens the ticket.
@@ -165,7 +173,10 @@ with sync_playwright() as playwright:
         check("back returns to the inbox", "Everything your team still owes a customer." in body_text(page))
 
     except Exception as error:
-        check('step: A ticket row is tappable and opens the ticket', False, str(error).splitlines()[0])
+        check('step: A ticket row is tappable and opens the ticket', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('A ticket row is tappable and opens the ticket')
 
     # Bulk assignment with an action sheet.
@@ -180,12 +191,17 @@ with sync_playwright() as playwright:
         check("assign shows an action sheet", dialog(page).count() == 1)
         page.screenshot(path=SHOTS / "04-assign.png")
         if dialog(page).count():
-            dialog(page).get_by_role("button", name="Mia Okafor").click(timeout=5000)
+            sheet = dialog(page).get_by_role("button", name="Mia Okafor")
+            check("the sheet offers Mia Okafor", sheet.count() == 1, str(dialog(page).inner_text()).replace("\n", " | "))
+            sheet.click(timeout=5000)
             page.wait_for_timeout(600)
         check("assigning leaves selection mode", "tickets selected" not in body_text(page))
 
     except Exception as error:
-        check('step: Bulk assignment with an action sheet', False, str(error).splitlines()[0])
+        check('step: Bulk assignment with an action sheet', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('Bulk assignment with an action sheet')
 
     # SwipeView: drag a row to the left with the mouse, then resolve the ticket.
@@ -209,7 +225,10 @@ with sync_playwright() as playwright:
         page.wait_for_timeout(800)
         check("resolving takes the ticket out of the open list", subject not in body_text(page))
     except Exception as error:
-        check('step: SwipeView: drag a row to the left with the mouse, then resolve the ticket', False, str(error).splitlines()[0])
+        check('step: SwipeView: drag a row to the left with the mouse, then resolve the ticket', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('SwipeView')
 
     # Reports: GraphicsView charts and a CarouselView with an IndicatorView, reached through the flyout.
@@ -236,7 +255,10 @@ with sync_playwright() as playwright:
         page.screenshot(path=SHOTS / "05s-carousel.png", full_page=True)
         open_flyout_entry(page, "Inbox")
     except Exception as error:
-        check('step: Reports: charts and carousel', False, str(error).splitlines()[0])
+        check('step: Reports: charts and carousel', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('Reports')
 
     # New ticket: validation, then creation.
@@ -279,7 +301,10 @@ with sync_playwright() as playwright:
         page.wait_for_timeout(600)
 
     except Exception as error:
-        check('step: New ticket: validation, then creation', False, str(error).splitlines()[0])
+        check('step: New ticket: validation, then creation', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('New ticket: validation, then creation')
 
     # Settings: dark theme reaches the page and the native controls.
@@ -308,7 +333,10 @@ with sync_playwright() as playwright:
         check("the saved theme survives a reload", scheme() == "dark", scheme())
 
     except Exception as error:
-        check('step: Settings: dark theme reaches the page and the native controls', False, str(error).splitlines()[0])
+        check('step: Settings: dark theme reaches the page and the native controls', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('Settings: dark theme reaches the page and the native controls')
 
     # Narrow window.
@@ -317,6 +345,7 @@ with sync_playwright() as playwright:
         page.wait_for_timeout(800)
         check("a narrow window hides the flyout behind the menu button",
               page.locator(".ooui-shell-menu").first.is_visible() and not page.locator(".ooui-shell-flyout").first.is_visible())
+        open_flyout_entry(page, "Inbox")
         for tab in ["Inbox", "New ticket", "Customers"]:
             click_text(page, tab, role="tab")
             page.wait_for_timeout(500)
@@ -336,7 +365,10 @@ with sync_playwright() as playwright:
             page.screenshot(path=SHOTS / f"07-narrow-{entry.lower()}.png", full_page=True)
 
     except Exception as error:
-        check('step: Narrow window', False, str(error).splitlines()[0])
+        check('step: Narrow window', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        if dialog(page).count():
+            page.keyboard.press('Escape')
         report_errors('Narrow window')
 
     report_errors("the run")
