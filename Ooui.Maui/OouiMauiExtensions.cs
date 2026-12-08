@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Maui;
@@ -30,6 +31,7 @@ public static class OouiMauiExtensions
         builder.Services.Replace(ServiceDescriptor.Singleton<IFontRegistrar, OouiFontRegistrar>());
         // DisplayAlertAsync, DisplayActionSheetAsync and DisplayPromptAsync render as HTML dialogs.
         builder.Services.TryAddSingleton<Microsoft.Maui.Controls.Platform.IAlertManagerSubscription, OouiDialogs>();
+        RegisterValueConverter();
         var dispatcher = new OouiDispatcher();
         DispatcherProvider.SetCurrent(dispatcher);
         builder.Services.TryAddSingleton<IDispatcher>(dispatcher);
@@ -73,5 +75,24 @@ public static class OouiMauiExtensions
             handlers.AddHandler<TabbedPage, TabbedPageHandler>();
         });
         return builder;
+    }
+
+    const string ValueConverterProviderType = "Microsoft.Maui.Controls.Xaml.ValueConverterProvider";
+
+    /// <summary>
+    /// Trigger and DataTrigger compare a XAML value such as <c>Value="True"</c> with the bound value through a
+    /// converter that MAUI finds with DependencyService. The platform builds register it on start; here the
+    /// assembly scan can come up empty in a trimmed WebAssembly app, and then such a trigger never fires.
+    /// </summary>
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor, ValueConverterProviderType, "Microsoft.Maui.Controls")]
+    [UnconditionalSuppressMessage("Trimming", "IL2060", Justification = "The converter's constructor is kept by DynamicDependency.")]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Register<T> has no static state that depends on T's layout.")]
+    static void RegisterValueConverter()
+    {
+        var converter = typeof(BindingCondition).Assembly.GetType(ValueConverterProviderType);
+        var register = typeof(DependencyService).GetMethods()
+            .FirstOrDefault(method => method.Name == nameof(DependencyService.Register) && method.IsGenericMethodDefinition && method.GetGenericArguments().Length == 1);
+        if (converter is not null && register is not null)
+            register.MakeGenericMethod(converter).Invoke(null, null);
     }
 }

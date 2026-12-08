@@ -437,6 +437,21 @@ public sealed class CollectionViewTests
         public string Name { get; }
     }
 
+    static void OnDispatcher(BindableObject target, Action action)
+    {
+        Exception? failure = null;
+        using var done = new ManualResetEventSlim();
+        target.Dispatcher.Dispatch(() =>
+        {
+            try { action(); }
+            catch (Exception error) { failure = error; }
+            finally { done.Set(); }
+        });
+        Assert.IsTrue(done.Wait(TimeSpan.FromSeconds(10)), "The dispatcher did not run the action.");
+        if (failure is not null)
+            throw new AssertFailedException(failure.ToString());
+    }
+
     [TestMethod]
     public void TriggerSwitchesAGroupedListToMultipleSelection()
     {
@@ -458,7 +473,7 @@ public sealed class CollectionViewTests
         view.SetBinding(SelectableItemsView.SelectionChangedCommandProperty, "SelectionChanged");
         view.SetBinding(SelectableItemsView.SelectionChangedCommandParameterProperty,
             new Binding(nameof(SelectableItemsView.SelectedItems), source: view));
-        var trigger = new DataTrigger(typeof(CollectionView)) { Binding = new Binding(nameof(SelectingModel.IsSelecting)), Value = true };
+        var trigger = new DataTrigger(typeof(CollectionView)) { Binding = new Binding(nameof(SelectingModel.IsSelecting)), Value = "True" };
         trigger.Setters.Add(new Setter { Property = SelectableItemsView.SelectionModeProperty, Value = SelectionMode.Multiple });
         view.Triggers.Add(trigger);
         var button = new Microsoft.Maui.Controls.Button();
@@ -468,7 +483,8 @@ public sealed class CollectionViewTests
         var context = new MauiContext(app.Services);
         page.ToOouiElement(context);
 
-        model.IsSelecting = true;
+        // Bindings apply on the dispatcher, so the session's work runs there as it does in the browser.
+        OnDispatcher(view, () => model.IsSelecting = true);
 
         Assert.AreEqual(SelectionMode.Multiple, view.SelectionMode);
         Assert.AreEqual("Done", ((Ooui.Button)button.Handler!.PlatformView!).Text);
@@ -477,8 +493,11 @@ public sealed class CollectionViewTests
         var rows = items.Children.OfType<Div>().SelectMany(group => group.Children.OfType<Div>()).Where(row => row.GetAttribute("role") as string == "option").ToList();
         Assert.AreEqual(3, rows.Count);
 
-        rows[0].Receive(Message.Event(rows[0].Id, "click"));
-        rows[2].Receive(Message.Event(rows[2].Id, "click"));
+        OnDispatcher(view, () =>
+        {
+            rows[0].Receive(Message.Event(rows[0].Id, "click"));
+            rows[2].Receive(Message.Event(rows[2].Id, "click"));
+        });
 
         CollectionAssert.AreEqual(new object[] { people[0], people[2] }, view.SelectedItems.ToArray());
         CollectionAssert.AreEqual(new object[] { people[0], people[2] }, model.Received);

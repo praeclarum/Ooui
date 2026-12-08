@@ -12,6 +12,7 @@ public sealed class OouiDispatcher : IDispatcher, IDispatcherProvider
 {
     readonly BlockingCollection<Action>? work;
     readonly bool inline;
+    readonly Thread? thread;
 
     public OouiDispatcher()
     {
@@ -19,11 +20,12 @@ public sealed class OouiDispatcher : IDispatcher, IDispatcherProvider
         if (inline)
             return;
         work = new();
-        var thread = new Thread(Run) { IsBackground = true, Name = "Ooui MAUI dispatcher" };
+        thread = new Thread(Run) { IsBackground = true, Name = "Ooui MAUI dispatcher" };
         thread.Start();
     }
 
-    public bool IsDispatchRequired => !inline;
+    // Work already running on the dispatcher thread goes ahead at once, like on a UI thread.
+    public bool IsDispatchRequired => !inline && Thread.CurrentThread != thread;
 
     public IDispatcher GetForCurrentThread() => this;
 
