@@ -120,7 +120,7 @@ Each WebSocket connection creates its own window and view hierarchy. Closing the
 | Layout and alignment | `Margin` writes `margin-*`; `HorizontalOptions`/`VerticalOptions` write `justify-self`/`align-self` in a `Grid` and `align-self` in a stack, where the stack's own orientation decides which of the two applies; the single child of a `ContentView`, `Border` or `ContentPage` fills it unless its options say otherwise; star tracks become `minmax(0, Nfr)`, so an image cannot push a column wider than its share, and a `Grid` without `ColumnDefinitions` has one star column as in MAUI |
 | Fonts, icons and semantics | `ConfigureFonts` works: every registered font becomes an `@font-face` rule whose family is its alias, loaded from `OouiOptions.FontsPath` (`fonts/` relative to the page); variable fonts can declare their weight range in `OouiOptions.VariableFontWeights`. `Button.ImageSource` shows a `FontImageSource` glyph (or an image) beside the text as `ContentLayout` places it, so icon fonts work in buttons and labels. `SemanticProperties.HeadingLevel` becomes `role="heading"` with `aria-level`, `Description` becomes `aria-label` (`alt` on images, which are decorative with an empty `alt` otherwise) and `Hint` becomes `aria-description`. An `Entry`, `Editor` or `SearchBar` with a `Background` drops the browser's input frame; `Stepper` is a pair of − and + buttons |
 | Gestures and dialogs | `TapGestureRecognizer` (click, double click, secondary button) and `PointerGestureRecognizer` (enter, exit, press, release, and moves when a `PointerMovedCommand` is set) work through MAUI's public `SendTapped`/`SendPointer…`; a tappable element that is not a control becomes keyboard reachable (`role="button"`, `tabindex="0"`, Enter and Space). Every session gives its window a `WindowHandler`, and `DisplayAlertAsync`, `DisplayActionSheetAsync` and `DisplayPromptAsync` render as modal HTML dialogs (`OouiDialogs`, the public `IAlertManagerSubscription`) that follow the app theme and cancel on Escape. `TabbedPage` tabs show their `IconImageSource` |
-| Themes | `AppThemeBinding` and `Application.UserAppTheme` switch colors as on the other platforms, and the session's `color-scheme` follows `RequestedTheme`, so native radios, selects and date inputs match a dark theme. The browser's own preference (`prefers-color-scheme`) is not reported to MAUI: `PlatformAppTheme` stays `Unspecified`, which MAUI treats as light |
+| Themes | `AppThemeBinding` and `Application.UserAppTheme` switch colors as on the other platforms, and the session's `color-scheme` follows `RequestedTheme`, so native radios, selects and date inputs match a dark theme. Without Essentials the browser's own preference (`prefers-color-scheme`) is not reported to MAUI and `PlatformAppTheme` stays `Unspecified`, which MAUI treats as light; with `UseOouiEssentials()` it follows the browser |
 | Window and visual states | The browser viewport is the MAUI window: its size arrives at session start and after every resize through `IWindow.FrameChanged`, so `Window.Width`, `Window.SizeChanged` and `AdaptiveTrigger` work and responsive layouts are written as visual states in XAML. `PointerOver`, `Pressed` (buttons), `Focused` and `Unfocused` states follow the mouse and the browser focus; listeners are only attached to views whose visual state groups use them |
 
 An overlay only stays an overlay when its children name the same cell: `Grid.Row="0" Grid.Column="0"` on the image, the scrim and the caption. Without an explicit position `GridHandler` places them automatically, one per row — that is how a two-line hero turned into a three-row column before Aurora was fixed.
@@ -130,6 +130,28 @@ Common text, font, color, sizing, padding, margin, alignment, transformation, in
 Form controls also carry the browser affordances that MAUI exposes: `Keyboard` selects the input type and `inputmode` (numeric keyboards get `inputmode="decimal"` and stay `type="text"`, so no spinner or rejected text), `IsSpellCheckEnabled` writes `spellcheck`, `MaxLength` writes `maxlength` (cleared for MAUI's unlimited default), and `ReturnType` writes `enterkeyhint` and raises `Completed` on Enter. A `DatePicker` or `TimePicker` with a custom `Format` keeps the native input — it stays responsible for the picker, the value and the browser form submission — but hides it under the formatted text, so `Format="dd.MM.yyyy"` or `Format="HH:mm"` shows through. Visual states work as well: a `VisualStateManager` group named `Valid`/`Invalid` (as used by the `CommunityToolkit.Maui` validation behaviors in the sample) repaints the mapped colors.
 
 A `NavigationPage` keeps the browser history in sync with its server-side navigation stack. Pushing a page writes a hash built from the page names (`#/main/details`) through `window.location.hash`, so the browser back button pops the page; in-app back buttons and `PopAsync` rewrite the hash without adding a history entry. The stack itself always lives on the server — the hash is a mirror, not the source of truth, and deep links to a page that is not on the current stack are ignored.
+
+### Essentials in the browser
+
+MAUI Essentials (`FilePicker`, `Preferences`, `Clipboard`, …) throw in the non-platform build of MAUI that Ooui runs on. The separate package **`Ooui.Maui.Essentials`** implements them with browser APIs for WebAssembly apps; one line turns them on, and both the static entry points and the interfaces in dependency injection use them:
+
+```csharp
+builder.UseOoui();
+builder.UseOouiEssentials();
+```
+
+| Essentials | In the browser |
+| --- | --- |
+| `FilePicker`, `MediaPicker` | the browser's file dialog; capture opens the camera on phones |
+| `Preferences` | `localStorage`, per app |
+| `Clipboard` | the async Clipboard API |
+| `Launcher`, `Browser`, `Email`, `Sms`, `PhoneDialer` | web links in a new tab; `mailto:`, `tel:` and `sms:` go to the system's app |
+| `Share` | the Web Share API; without it text goes to the clipboard and files are downloaded |
+| `Connectivity` | `navigator.onLine` and the Network Information API |
+| `DeviceInfo`, `DeviceDisplay`, `AppInfo` | browser and system, screen and orientation, app name and version; the app theme follows `prefers-color-scheme` |
+| `FileSystem` | cache and app data folders in memory; app package files are fetched from the site |
+
+Three MAUI limits show through: `FileResult.OpenReadAsync()` exists only in MAUI's platform builds, so picked files are read with `OpenReadStreamAsync()` from the package (it calls `OpenReadAsync` on the other platforms); MAUI's predefined file types (`PickOptions.Images`) throw outside those builds, so use your own `FilePickerFileType` or `new BrowserPickOptions(".pdf", "image/*")`; and file dialogs, clipboard writes and sharing need a click, so call them straight from the command. Details are in [`Ooui.Maui.Essentials/README.md`](Ooui.Maui.Essentials/README.md).
 
 ### Limitations
 
@@ -364,13 +386,15 @@ The photographs in `Aurora.Ooui.Wasm/wwwroot/images` are locally optimised WebP 
 
 | Project | Contents |
 | --- | --- |
-| `Relay.Core` | `Ticket`, `Customer`, `Agent`, `RelaySettings` and the in-memory services, plus the `IDialogService`, `IRelayNavigator` and `IThemeService` seams |
+| `Relay.Core` | `Ticket`, `Customer`, `Agent`, `RelaySettings` and the in-memory services, plus the `IDialogService`, `IRelayNavigator`, `IThemeService`, `IDeviceServices`, `INetworkStatus`, `IAppEnvironment` and `IKeyValueStore` seams |
 | `Relay.ViewModels` | `InboxViewModel`, `TicketDetailViewModel`, `NewTicketViewModel`, `CustomersViewModel`, `CustomerDetailViewModel`, `SettingsViewModel` &mdash; Community Toolkit MVVM only, no MAUI reference |
-| `Relay.Maui` | `App`, `RelayShell` (a `TabbedPage` of four `NavigationPage`s), six XAML pages, `RelayStyles` with light and dark colors, and the MAUI implementations of the seams |
-| `Relay.Ooui.Wasm` | the `browser-wasm` host with Inter and a 7 KB subset of the Lucide icon font |
+| `Relay.Maui` | `App`, `RelayShell` (a `TabbedPage` of four `NavigationPage`s), six XAML pages, `RelayStyles` with light and dark colors, and the MAUI implementations of the seams (plain MAUI Essentials, no Ooui reference) |
+| `Relay.Ooui.Wasm` | the `browser-wasm` host with `UseOouiEssentials()`, Inter and an 8 KB subset of the Lucide icon font |
 | `Relay.ViewModels.Tests` | MSTest coverage for filtering, grouping, bulk assignment, validation, replies, unsaved changes and settings |
 
 The pages use only MAUI: `AppThemeBinding` for every color, `AdaptiveTrigger` states for narrow windows, `DataTrigger`s for priority and overdue markers, `RadioButtonGroup.SelectedValue` for the scope and priority choices, `SelectionChangedCommand` for multi-selection, `TapGestureRecognizer` for rows and cards, and `DisplayAlertAsync`/`DisplayActionSheetAsync` behind `IDialogService`. The texts are English in every browser: dates and counts are formatted with a fixed culture rather than the browser's.
+
+Relay also exercises the Essentials: a new ticket takes attachments through `FilePicker`, a ticket can be copied (`Clipboard`) and shared (`Share`), a customer can be mailed and called (`Email`, `PhoneDialer`), the inbox shows a banner while the browser is offline (`Connectivity`), Settings show a "This device" card (`AppInfo`, `DeviceInfo`, `DeviceDisplay`) and are kept in `Preferences`, so a saved theme survives a reload, and the System theme follows the browser.
 
 Building it found what the framework still lacked: gesture recognizers did nothing, dialogs never completed because the window had no handler, tabs ignored their icons, native controls ignored a dark app theme, and pickers kept the browser frame. Each has a test in `Ooui.Maui.Tests`, and `.github/scripts/relay_browser_check.py` drives the published app in Chromium on every CI run.
 

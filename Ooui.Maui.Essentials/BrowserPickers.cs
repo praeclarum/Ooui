@@ -31,15 +31,7 @@ sealed class BrowserFilePicker(IBrowserHost host) : IFilePicker
     {
         if (options is BrowserPickOptions browser)
             return Join(browser.BrowserFileTypes);
-        try
-        {
-            return Accept(options?.FileTypes);
-        }
-        catch (TypeInitializationException)
-        {
-            // MAUI 11's non-platform build cannot initialize FilePickerFileType at all (see BrowserPickOptions).
-            return "";
-        }
+        return Accept(options?.FileTypes);
     }
 
     /// <summary>
@@ -56,9 +48,10 @@ sealed class BrowserFilePicker(IBrowserHost host) : IFilePicker
         {
             values = types.Value;
         }
-        catch (PlatformNotSupportedException)
+        catch (Exception error) when (error is PlatformNotSupportedException or TypeInitializationException)
         {
-            // No values for the browser.
+            // No values for the browser, or the class could not set up its predefined types (they throw in MAUI's
+            // non-platform build). The instance itself is fine: its dictionary is read directly.
         }
         values ??= AllPlatformValues(types);
         return Join(values);
@@ -98,9 +91,9 @@ sealed class BrowserFilePicker(IBrowserHost host) : IFilePicker
 
 /// <summary>
 /// Pick options with the file types for the browser's file dialog: extensions (".pdf") and MIME types
-/// ("application/pdf", "image/*"). MAUI 11's own <see cref="FilePickerFileType"/> cannot be used outside its
-/// platform builds (its predefined types throw while the class is set up, which breaks the whole class), so
-/// browser code passes these instead:
+/// ("application/pdf", "image/*"). A <see cref="FilePickerFileType"/> of your own works as well, but MAUI's
+/// predefined ones (<see cref="FilePickerFileType.Images"/>, <see cref="PickOptions.Images"/>) throw outside its
+/// platform builds. These options say exactly what the browser gets:
 /// <code>
 /// var options = OperatingSystem.IsBrowser()
 ///     ? new BrowserPickOptions(".pdf", "image/*")

@@ -33,9 +33,9 @@ Things to know:
   everywhere else.
 - **User gestures:** browsers open file dialogs, write to the clipboard and share only right after a click or a key
   press. Call those APIs straight from the command or Clicked handler.
-- **File types:** in MAUI 11's non-platform build the `FilePickerFileType` class cannot be used at all (its
-  predefined types throw while the class is set up). Pass `new BrowserPickOptions(".pdf", "image/*")` in the browser
-  and `PickOptions` with `FileTypes` elsewhere:
+- **File types:** MAUI's predefined types (`FilePickerFileType.Images`, `PickOptions.Images`) throw outside its
+  platform builds. Your own `FilePickerFileType` works: values listed for `OouiDevicePlatform.Browser` win, otherwise
+  the extensions and MIME types of the other platforms are used. Or say exactly what the browser gets:
   `var options = OperatingSystem.IsBrowser() ? new BrowserPickOptions(".pdf") : new PickOptions { FileTypes = pdf };`
 - `new ShareFile(fileBase)` and `new FileResult(fileBase)` throw for the same reason; pass a path and a content type.
 - Picked files and the FileSystem folders live in memory and are gone after a reload. Use Preferences for what must last.

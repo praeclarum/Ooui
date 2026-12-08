@@ -135,10 +135,25 @@ public sealed class PickerTests
     }
 
     [TestMethod]
-    public void MauisOwnFileTypesCannotBeMadeOutsideItsPlatformBuilds()
+    public void OwnFileTypesUseWhatTheOtherPlatformsList()
     {
-        // The reason for BrowserPickOptions. When a MAUI release fixes this, Accept(FilePickerFileType) takes over.
-        Assert.ThrowsExactly<TypeInitializationException>(() => new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>()));
+        // MAUI cannot set up its predefined types here; an own FilePickerFileType still works.
+        new FakeBrowserHost().InstallForTest();
+        var pdf = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+        {
+            [DevicePlatform.WinUI] = [".pdf"],
+            [DevicePlatform.Android] = ["application/pdf"],
+            [DevicePlatform.iOS] = ["com.adobe.pdf"],
+        });
+        Assert.AreEqual(".pdf,application/pdf", BrowserFilePicker.Accept(new PickOptions { FileTypes = pdf }));
+
+        var browserFirst = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+        {
+            [OouiDevicePlatform.Browser] = [".csv", "text/csv"],
+            [DevicePlatform.WinUI] = [".xlsx"],
+        });
+        var accept = BrowserFilePicker.Accept(browserFirst);
+        Assert.IsTrue(accept is ".csv,text/csv" or ".csv,text/csv,.xlsx", accept);
     }
 
     [TestMethod]
