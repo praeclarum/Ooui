@@ -26,6 +26,7 @@ public class NavigationPageHandler : OouiViewHandler<IStackNavigationView, Div>,
     Div bar = null!;
     Div host = null!;
     Button backButton = null!;
+    Button menuButton = null!;
     Span title = null!;
     Ooui.Window? browserWindow;
     Page? observedPage;
@@ -52,7 +53,16 @@ public class NavigationPageHandler : OouiViewHandler<IStackNavigationView, Div>,
         title = new Span();
         title.Style.FontWeight = "600";
 
-        bar = new Div(backButton, title);
+        // Shown when this page is the detail of a FlyoutPage, as the platforms put the flyout's button in its bar.
+        menuButton = new Button("\u2630") { Type = ButtonType.Button, ClassName = OouiBaseStyles.ShellMenuButtonClassName };
+        menuButton.Style["display"] = "none";
+        menuButton.Style["border"] = "none";
+        menuButton.Style["background-color"] = "transparent";
+        menuButton.Style["font-size"] = "20px";
+        menuButton.Style["cursor"] = "pointer";
+        menuButton.SetAttribute("aria-label", "Open the menu");
+
+        bar = new Div(menuButton, backButton, title);
         bar.Style.Display = "flex";
         bar.Style["align-items"] = "center";
         bar.Style["gap"] = "0.5rem";
@@ -75,6 +85,7 @@ public class NavigationPageHandler : OouiViewHandler<IStackNavigationView, Div>,
     {
         base.ConnectHandler(platformView);
         backButton.Click += OnBackClicked;
+        menuButton.Click += OnMenuClicked;
         browserWindow = platformView.Document.Window;
         browserWindow.AddEventListener("hashchange", OnHashChanged);
         MapBarBackgroundColor(this, VirtualView);
@@ -86,6 +97,7 @@ public class NavigationPageHandler : OouiViewHandler<IStackNavigationView, Div>,
     protected override void DisconnectHandler(Div platformView)
     {
         backButton.Click -= OnBackClicked;
+        menuButton.Click -= OnMenuClicked;
         if (browserWindow is not null)
         {
             browserWindow.RemoveEventListener("hashchange", OnHashChanged);
@@ -194,9 +206,11 @@ public class NavigationPageHandler : OouiViewHandler<IStackNavigationView, Div>,
     void UpdateBar(Page? top)
     {
         var hasTitle = !string.IsNullOrEmpty(top?.Title);
+        var flyoutHost = FlyoutHost;
         var hasBar = top is not null
             && NavigationPage.GetHasNavigationBar(top)
-            && (stackCount > 1 || hasTitle);
+            && (stackCount > 1 || hasTitle || flyoutHost is not null);
+        menuButton.Style["display"] = flyoutHost is not null && stackCount <= 1 ? null : "none";
         bar.Style.Display = hasBar ? "flex" : "none";
         title.Text = top?.Title ?? string.Empty;
         backButton.Style["display"] = stackCount > 1 ? null : "none";
@@ -233,6 +247,15 @@ public class NavigationPageHandler : OouiViewHandler<IStackNavigationView, Div>,
     }
 
     void OnBackClicked(object? sender, TargetEventArgs args) => _ = PopAsync();
+
+    /// <summary>The FlyoutPage this navigation page is the detail of, if any.</summary>
+    FlyoutPage? FlyoutHost => VirtualView is NavigationPage { Parent: FlyoutPage flyout } navigation && ReferenceEquals(flyout.Detail, navigation) ? flyout : null;
+
+    void OnMenuClicked(object? sender, TargetEventArgs args)
+    {
+        if (FlyoutHost is { } flyout)
+            FlyoutPageHandler.Toggle(flyout, !flyout.IsPresented);
+    }
 
     async Task PopAsync()
     {

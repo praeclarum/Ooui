@@ -32,6 +32,7 @@ public static class OouiMauiExtensions
         // DisplayAlertAsync, DisplayActionSheetAsync and DisplayPromptAsync render as HTML dialogs.
         builder.Services.TryAddSingleton<Microsoft.Maui.Controls.Platform.IAlertManagerSubscription, OouiDialogs>();
         RegisterValueConverter();
+        OouiDeviceFallback.InstallIfMissing();
         var dispatcher = new OouiDispatcher();
         DispatcherProvider.SetCurrent(dispatcher);
         builder.Services.TryAddSingleton<IDispatcher>(dispatcher);
@@ -74,6 +75,7 @@ public static class OouiMauiExtensions
             handlers.AddHandler<NavigationPage, NavigationPageHandler>();
             handlers.AddHandler<TabbedPage, TabbedPageHandler>();
             handlers.AddHandler<Shell, ShellHandler>();
+            handlers.AddHandler<FlyoutPage, FlyoutPageHandler>();
         });
         return builder;
     }

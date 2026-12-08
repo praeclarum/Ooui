@@ -70,17 +70,22 @@ public static class OouiBaseStyles
         $".{ShellTabClassName}[aria-selected=true]{{opacity:1;color:var(--ooui-shell-tab-selected,{Accent});border-bottom-color:currentColor;font-weight:600}}",
         $".{ShellClassName}[data-flyout=disabled] .{ShellFlyoutClassName},.{ShellClassName}[data-flyout=disabled] .{ShellMenuButtonClassName},.{ShellClassName}[data-flyout=locked] .{ShellMenuButtonClassName}{{display:none}}",
         $"@media (min-width:{SidebarMinWidth}px){{.{ShellClassName}[data-flyout=flyout] .{ShellMenuButtonClassName}{{display:none}}}}",
-        $"@media (max-width:{SidebarMinWidth - 1}px){{",
-        $".{ShellClassName}[data-flyout=flyout] .{ShellFlyoutClassName}{{position:fixed;left:0;top:0;bottom:0;height:auto;max-width:85vw;transform:translateX(-100%);visibility:hidden;transition:transform .2s ease,visibility .2s;z-index:50}}",
-        $".{ShellClassName}[data-flyout=flyout][data-open=true] .{ShellFlyoutClassName}{{transform:none;visibility:visible;box-shadow:0 10px 40px rgba(0,0,0,.25)}}",
-        $".{ShellClassName}[data-flyout=flyout][data-open=true] .{ShellBackdropClassName}{{display:block;position:fixed;inset:0;background:var(--ooui-flyout-backdrop,rgba(0,0,0,.35));z-index:45}}",
-        "}",
+        $"@media (max-width:{SidebarMinWidth - 1}px){{{Drawer("flyout")}}}",
+        // A popover flyout (FlyoutPage) is a drawer at every width.
+        Drawer("popover"),
         $"@media (max-width:{CompactTabsMaxWidth}px){{",
         $".{ShellTabBarClassName}{{order:10;position:sticky;bottom:0;z-index:20;gap:0;padding:0;border-bottom:none;border-top:1px solid {Line}}}",
         $".{ShellTabBarClassName} .{ShellTabClassName}{{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:8px 2px 6px;font-size:11.5px;border-bottom:none;border-top:2px solid transparent}}",
         $".{ShellTabBarClassName} .{ShellTabClassName}[aria-selected=true]{{border-top-color:currentColor}}",
         "}",
         $"@media (prefers-reduced-motion:reduce){{.{ShellFlyoutClassName}{{transition:none!important}}}}",
+    });
+
+    static string Drawer(string mode) => string.Join("", new[]
+    {
+        $".{ShellClassName}[data-flyout={mode}] .{ShellFlyoutClassName}{{position:fixed;left:0;top:0;bottom:0;height:auto;max-width:85vw;transform:translateX(-100%);visibility:hidden;transition:transform .2s ease,visibility .2s;z-index:50}}",
+        $".{ShellClassName}[data-flyout={mode}][data-open=true] .{ShellFlyoutClassName}{{transform:none;visibility:visible;box-shadow:0 10px 40px rgba(0,0,0,.25)}}",
+        $".{ShellClassName}[data-flyout={mode}][data-open=true] .{ShellBackdropClassName}{{display:block;position:fixed;inset:0;background:var(--ooui-flyout-backdrop,rgba(0,0,0,.35));z-index:45}}",
     });
 
     public static string Css { get; } = string.Join("", new[]
