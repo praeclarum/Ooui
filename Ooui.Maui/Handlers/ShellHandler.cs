@@ -684,7 +684,7 @@ public class ShellHandler : OouiViewHandler<IView, Div>
     /// The URL hash of a Shell location. The location Shell reports has no query, so the query of the route that
     /// was asked for is kept when that route ends where the location ends.
     /// </summary>
-    internal static string HashOf(string? location, string? target)
+    public static string HashOf(string? location, string? target)
     {
         if (string.IsNullOrEmpty(location))
             return "";
