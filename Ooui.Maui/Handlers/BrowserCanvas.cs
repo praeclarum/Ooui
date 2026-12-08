@@ -4,8 +4,6 @@ using System.Text;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Graphics.Text;
 using MauiColor = Microsoft.Maui.Graphics.Color;
-using LineCap = Microsoft.Maui.Graphics.LineCap;
-using LineJoin = Microsoft.Maui.Graphics.LineJoin;
 using IImage = Microsoft.Maui.Graphics.IImage;
 
 namespace Ooui.Maui.Handlers;
@@ -66,14 +64,14 @@ public sealed class BrowserCanvas : ICanvas
 
     public MauiColor StrokeColor { set => Set("strokeStyle", Css(value)); }
 
-    public LineCap StrokeLineCap
+    public Microsoft.Maui.Graphics.LineCap StrokeLineCap
     {
-        set => Set("lineCap", value switch { LineCap.Round => "round", LineCap.Square => "square", _ => "butt" });
+        set => Set("lineCap", value switch { Microsoft.Maui.Graphics.LineCap.Round => "round", Microsoft.Maui.Graphics.LineCap.Square => "square", _ => "butt" });
     }
 
-    public LineJoin StrokeLineJoin
+    public Microsoft.Maui.Graphics.LineJoin StrokeLineJoin
     {
-        set => Set("lineJoin", value switch { LineJoin.Round => "round", LineJoin.Bevel => "bevel", _ => "miter" });
+        set => Set("lineJoin", value switch { Microsoft.Maui.Graphics.LineJoin.Round => "round", Microsoft.Maui.Graphics.LineJoin.Bevel => "bevel", _ => "miter" });
     }
 
     public float[] StrokeDashPattern
