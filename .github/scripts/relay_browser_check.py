@@ -35,8 +35,15 @@ def click_text(page, text, role=None, exact=True):
     locator = page.get_by_role(role, name=text, exact=exact) if role else page.get_by_text(text, exact=exact)
     try:
         locator.first.click(timeout=5000)
-    except Exception as error:  # report and go on, so one broken step does not hide the others
-        check(f"click {text!r}", False, str(error).splitlines()[0])
+    except Exception:
+        # One retry: a page that is still settling (a reload, a resize) can keep an element moving for a moment.
+        page.wait_for_timeout(1000)
+        try:
+            locator.first.click(timeout=5000)
+        except Exception as error:  # report and go on, so one broken step does not hide the others
+            lines = str(error).splitlines()
+            reason = next((line.strip() for line in lines if "intercepts" in line or "not stable" in line or "not visible" in line or "not enabled" in line), "")
+            check(f"click {text!r}", False, f"{lines[0]} {reason}")
     page.wait_for_timeout(400)
 
 
