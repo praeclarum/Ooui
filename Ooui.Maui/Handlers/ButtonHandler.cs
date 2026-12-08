@@ -9,7 +9,7 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
         new PropertyMapper<IButton, ButtonHandler>(OouiViewMapper.Mapper)
         {
             [nameof(IText.Text)] = MapText,
-            [nameof(IImage.Source)] = MapImageSource,
+            [nameof(Microsoft.Maui.IImage.Source)] = MapImageSource,
             [nameof(Microsoft.Maui.Controls.Button.ImageSource)] = MapImageSource,
             [nameof(Microsoft.Maui.Controls.Button.ContentLayout)] = MapImageSource,
             [nameof(ITextStyle.TextColor)] = (handler, button) => OouiStyle.SetTextColor((Element)handler.PlatformView!, button as ITextStyle),
