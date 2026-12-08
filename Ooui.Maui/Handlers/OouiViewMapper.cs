@@ -55,8 +55,9 @@ public static class OouiViewMapper
         else Element(handler).SetAttribute("data-automation-id", view.AutomationId);
     }
 
+    // IView.Background is the Background brush or, without one, the BackgroundColor.
     public static void MapBackground(IViewHandler handler, IView view) =>
-        OouiStyle.SetBackground(Element(handler).Style, ((Microsoft.Maui.Controls.VisualElement)view).Background);
+        OouiStyle.SetBackground(Element(handler).Style, view.Background);
 
     public static void MapShadow(IViewHandler handler, IView view) =>
         OouiStyle.SetShadow(Element(handler).Style, view.Shadow);

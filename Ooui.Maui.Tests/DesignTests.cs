@@ -141,6 +141,33 @@ public sealed class DesignTests
     }
 
     [TestMethod]
+    public void BackgroundColorAndMissingStrokesPaintLikeMaui()
+    {
+        var (context, scope) = CreateContext();
+        using (scope)
+        {
+            var button = new Button { Text = "Los", BackgroundColor = Microsoft.Maui.Graphics.Colors.Blue };
+            var element = (Ooui.Button)button.ToOouiElement(context);
+            Assert.AreEqual("#0000FFFF", element.Style.BackgroundColor, "BackgroundColor without a Background brush.");
+            Assert.AreEqual("none", element.Style.BorderStyle, "No stroke, no browser button border.");
+
+            var frame = new Border { BackgroundColor = Microsoft.Maui.Graphics.Colors.Beige, Content = new Label() };
+            var frameElement = (Div)frame.ToOouiElement(context);
+            Assert.AreEqual("none", frameElement.Style.BorderStyle, "A Border without a Stroke has no outline.");
+            frame.Stroke = Microsoft.Maui.Graphics.Colors.Red;
+            Assert.AreEqual("solid", frameElement.Style.BorderStyle);
+
+            var overlay = new BoxView { Background = new LinearGradientBrush(new GradientStopCollection
+            {
+                new GradientStop(Microsoft.Maui.Graphics.Colors.Black, 0),
+                new GradientStop(Microsoft.Maui.Graphics.Colors.White, 1),
+            }) };
+            var overlayElement = (Div)overlay.ToOouiElement(context);
+            StringAssert.StartsWith((string)overlayElement.Style["background-image"], "linear-gradient(");
+        }
+    }
+
+    [TestMethod]
     public void RemovedStyleValueIsClearedNotInherited()
     {
         var div = new Div();

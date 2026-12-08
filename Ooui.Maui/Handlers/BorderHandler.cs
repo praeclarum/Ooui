@@ -26,9 +26,11 @@ public class BorderHandler : ContentViewHandler, IBorderHandler
     public static void MapStroke(BorderHandler handler, IContentView content)
     {
         var border = (IBorderView)content;
-        handler.PlatformView.Style.BorderWidth = border.StrokeThickness;
-        handler.PlatformView.Style.BorderStyle = border.StrokeThickness > 0 ? "solid" : null;
-        handler.PlatformView.Style.BorderColor = OouiStyle.ToCss(border.Stroke);
+        // Without a stroke brush MAUI draws no outline; a CSS border without a color would use the text color.
+        var visible = border.StrokeThickness > 0 && border.Stroke is not null;
+        handler.PlatformView.Style.BorderWidth = visible ? border.StrokeThickness : 0;
+        handler.PlatformView.Style.BorderStyle = visible ? "solid" : "none";
+        handler.PlatformView.Style.BorderColor = visible ? OouiStyle.ToCss(border.Stroke) : null;
         handler.PlatformView.Style.BorderRadius = border.Shape switch
         {
             Microsoft.Maui.Controls.Shapes.RoundRectangle rounded => FormattableString.Invariant($"{rounded.CornerRadius.TopLeft}px {rounded.CornerRadius.TopRight}px {rounded.CornerRadius.BottomRight}px {rounded.CornerRadius.BottomLeft}px"),

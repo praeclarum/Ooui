@@ -74,7 +74,7 @@ public class ImageButtonHandler : OouiViewHandler<MauiImageButton, Button>
     public static void MapStroke(ImageButtonHandler handler, MauiImageButton button)
     {
         handler.PlatformView.Style.BorderWidth = button.BorderWidth;
-        handler.PlatformView.Style.BorderStyle = button.BorderWidth > 0 ? "solid" : null;
+        handler.PlatformView.Style.BorderStyle = button.BorderWidth > 0 ? "solid" : "none";
         handler.PlatformView.Style.BorderColor = OouiStyle.ToCss(button.BorderColor);
         handler.PlatformView.Style.BorderRadius = button.CornerRadius;
     }

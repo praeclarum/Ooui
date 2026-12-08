@@ -186,8 +186,9 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
 
     public static void MapStroke(ButtonHandler handler, IButton button)
     {
+        // A MAUI button has an outline only with a stroke; "none" also removes the browser's outset border.
         handler.PlatformView.Style.BorderWidth = button.StrokeThickness;
-        handler.PlatformView.Style.BorderStyle = button.StrokeThickness > 0 ? "solid" : null;
+        handler.PlatformView.Style.BorderStyle = button.StrokeThickness > 0 ? "solid" : "none";
         handler.PlatformView.Style.BorderColor = OouiStyle.ToCss(button.StrokeColor as Microsoft.Maui.Graphics.Color);
         handler.PlatformView.Style.BorderRadius = button.CornerRadius;
     }

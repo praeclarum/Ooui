@@ -10,6 +10,7 @@ public class BoxViewHandler : OouiViewHandler<IShapeView, Div>, IShapeViewHandle
             [nameof(IShapeView.Shape)] = MapShape,
             [nameof(IShapeView.Aspect)] = MapShape,
             [nameof(IShapeView.Fill)] = MapFill,
+            [nameof(IView.Background)] = MapFill,
         };
 
     public BoxViewHandler() : base(Mapper) { }
@@ -32,6 +33,8 @@ public class BoxViewHandler : OouiViewHandler<IShapeView, Div>, IShapeViewHandle
         }
     }
 
+    // A BoxView paints its Color (Fill) or, without one, its Background. Both keys map here, so the order in
+    // which MAUI reports them cannot clear the other one's paint.
     public static void MapFill(BoxViewHandler handler, IShapeView view) =>
-        OouiStyle.SetBackground(handler.PlatformView.Style, view.Fill);
+        OouiStyle.SetBackground(handler.PlatformView.Style, view.Fill ?? view.Background);
 }
