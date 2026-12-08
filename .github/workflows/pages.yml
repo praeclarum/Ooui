@@ -59,6 +59,11 @@ jobs:
           dotnet publish PlatformSamples/Aurora/Aurora.Ooui.Wasm/Aurora.Ooui.Wasm.csproj
           -c Release -p:MSBuildEnableWorkloadResolver=false -o site/aurora
 
+      - name: Publish Relay as WebAssembly
+        run: >
+          dotnet publish PlatformSamples/Relay/Relay.Ooui.Wasm/Relay.Ooui.Wasm.csproj
+          -c Release -p:MSBuildEnableWorkloadResolver=false -o site/relay
+
       - name: Publish Ooui without MAUI as WebAssembly
         run: >
           dotnet publish PlatformSamples/BrowserWasm/BrowserWasm.csproj

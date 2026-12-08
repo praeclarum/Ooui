@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:relay="clr-namespace:Relay.Maui"
+             xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
+             x:Class="Relay.Maui.Views.CustomerPage"
+             x:DataType="vm:CustomerDetailViewModel"
+             x:Name="Page"
+             Style="{StaticResource Page}"
+             Title="Customer">
+  <ScrollView>
+    <VerticalStackLayout Padding="28,20,28,40" Spacing="20" MaximumWidthRequest="900" HorizontalOptions="Fill">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="760" /></VisualState.StateTriggers></VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="16,16,16,32" />
+                <Setter TargetName="ContactGrid" Property="Grid.ColumnDefinitions" Value="*" />
+                <Setter TargetName="PhoneField" Property="Grid.Row" Value="1" />
+                <Setter TargetName="PhoneField" Property="Grid.Column" Value="0" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
+
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <Button Style="{StaticResource IconButton}" Command="{Binding BackCommand}" SemanticProperties.Description="Back">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.ArrowLeft}" Size="18" /></Button.ImageSource>
+        </Button>
+        <HorizontalStackLayout Grid.Column="1" Spacing="12" VerticalOptions="Center">
+          <Border Style="{StaticResource Avatar}" WidthRequest="40" HeightRequest="40">
+            <Border.StrokeShape><RoundRectangle CornerRadius="20" /></Border.StrokeShape>
+            <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" />
+          </Border>
+          <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" FontSize="24" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <Button Grid.Column="2" Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding HasChanges}">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Save}" Size="16" /></Button.ImageSource>
+        </Button>
+      </Grid>
+
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="18">
+          <Label Text="Contact" Style="{StaticResource SectionTitle}" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="18">
+            <VerticalStackLayout Spacing="6">
+              <Label Text="Name" Style="{StaticResource FieldLabel}" />
+              <Entry Text="{Binding Name}" SemanticProperties.Description="Name" />
+              <Label Text="{Binding NameError}" Style="{StaticResource Error}" IsVisible="{Binding NameError, Converter={StaticResource HasText}}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1" Spacing="6">
+              <Label Text="Company" Style="{StaticResource FieldLabel}" />
+              <Entry Text="{Binding Company}" SemanticProperties.Description="Company" />
+            </VerticalStackLayout>
+          </Grid>
+          <Grid x:Name="ContactGrid" ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="18">
+            <VerticalStackLayout Spacing="6">
+              <Label Text="Email" Style="{StaticResource FieldLabel}" />
+              <Entry Text="{Binding Email}" Keyboard="Email" IsSpellCheckEnabled="False" SemanticProperties.Description="Email" />
+              <Label Text="{Binding EmailError}" Style="{StaticResource Error}" IsVisible="{Binding EmailError, Converter={StaticResource HasText}}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout x:Name="PhoneField" Grid.Column="1" Spacing="6">
+              <Label Text="Phone" Style="{StaticResource FieldLabel}" />
+              <Entry Text="{Binding Phone}" Keyboard="Telephone" SemanticProperties.Description="Phone" />
+            </VerticalStackLayout>
+          </Grid>
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="18">
+          <Label Text="Account" Style="{StaticResource SectionTitle}" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+            <VerticalStackLayout Spacing="6">
+              <Label Text="Plan" Style="{StaticResource FieldLabel}" />
+              <Picker ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" SemanticProperties.Description="Plan" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1" Spacing="6">
+              <Label Text="Seats" Style="{StaticResource FieldLabel}" />
+              <HorizontalStackLayout Spacing="12">
+                <Stepper Minimum="1" Maximum="1000" Increment="1" Value="{Binding Seats}" SemanticProperties.Description="Seats" />
+                <Label Text="{Binding SeatsLabel}" VerticalOptions="Center" FontAttributes="Bold" />
+              </HorizontalStackLayout>
+            </VerticalStackLayout>
+          </Grid>
+          <VerticalStackLayout Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <Label Text="Satisfaction" Style="{StaticResource FieldLabel}" />
+              <Label Grid.Column="1" Text="{Binding SatisfactionLabel}" Style="{StaticResource Muted}" />
+            </Grid>
+            <Slider Minimum="0" Maximum="100" Value="{Binding Satisfaction}" SemanticProperties.Description="Satisfaction" />
+          </VerticalStackLayout>
+          <Grid ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="VIP customer" Style="{StaticResource FieldLabel}" />
+              <Label Text="VIP tickets are shown with a star and answered first." Style="{StaticResource Muted}" FontSize="12" />
+            </VerticalStackLayout>
+            <Switch Grid.Column="1" IsToggled="{Binding IsVip}" VerticalOptions="Center" SemanticProperties.Description="VIP customer" />
+          </Grid>
+          <VerticalStackLayout Spacing="6">
+            <Label Text="Notes" Style="{StaticResource FieldLabel}" />
+            <Editor Text="{Binding Notes}" Placeholder="Anything the next agent should know" HeightRequest="100" SemanticProperties.Description="Notes" />
+          </VerticalStackLayout>
+        </VerticalStackLayout>
+      </Border>
+
+      <VerticalStackLayout Spacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+          <Label Text="Tickets" Style="{StaticResource SectionTitle}" />
+          <Label Grid.Column="1" Text="{Binding TicketsSummary}" Style="{StaticResource Muted}" />
+        </Grid>
+        <CollectionView ItemsSource="{Binding Tickets}" SelectionMode="None">
+          <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="8" /></CollectionView.ItemsLayout>
+          <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:TicketRowViewModel">
+              <Border Style="{StaticResource Card}" Padding="16,12">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Command="{Binding BindingContext.OpenTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                  <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding Subject}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding Key}" Style="{StaticResource Muted}" FontSize="12" />
+                  </VerticalStackLayout>
+                  <Border Grid.Column="1" Style="{StaticResource Pill}"><Label Text="{Binding StatusLabel}" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" /></Border>
+                  <Label Grid.Column="2" Text="{x:Static relay:Icons.ChevronRight}" Style="{StaticResource Icon}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </CollectionView.ItemTemplate>
+        </CollectionView>
+      </VerticalStackLayout>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>
