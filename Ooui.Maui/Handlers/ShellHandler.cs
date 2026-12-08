@@ -47,6 +47,9 @@ public class ShellHandler : OouiViewHandler<IView, Div>
     Ooui.Window? browserWindow;
     string currentHash = "";
     string? pendingTarget;
+    ShellNavigationSource pendingSource;
+    bool hashScheduled;
+    bool browserNavigation;
     bool urlSynced;
     bool rendering;
     Element? titleViewElement;
@@ -538,8 +541,11 @@ public class ShellHandler : OouiViewHandler<IView, Div>
                 RenderAll();
                 break;
             case nameof(Shell.CurrentItem):
+                RenderAll();
+                break;
             case nameof(Shell.CurrentState):
                 RenderAll();
+                ScheduleHash();
                 break;
             default:
                 if (args.PropertyName is { } name && name.Contains("Color", StringComparison.Ordinal))
@@ -660,21 +666,52 @@ public class ShellHandler : OouiViewHandler<IView, Div>
 
     // ----- Browser address -----
 
-    void OnNavigating(object? sender, ShellNavigatingEventArgs args) =>
+    void OnNavigating(object? sender, ShellNavigatingEventArgs args)
+    {
         pendingTarget = args.Target?.Location?.OriginalString;
+        pendingSource = args.Source;
+    }
 
     void OnNavigated(object? sender, ShellNavigatedEventArgs args)
     {
         RenderAll();
-        var hash = HashOf(args.Current?.Location?.OriginalString, pendingTarget);
+        WriteHash(args.Current?.Location?.OriginalString, args.Source);
         pendingTarget = null;
+    }
+
+    // Shell raises Navigated only once the page has appeared, which can come late (or, for a window that never
+    // appears, never). The address follows the current state as soon as a navigation has settled instead: the
+    // write is posted, so the steps of one GoToAsync end up as one history entry.
+    void ScheduleHash()
+    {
+        if (hashScheduled || !urlSynced)
+            return;
+        hashScheduled = true;
+        var dispatcher = shell?.Dispatcher;
+        if (dispatcher is null || !dispatcher.Dispatch(WriteScheduledHash))
+            WriteScheduledHash();
+    }
+
+    void WriteScheduledHash()
+    {
+        hashScheduled = false;
+        WriteHash(shell?.CurrentState?.Location?.OriginalString, pendingSource);
+    }
+
+    void WriteHash(string? location, ShellNavigationSource source)
+    {
+        var hash = HashOf(location, pendingTarget);
+        // The first write after a navigation the browser asked for belongs to that navigation.
+        var replace = browserNavigation;
+        browserNavigation = false;
         if (!urlSynced || browserWindow is null || hash == currentHash)
         {
             currentHash = urlSynced ? hash : currentHash;
             return;
         }
         currentHash = hash;
-        if (args.Source is ShellNavigationSource.Pop or ShellNavigationSource.PopToRoot or ShellNavigationSource.Remove)
+        // The browser already has an entry for an address it navigated to itself; Shell's spelling of it replaces it.
+        if (replace || source is ShellNavigationSource.Pop or ShellNavigationSource.PopToRoot or ShellNavigationSource.Remove)
             browserWindow.ReplaceHash(hash);
         else
             browserWindow.SetHash(hash);
@@ -736,10 +773,12 @@ public class ShellHandler : OouiViewHandler<IView, Div>
             return;
         try
         {
+            browserNavigation = true;
             await shell.GoToAsync(hash[1..], animate: false);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or NotSupportedException)
         {
+            browserNavigation = false;
             // Not a route of this app: show where the app is instead.
             currentHash = CurrentLocationHash;
             browserWindow?.ReplaceHash(currentHash);
