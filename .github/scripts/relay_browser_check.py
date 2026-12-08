@@ -246,6 +246,7 @@ with sync_playwright() as playwright:
         open_flyout_entry(page, "Reports")
         page.wait_for_timeout(800)
         check("the flyout opens Reports", "How the desk is doing right now." in body_text(page))
+        check("Reports has a short address", page.evaluate("location.hash") == "#//reports", page.evaluate("location.hash"))
         painted = page.evaluate("""[...document.querySelectorAll('canvas.ooui-graphics')].map(c => {
             const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; })""")
@@ -320,6 +321,7 @@ with sync_playwright() as playwright:
     # Settings: dark theme reaches the page and the native controls.
     try:
         open_flyout_entry(page, "Settings")
+        check("Settings has a short address", page.evaluate("location.hash") == "#//settings", page.evaluate("location.hash"))
         try:
             page.locator("select").filter(has_text="Dark").first.select_option(label="Dark", timeout=5000)
         except Exception as error:

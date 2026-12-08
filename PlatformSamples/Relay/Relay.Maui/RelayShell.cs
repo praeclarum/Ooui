@@ -40,17 +40,22 @@ public sealed class RelayShell : Shell
         Items.Add(Item(settings, "Settings", "settings", Icons.Settings));
     }
 
-    static ShellContent Content(Page page, string title, string route, string glyph)
+    static ShellContent Content(Page page, string title, string? route, string glyph)
     {
         // The pages draw their own large title; the bar shows the brand instead of repeating it.
         SetTitleView(page, new BrandTitle());
-        return new ShellContent { Title = title, Route = route, Icon = Icon(glyph), Content = page };
+        var content = new ShellContent { Title = title, Icon = Icon(glyph), Content = page };
+        if (route is not null)
+            content.Route = route;
+        return content;
     }
 
+    // A page of its own in the flyout. Its content keeps Shell's implicit route, which Shell leaves out of the
+    // location: the address is //reports, not //reports/reports-page.
     static FlyoutItem Item(Page page, string title, string route, string glyph)
     {
         var item = new FlyoutItem { Title = title, Route = route, Icon = Icon(glyph) };
-        item.Items.Add(Content(page, title, route + "-page", glyph));
+        item.Items.Add(Content(page, title, null, glyph));
         return item;
     }
 
