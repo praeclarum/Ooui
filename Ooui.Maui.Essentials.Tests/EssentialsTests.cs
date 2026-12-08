@@ -354,11 +354,19 @@ public sealed class DeviceTests
     }
 
     [TestMethod]
-    public void IdiomComesFromPointerAndScreen()
+    public void IdiomComesFromSystemPointerAndScreen()
     {
-        Assert.AreEqual(DeviceIdiom.Phone, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { CoarsePointer = true, ScreenWidth = 390, ScreenHeight = 844 }));
-        Assert.AreEqual(DeviceIdiom.Tablet, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { CoarsePointer = true, ScreenWidth = 1024, ScreenHeight = 1366 }));
+        const string iPhone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+        const string iPadOS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+        const string androidTablet = "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+        Assert.AreEqual(DeviceIdiom.Phone, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { UserAgent = iPhone, CoarsePointer = true, ScreenWidth = 390, ScreenHeight = 844 }));
+        Assert.AreEqual(DeviceIdiom.Tablet, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { UserAgent = iPadOS, CoarsePointer = true, ScreenWidth = 1024, ScreenHeight = 1366 }));
+        Assert.AreEqual(DeviceIdiom.Tablet, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { UserAgent = androidTablet, CoarsePointer = true, ScreenWidth = 800, ScreenHeight = 1280 }));
+        Assert.AreEqual(DeviceIdiom.Phone, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { Platform = "Android", Mobile = true, ScreenWidth = 412, ScreenHeight = 915 }));
+        // A Windows touch screen is still a desktop.
+        Assert.AreEqual(DeviceIdiom.Desktop, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { Platform = "Windows", CoarsePointer = true, ScreenWidth = 960, ScreenHeight = 1440 }));
         Assert.AreEqual(DeviceIdiom.Desktop, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { ScreenWidth = 390, ScreenHeight = 844 }));
+        Assert.AreEqual(DeviceIdiom.Phone, BrowserDeviceInfo.IdiomOf(new BrowserSnapshot { CoarsePointer = true, ScreenWidth = 390, ScreenHeight = 844 }));
     }
 
     [TestMethod]

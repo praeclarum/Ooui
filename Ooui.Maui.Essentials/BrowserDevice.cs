@@ -19,8 +19,9 @@ public static class OouiDevicePlatform
 
 /// <summary>
 /// <see cref="IDeviceInfo"/> from the browser: Model is the operating system, Manufacturer the browser's maker,
-/// Name "Chrome on Windows", the version the browser's. The idiom comes from the pointer and the screen: a
-/// touch screen narrower than 600 points is a phone, a larger one a tablet, anything with a mouse a desktop.
+/// Name "Chrome on Windows", the version the browser's. The idiom comes from the system first (a desktop system
+/// is a desktop, as in MAUI on Windows and macOS; a mobile browser is a phone or, with a screen of 600 points or
+/// more, a tablet; iPadOS is a tablet), then from the pointer and the screen.
 /// </summary>
 sealed partial class BrowserDeviceInfo(IBrowserHost host) : IDeviceInfo
 {
@@ -53,10 +54,23 @@ sealed partial class BrowserDeviceInfo(IBrowserHost host) : IDeviceInfo
 
     internal static DeviceIdiom IdiomOf(BrowserSnapshot snapshot)
     {
-        if (!snapshot.CoarsePointer && !snapshot.Mobile)
-            return DeviceIdiom.Desktop;
         var shortSide = Math.Min(snapshot.ScreenWidth, snapshot.ScreenHeight);
-        return snapshot.Mobile || (shortSide > 0 && shortSide < 600) ? DeviceIdiom.Phone : DeviceIdiom.Tablet;
+        var small = shortSide > 0 && shortSide < 600;
+        var system = OperatingSystemName(snapshot);
+        var agent = snapshot.UserAgent;
+        // iPadOS asks for desktop pages and says "Macintosh"; only its touch screen gives it away.
+        if (agent.Contains("iPad", StringComparison.Ordinal) || (system == "macOS" && snapshot.CoarsePointer))
+            return DeviceIdiom.Tablet;
+        if (snapshot.Mobile || agent.Contains("Mobi", StringComparison.Ordinal))
+            return small || shortSide <= 0 ? DeviceIdiom.Phone : DeviceIdiom.Tablet;
+        if (system is "Android" or "iOS")
+            return small ? DeviceIdiom.Phone : DeviceIdiom.Tablet;
+        // A desktop system is a desktop, touch screen or not, as MAUI reports it on Windows and macOS.
+        if (system is "Windows" or "macOS" or "Linux" or "Chrome OS")
+            return DeviceIdiom.Desktop;
+        if (!snapshot.CoarsePointer)
+            return DeviceIdiom.Desktop;
+        return small ? DeviceIdiom.Phone : DeviceIdiom.Tablet;
     }
 
     internal static string BrowserName(BrowserSnapshot snapshot) => Browser(snapshot).Name;
