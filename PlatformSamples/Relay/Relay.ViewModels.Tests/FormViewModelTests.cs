@@ -1,0 +1,147 @@
+using Relay.Core;
+
+namespace Relay.ViewModels.Tests;
+
+[TestClass]
+public sealed class FormViewModelTests
+{
+    [TestMethod]
+    public async Task NewTicketShowsErrorsOnlyAfterTheFirstSubmit()
+    {
+        var fixture = new Fixture();
+        var form = fixture.NewTicket();
+        Assert.IsFalse(form.ShowSubjectError, "An empty form opens without errors.");
+        Assert.IsFalse(form.IsValid);
+
+        await form.SubmitCommand.ExecuteAsync(null);
+        Assert.IsTrue(form.ShowSubjectError);
+        Assert.IsTrue(form.ShowCustomerError);
+        Assert.IsTrue(form.ShowDescriptionError);
+        Assert.AreEqual(8, fixture.Tickets.GetAll().Count, "Nothing is created from an invalid form.");
+
+        form.Subject = "Print";
+        Assert.AreEqual("Use at least 6 characters, so the team can tell tickets apart.", form.SubjectError);
+        form.Subject = "Printer queue stuck";
+        Assert.IsFalse(form.ShowSubjectError);
+
+        form.Customer = fixture.Customers.Find("wingtip");
+        Assert.AreEqual("lucas@wingtip.example", form.ContactEmail, "The customer's email fills an empty contact field.");
+        form.ContactPhone = "call me";
+        Assert.IsTrue(form.ShowPhoneError);
+        form.ContactPhone = "+49 151 2345678";
+        form.Description = "Jobs stay in the queue since the update.";
+        form.Escalate = true;
+        Assert.IsTrue(form.IsValid);
+
+        await form.SubmitCommand.ExecuteAsync(null);
+        var created = fixture.Tickets.GetAll()[0];
+        Assert.AreEqual("Printer queue stuck", created.Subject);
+        Assert.AreEqual(TicketPriority.Urgent, created.Priority, "Escalated tickets are urgent.");
+        CollectionAssert.Contains(fixture.Dialogs.Shown, "Ticket created");
+        CollectionAssert.AreEqual(new[] { "inbox" }, fixture.Navigator.Calls);
+        Assert.AreEqual(string.Empty, form.Subject, "The form is empty again for the next ticket.");
+        Assert.IsFalse(form.ShowErrors);
+    }
+
+    [TestMethod]
+    public async Task ReplyIsSentAndSavingAsksNothing()
+    {
+        var fixture = new Fixture();
+        var detail = fixture.Detail();
+        detail.Load(fixture.Tickets.Find(1042)!);
+        Assert.IsFalse(detail.SendReplyCommand.CanExecute(null), "An empty reply cannot be sent.");
+        Assert.IsFalse(detail.HasChanges);
+
+        detail.Reply = "Thanks, a corrected invoice is on its way.";
+        Assert.IsTrue(detail.SendReplyCommand.CanExecute(null));
+        await detail.SendReplyCommand.ExecuteAsync(null);
+        Assert.AreEqual(2, detail.Messages.Count);
+        Assert.AreEqual(TicketStatus.InProgress, fixture.Tickets.Find(1042)!.Status, "A reply starts the work on a new ticket.");
+        Assert.AreEqual(string.Empty, detail.Reply);
+
+        detail.Priority = "Urgent";
+        detail.AssigneeIndex = 2;
+        Assert.IsTrue(detail.HasChanges);
+        await detail.SaveCommand.ExecuteAsync(null);
+        Assert.AreEqual(TicketPriority.Urgent, fixture.Tickets.Find(1042)!.Priority);
+        Assert.AreEqual("noah", fixture.Tickets.Find(1042)!.AssigneeId);
+        Assert.IsFalse(detail.HasChanges);
+    }
+
+    [TestMethod]
+    public async Task UnsavedChangesAreConfirmedBeforeLeaving()
+    {
+        var fixture = new Fixture();
+        var detail = fixture.Detail();
+        detail.Load(fixture.Tickets.Find(1044)!);
+        detail.Subject = "Export drops accents in names";
+
+        fixture.Dialogs.ConfirmAnswer = false;
+        await detail.BackCommand.ExecuteAsync(null);
+        Assert.IsEmpty(fixture.Navigator.Calls);
+
+        fixture.Dialogs.ConfirmAnswer = true;
+        await detail.BackCommand.ExecuteAsync(null);
+        CollectionAssert.AreEqual(new[] { "back" }, fixture.Navigator.Calls);
+        Assert.AreEqual("Export to CSV drops accented names", fixture.Tickets.Find(1044)!.Subject);
+    }
+
+    [TestMethod]
+    public async Task DeletingATicketNeedsConfirmation()
+    {
+        var fixture = new Fixture();
+        var detail = fixture.Detail();
+        detail.Load(fixture.Tickets.Find(1047)!);
+        await detail.DeleteCommand.ExecuteAsync(null);
+        Assert.IsNull(fixture.Tickets.Find(1047));
+        CollectionAssert.AreEqual(new[] { "back" }, fixture.Navigator.Calls);
+    }
+
+    [TestMethod]
+    public async Task CustomerEditsAreValidatedAndSaved()
+    {
+        var fixture = new Fixture();
+        var customer = fixture.CustomerDetail();
+        customer.Load(fixture.Customers.Find("tailspin")!);
+        Assert.AreEqual(2, customer.Tickets.Count);
+
+        customer.Email = "jonas at tailspin";
+        Assert.IsFalse(customer.CanSave);
+        await customer.SaveCommand.ExecuteAsync(null);
+        Assert.AreEqual("jonas.berg@tailspin.example", fixture.Customers.Find("tailspin")!.Email);
+
+        customer.Email = "jonas@tailspin.example";
+        customer.Seats = 4;
+        customer.IsVip = true;
+        await customer.SaveCommand.ExecuteAsync(null);
+        var saved = fixture.Customers.Find("tailspin")!;
+        Assert.AreEqual(4, saved.Seats);
+        Assert.IsTrue(saved.IsVip);
+        Assert.IsFalse(customer.HasChanges);
+
+        var list = fixture.CustomerList();
+        list.VipOnly = true;
+        Assert.IsTrue(list.Customers.Any(card => card.Id == "tailspin"));
+    }
+
+    [TestMethod]
+    public async Task ThemeAppliesAtOnceAndSettingsSave()
+    {
+        var store = new SettingsService();
+        var theme = new FakeTheme();
+        var dialogs = new FakeDialogs();
+        var settings = new SettingsViewModel(store, theme, dialogs, new AgentService());
+
+        settings.Theme = "Dark";
+        Assert.AreEqual("Dark", theme.Applied);
+        Assert.IsTrue(settings.HasChanges);
+
+        settings.PhoneChannel = true;
+        settings.EmailChannel = false;
+        Assert.AreEqual("Customers can reach you by chat, phone.", settings.ChannelSummary);
+
+        await settings.SaveCommand.ExecuteAsync(null);
+        Assert.AreEqual("Dark", store.Current.Theme);
+        Assert.IsFalse(settings.HasChanges);
+    }
+}

@@ -1,6 +1,6 @@
 name: CI
 
-# Builds the MAUI backend and runs its unit tests and the Aurora view model tests on every push and pull
+# Builds the MAUI backend and runs its unit tests and the Aurora and Relay view model tests on every push and pull
 # request. The browser (Playwright) checks of docs/plan-5-ci.md are not part of this workflow yet.
 on:
   push:
@@ -39,4 +39,9 @@ jobs:
       - name: Test the Aurora view models
         run: >
           dotnet test PlatformSamples/Aurora/Aurora.ViewModels.Tests/Aurora.ViewModels.Tests.csproj
+          -c Release -p:MSBuildEnableWorkloadResolver=false
+
+      - name: Test the Relay view models
+        run: >
+          dotnet test PlatformSamples/Relay/Relay.ViewModels.Tests/Relay.ViewModels.Tests.csproj
           -c Release -p:MSBuildEnableWorkloadResolver=false
