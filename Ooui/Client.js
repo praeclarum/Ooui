@@ -347,6 +347,10 @@ function msgCall (m) {
             target.removeChild (target.firstChild);
         delete hasText[id];
     }
+    if (m.k === "removeChild" && m.v[0] && m.v[0].parentNode !== target) {
+        // Already gone (or moved elsewhere): removing it again would throw NotFoundError.
+        return;
+    }
     //const f = target[m.k];
     const f = getCallerProperty(target, m.k);
     if (debug) console.log ("Call", node, f, m.v);

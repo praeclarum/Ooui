@@ -89,15 +89,19 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
 
     void OnClick(object? sender, TargetEventArgs args)
     {
+        // The click can take the button away (a command that navigates, closes a page or rebuilds a list),
+        // which disconnects this handler, so hold on to both ends first.
+        var button = VirtualView;
+        var platformView = PlatformView;
         // A click from the keyboard (Enter, Space) or from script arrives without mouse events.
         if (!releasedByPointer)
         {
-            VirtualView.Pressed();
-            VirtualView.Released();
+            button.Pressed();
+            button.Released();
         }
         releasedByPointer = false;
-        VirtualView.Clicked();
-        OouiVisualStates.Refresh(PlatformView);
+        button.Clicked();
+        OouiVisualStates.Refresh(platformView);
     }
 
     Element? icon;

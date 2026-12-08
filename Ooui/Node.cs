@@ -7,6 +7,13 @@ namespace Ooui
     public abstract class Node : EventTarget
     {
         readonly List<Node> children = new List<Node> ();
+        Node parentNode;
+
+        /// <summary>
+        /// The node this one is a child of, or null. Like the DOM, a node has one parent: inserting it
+        /// somewhere else moves it.
+        /// </summary>
+        public Node ParentNode => parentNode;
 
         public IReadOnlyList<Node> Children {
             get {
@@ -74,6 +81,11 @@ namespace Ooui
         {
             if (newChild == null)
                 return null;
+            if (ReferenceEquals (newChild, referenceChild))
+                return newChild;
+            // The browser moves a node that is inserted again, so forget it at its old place too.
+            // Otherwise the old parent keeps a stale child and a later removeChild fails in the browser.
+            newChild.parentNode?.ForgetMovedChild (newChild);
             lock (children) {
                 if (referenceChild == null) {
                     children.Add (newChild);
@@ -86,6 +98,7 @@ namespace Ooui
                     children.Insert (index, newChild);
                 }
             }
+            newChild.parentNode = this;
             newChild.MessageSent += HandleChildMessageSent;
             Call ("insertBefore", newChild, referenceChild);
             OnChildInsertedBefore (newChild, referenceChild);
@@ -101,10 +114,25 @@ namespace Ooui
                     throw new ArgumentException ("Child not contained in this element", nameof (child));
                 }
             }
+            child.parentNode = null;
             child.MessageSent -= HandleChildMessageSent;
             Call ("removeChild", child);
             OnChildRemoved (child);
             return child;
+        }
+
+        void ForgetMovedChild (Node child)
+        {
+            lock (children) {
+                if (!children.Remove (child))
+                    return;
+            }
+            child.parentNode = null;
+            child.MessageSent -= HandleChildMessageSent;
+            // The browser has nothing to remove: the insert that follows moves the node.
+            // Saved state still has to drop it, so a reconnecting client does not insert it twice.
+            SaveStateMessageIfNeeded (Message.Call (Id, "removeChild", child));
+            OnChildRemoved (child);
         }
 
         protected virtual void OnChildInsertedBefore (Node newChild, Node referenceChild)
@@ -123,6 +151,7 @@ namespace Ooui
                 children.Clear ();
             }
             foreach (var child in toRemove) {
+                child.parentNode = null;
                 child.MessageSent -= HandleChildMessageSent;
                 Call ("removeChild", child);
             }
