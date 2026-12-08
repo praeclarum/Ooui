@@ -35,8 +35,12 @@ public class TabbedPageHandler : OouiViewHandler<ITabbedView, Div>, ITabbedViewH
     {
         tabBar = new Div();
         tabBar.Style.Display = "flex";
-        tabBar.Style["gap"] = "0.25rem";
-        tabBar.Style["padding"] = "0 0.75rem";
+        // On a phone the tabs tighten their spacing first; if they still do not fit, the bar scrolls
+        // sideways on its own instead of widening the whole page.
+        tabBar.Style["gap"] = "clamp(0px, 0.5vw, 0.25rem)";
+        tabBar.Style["padding"] = "0 clamp(0.25rem, 2vw, 0.75rem)";
+        tabBar.Style["overflow-x"] = "auto";
+        tabBar.Style["scrollbar-width"] = "none";
         tabBar.Style["border-bottom"] = "1px solid rgba(15, 23, 42, 0.12)";
         tabBar.Style["min-height"] = "2.75rem";
         tabBar.SetAttribute("role", "tablist");
@@ -154,7 +158,9 @@ public class TabbedPageHandler : OouiViewHandler<ITabbedView, Div>, ITabbedViewH
             button.Style["border"] = "none";
             button.Style["border-bottom"] = isCurrent ? $"2px solid {selected}" : "2px solid transparent";
             button.Style["border-radius"] = "0";
-            button.Style["padding"] = "0.5rem 0.75rem";
+            button.Style["padding"] = "0.5rem clamp(0.375rem, 2vw, 0.75rem)";
+            button.Style["flex-shrink"] = "0";
+            button.Style["white-space"] = "nowrap";
             button.Style["color"] = isCurrent ? selected : unselected;
             button.Style.FontWeight = isCurrent ? "600" : null;
             button.SetAttribute("role", "tab");

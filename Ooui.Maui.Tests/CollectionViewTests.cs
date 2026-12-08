@@ -311,6 +311,31 @@ public sealed class CollectionViewTests
     }
 
     [TestMethod]
+    public void ItemSpacingAndSpanApplyInsideEachGroup()
+    {
+        var groups = new ObservableCollection<Group> { new("Team A", "Ada", "Alan"), new("Team B", "Grace") };
+        var view = new CollectionView
+        {
+            ItemsSource = groups,
+            IsGrouped = true,
+            ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Vertical) { ItemSpacing = 8 },
+        };
+        var (_, items) = Render(view);
+
+        var first = (Div)items.Children[0];
+        Assert.AreEqual("8px", first.Style["row-gap"], "rows inside a group keep their spacing");
+        Assert.AreEqual("8px", items.Style["row-gap"], "and so do the groups");
+
+        view.ItemsLayout = new GridItemsLayout(2, ItemsLayoutOrientation.Vertical) { HorizontalItemSpacing = 6, VerticalItemSpacing = 10 };
+        first = (Div)items.Children[0];
+        Assert.AreEqual("grid", first.Style.Display);
+        Assert.AreEqual("repeat(2, minmax(0, 1fr))", first.Style["grid-template-columns"]);
+        Assert.AreEqual("10px", first.Style["row-gap"]);
+        Assert.AreEqual("1 / -1", ((Ooui.Element)first.Children[0]).Style["grid-column"], "the header spans the row");
+        Assert.AreEqual("flex", items.Style.Display);
+    }
+
+    [TestMethod]
     public void EmptyViewTemplateBindsTheEmptyViewData()
     {
         var view = new CollectionView

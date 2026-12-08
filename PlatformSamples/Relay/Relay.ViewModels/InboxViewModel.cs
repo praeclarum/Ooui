@@ -147,6 +147,10 @@ public partial class InboxViewModel : ObservableObject
     [RelayCommand]
     void SelectionChanged(object? selectedItems)
     {
+        // Leaving selection mode clears the selection here; the list reports its old items once more as its
+        // SelectionMode drops back to None, which must not bring them back.
+        if (!IsSelecting)
+            return;
         var numbers = (selectedItems as IEnumerable)?.OfType<TicketRowViewModel>().Select(row => row.Number) ?? [];
         SetSelection(numbers);
     }

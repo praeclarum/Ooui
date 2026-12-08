@@ -227,16 +227,32 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
     {
         ObserveItemsLayout ();
         var style = itemsHost.Style;
-        style.Display = "flex";
         style["flex"] = "1 1 auto";
         style["min-height"] = "0";
+        style.Overflow = "auto";
+        if (UsesGroups ()) {
+            // Groups stack in a column; the items layout (span, spacing) applies inside each group,
+            // with the group's header and footer across the whole row.
+            ApplyItemsLayout (style, null);
+            if (VirtualView.ItemsLayout is LinearItemsLayout { Orientation: ItemsLayoutOrientation.Vertical } linear)
+                OouiStyle.SetDimension (style, "row-gap", linear.ItemSpacing);
+            foreach (var group in itemsHost.Children.OfType<Div> ().Where (g => g.ClassName == GroupClassName))
+                ApplyItemsLayout (group.Style, VirtualView.ItemsLayout);
+        }
+        else {
+            ApplyItemsLayout (style, VirtualView.ItemsLayout);
+        }
+    }
+
+    static void ApplyItemsLayout (Ooui.Style style, IItemsLayout? layout)
+    {
+        style.Display = "flex";
         style["flex-direction"] = "column";
         style["grid-template-columns"] = null;
         style["row-gap"] = null;
         style["column-gap"] = null;
-        style.Overflow = "auto";
 
-        switch (VirtualView.ItemsLayout) {
+        switch (layout) {
             case LinearItemsLayout linear:
                 style["flex-direction"] = linear.Orientation == ItemsLayoutOrientation.Horizontal ? "row" : "column";
                 OouiStyle.SetDimension (style, "row-gap", linear.ItemSpacing);
@@ -312,15 +328,14 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
         foreach (var group in groups) {
             var groupElement = new Div { ClassName = GroupClassName };
             groupElement.SetAttribute ("role", "group");
-            groupElement.Style.Display = "flex";
-            groupElement.Style["flex-direction"] = "column";
+            ApplyItemsLayout (groupElement.Style, VirtualView.ItemsLayout);
 
             if (CreateGroupChrome (group, VirtualView.GroupHeaderTemplate, useDefaultText: true) is { } groupHeader)
-                groupElement.AppendChild (groupHeader);
+                groupElement.AppendChild (SpanRow (groupHeader));
             foreach (var item in ReadItems (group as IEnumerable))
                 AddItem (item, groupElement);
             if (CreateGroupChrome (group, VirtualView.GroupFooterTemplate, useDefaultText: false) is { } groupFooter)
-                groupElement.AppendChild (groupFooter);
+                groupElement.AppendChild (SpanRow (groupFooter));
 
             if (group is INotifyCollectionChanged notifying) {
                 notifying.CollectionChanged += OnGroupChanged;
@@ -329,6 +344,13 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
 
             itemsHost.AppendChild (groupElement);
         }
+    }
+
+    // A group header or footer takes a whole row when the group lays its items out in a grid.
+    static Ooui.Element SpanRow (Ooui.Element chrome)
+    {
+        chrome.Style["grid-column"] = "1 / -1";
+        return chrome;
     }
 
     void AddItem (object? item, Div parent)

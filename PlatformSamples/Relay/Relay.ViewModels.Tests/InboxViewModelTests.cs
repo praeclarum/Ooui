@@ -63,6 +63,21 @@ public sealed class InboxViewModelTests
     }
 
     [TestMethod]
+    public void DoneClearsTheSelectionEvenWhenTheListReportsItsOldItems()
+    {
+        var inbox = new Fixture().Inbox();
+        inbox.ToggleSelectingCommand.Execute(null);
+        var rows = inbox.Groups[0].Take(1).Cast<object>().ToList();
+        inbox.SelectionChangedCommand.Execute(rows);
+
+        inbox.ToggleSelectingCommand.Execute(null);
+        inbox.SelectionChangedCommand.Execute(rows);
+
+        Assert.IsFalse(inbox.HasSelection);
+        Assert.AreEqual("0 tickets selected", inbox.SelectionSummary);
+    }
+
+    [TestMethod]
     public async Task TappingATicketOpensItUnlessTheListIsSelecting()
     {
         var fixture = new Fixture();

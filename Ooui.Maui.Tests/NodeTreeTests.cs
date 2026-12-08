@@ -56,4 +56,24 @@ public sealed class NodeTreeTests
         Assert.AreEqual(0, throughFirst);
         Assert.IsTrue(throughSecond > 0);
     }
+
+    [TestMethod]
+    public void ARemovedNodeStillReachesTheBrowserThroughItsOldParent()
+    {
+        // The browser keeps a removed element, and it may come back (a page under another page).
+        var parent = new Div();
+        var child = new Span();
+        parent.AppendChild(child);
+        parent.RemoveChild(child);
+        var forwarded = 0;
+        parent.MessageSent += _ => forwarded++;
+
+        child.Title = "changed while out of the document";
+        Assert.AreEqual(1, forwarded);
+
+        parent.AppendChild(child);
+        forwarded = 0;
+        child.Title = "back";
+        Assert.AreEqual(1, forwarded, "Inserting it again does not forward its messages twice.");
+    }
 }

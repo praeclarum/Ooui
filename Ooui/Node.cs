@@ -8,6 +8,10 @@ namespace Ooui
     {
         readonly List<Node> children = new List<Node> ();
         Node parentNode;
+        // The node that passes this node's messages on towards the session. After a removal it is still
+        // the old parent: the browser keeps the removed element, and changes made while it is out of the
+        // document (a page under another one, a list rebuilt while hidden) must reach it before it returns.
+        Node messageParent;
 
         /// <summary>
         /// The node this one is a child of, or null. Like the DOM, a node has one parent: inserting it
@@ -99,7 +103,7 @@ namespace Ooui
                 }
             }
             newChild.parentNode = this;
-            newChild.MessageSent += HandleChildMessageSent;
+            newChild.ForwardMessagesTo (this);
             Call ("insertBefore", newChild, referenceChild);
             OnChildInsertedBefore (newChild, referenceChild);
             return newChild;
@@ -115,7 +119,6 @@ namespace Ooui
                 }
             }
             child.parentNode = null;
-            child.MessageSent -= HandleChildMessageSent;
             Call ("removeChild", child);
             OnChildRemoved (child);
             return child;
@@ -128,7 +131,6 @@ namespace Ooui
                     return;
             }
             child.parentNode = null;
-            child.MessageSent -= HandleChildMessageSent;
             // The browser has nothing to remove: the insert that follows moves the node.
             // Saved state still has to drop it, so a reconnecting client does not insert it twice.
             SaveStateMessageIfNeeded (Message.Call (Id, "removeChild", child));
@@ -152,10 +154,19 @@ namespace Ooui
             }
             foreach (var child in toRemove) {
                 child.parentNode = null;
-                child.MessageSent -= HandleChildMessageSent;
                 Call ("removeChild", child);
             }
             InsertBefore (newNode, null);
+        }
+
+        void ForwardMessagesTo (Node parent)
+        {
+            if (ReferenceEquals (messageParent, parent))
+                return;
+            if (messageParent != null)
+                MessageSent -= messageParent.HandleChildMessageSent;
+            messageParent = parent;
+            MessageSent += parent.HandleChildMessageSent;
         }
 
         void HandleChildMessageSent (Message message)
