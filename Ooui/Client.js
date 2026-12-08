@@ -287,7 +287,13 @@ function msgSet (m) {
     }
     const lastPart = parts[parts.length - 1];
     const value = lastPart === "htmlFor" ? m.v.id : m.v;
-    o[lastPart] = value;
+    if (parts.length === 2 && parts[0] === "style" && lastPart.startsWith("--")) {
+        // Custom properties are not fields of the style object.
+        if (value === "" || value === null) o.removeProperty(lastPart); else o.setProperty(lastPart, value);
+    }
+    else {
+        o[lastPart] = value;
+    }
     if (debug) console.log ("Set", node, parts, value);
 }
 

@@ -73,6 +73,7 @@ public static class OouiMauiExtensions
             handlers.AddHandler<IContentView, ContentViewHandler>();
             handlers.AddHandler<NavigationPage, NavigationPageHandler>();
             handlers.AddHandler<TabbedPage, TabbedPageHandler>();
+            handlers.AddHandler<Shell, ShellHandler>();
         });
         return builder;
     }

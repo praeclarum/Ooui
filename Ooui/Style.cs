@@ -411,6 +411,9 @@ namespace Ooui
 
         public static string GetJsName (string propertyName)
         {
+            // CSS custom properties ("--accent") keep their name; the client sets them with setProperty.
+            if (propertyName.StartsWith ("--", StringComparison.Ordinal))
+                return propertyName;
             var o = new System.Text.StringBuilder ();
             var needsCap = false;
             for (var i = 0; i < propertyName.Length; i++) {
