@@ -26,7 +26,7 @@ public sealed class FlyoutHeader : Grid
         var role = new Label { Text = "Support agent · Team Europe", FontSize = 12 };
         role.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#586174"), Color.FromArgb("#9AA4B5"));
         var text = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { name, role } };
-        Add(avatar, 0, 0);
-        Add(text, 1, 0);
+        this.Add(avatar, 0, 0);
+        this.Add(text, 1, 0);
     }
 }
