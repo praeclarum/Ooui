@@ -36,6 +36,22 @@ jobs:
           dotnet test Ooui.Maui.Tests/Ooui.Maui.Tests.csproj
           -c Release -p:MSBuildEnableWorkloadResolver=false
 
+      - name: Test Ooui.Maui.Essentials
+        run: >
+          dotnet test Ooui.Maui.Essentials.Tests/Ooui.Maui.Essentials.Tests.csproj
+          -c Release -p:MSBuildEnableWorkloadResolver=false
+
+      - name: Pack the NuGet packages
+        run: |
+          dotnet pack Ooui.Maui/Ooui.Maui.csproj -c Release -p:MSBuildEnableWorkloadResolver=false -o packages
+          dotnet pack Ooui.Maui.Essentials/Ooui.Maui.Essentials.csproj -c Release -p:MSBuildEnableWorkloadResolver=false -o packages
+
+      - name: Keep the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: packages
+
       - name: Test the Aurora view models
         run: >
           dotnet test PlatformSamples/Aurora/Aurora.ViewModels.Tests/Aurora.ViewModels.Tests.csproj
