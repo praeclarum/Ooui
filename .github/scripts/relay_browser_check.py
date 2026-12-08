@@ -33,7 +33,10 @@ def overflow(page):
 
 def click_text(page, text, role=None, exact=True):
     locator = page.get_by_role(role, name=text, exact=exact) if role else page.get_by_text(text, exact=exact)
-    locator.first.click()
+    try:
+        locator.first.click(timeout=5000)
+    except Exception as error:  # report and go on, so one broken step does not hide the others
+        check(f"click {text!r}", False, str(error).splitlines()[0])
     page.wait_for_timeout(400)
 
 
@@ -48,99 +51,140 @@ with sync_playwright() as playwright:
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
     page.on("pageerror", lambda error: errors.append(str(error)))
 
+    def report_errors(step):
+        relevant = [error for error in errors if "favicon" not in error]
+        if relevant:
+            print(f"console errors after {step}:", flush=True)
+            for error in relevant[-8:]:
+                print("  " + error.replace("\n", "\n  ")[:1500], flush=True)
+
     page.goto(URL)
     page.wait_for_function("document.getElementById('loading')?.hidden === true", timeout=120_000)
     page.wait_for_timeout(1500)
+    page.set_default_timeout(5000)
     page.screenshot(path=SHOTS / "01-inbox.png", full_page=True)
     text = body_text(page)
     check("inbox renders", "Everything your team still owes a customer." in text)
-    check("seven open tickets", "7 tickets" in text, text[:200])
+    check("seven open tickets", "7 tickets" in text)
     check("fonts load", page.evaluate("document.fonts.check('16px Inter') && document.fonts.check('16px Lucide', '\\ue0f7')"))
     tab_icons = page.evaluate("[...document.querySelectorAll('[role=tab] span[aria-hidden=true]')].length")
     check("tabs show icons", tab_icons == 4, f"{tab_icons} icons")
     check("no horizontal overflow (desktop)", overflow(page) <= 0, f"{overflow(page)} px")
 
     # A ticket row is tappable and opens the ticket.
-    row = page.get_by_role("button", name="Invoice shows the wrong VAT number", exact=False)
-    check("ticket rows are buttons", row.count() >= 1)
-    row.first.click()
-    page.wait_for_timeout(800)
-    text = body_text(page)
-    check("tapping a row opens the ticket", "Conversation" in text and "#1042" in text, text[:160])
-    page.screenshot(path=SHOTS / "02-ticket.png", full_page=True)
+    try:
+        row = page.get_by_role("button", name="Invoice shows the wrong VAT number", exact=False)
+        check("ticket rows are buttons", row.count() >= 1)
+        row.first.click()
+        page.wait_for_timeout(800)
+        text = body_text(page)
+        check("tapping a row opens the ticket", "Conversation" in text and "#1042" in text)
+        page.screenshot(path=SHOTS / "02-ticket.png", full_page=True)
 
-    page.locator("textarea").first.fill("Thanks, a corrected invoice is on its way.")
-    page.wait_for_timeout(300)
-    click_text(page, "Send reply", role="button")
-    page.wait_for_timeout(1500)
-    check("a reply is sent", "a corrected invoice is on its way" in body_text(page))
+        page.locator("textarea").first.fill("Thanks, a corrected invoice is on its way.")
+        page.wait_for_timeout(300)
+        click_text(page, "Send reply", role="button")
+        page.wait_for_timeout(1500)
+        check("a reply is sent", "a corrected invoice is on its way" in body_text(page))
 
-    click_text(page, "Delete", role="button")
-    check("delete asks first", dialog(page).count() == 1)
-    page.screenshot(path=SHOTS / "03-confirm.png")
-    page.keyboard.press("Escape")
-    page.wait_for_timeout(400)
-    check("escape closes the dialog", dialog(page).count() == 0)
+        click_text(page, "Delete", role="button")
+        check("delete asks first", dialog(page).count() == 1)
+        page.screenshot(path=SHOTS / "03-confirm.png")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(400)
+        check("escape closes the dialog", dialog(page).count() == 0)
 
-    page.get_by_role("button", name="Back").first.click()
-    page.wait_for_timeout(800)
-    check("back returns to the inbox", "Everything your team still owes a customer." in body_text(page))
+        page.get_by_role("button", name="Back").first.click()
+        page.wait_for_timeout(800)
+        check("back returns to the inbox", "Everything your team still owes a customer." in body_text(page))
+
+    except Exception as error:
+        check('step: A ticket row is tappable and opens the ticket', False, str(error).splitlines()[0])
+        report_errors('A ticket row is tappable and opens the ticket')
 
     # Bulk assignment with an action sheet.
-    click_text(page, "Select", role="button")
-    page.get_by_role("button", name="Webhook retries flood our endpoint", exact=False).first.click()
-    page.get_by_role("button", name="How do I invite external reviewers?", exact=False).first.click()
-    page.wait_for_timeout(500)
-    check("two tickets selected", "2 tickets selected" in body_text(page), body_text(page)[:300])
-    click_text(page, "Assign", role="button")
-    check("assign shows an action sheet", dialog(page).count() == 1)
-    page.screenshot(path=SHOTS / "04-assign.png")
-    if dialog(page).count():
-        dialog(page).get_by_role("button", name="Mia Okafor").click()
-        page.wait_for_timeout(600)
-    check("assigning leaves selection mode", "tickets selected" not in body_text(page))
+    try:
+        click_text(page, "Select", role="button")
+        page.get_by_role("button", name="Webhook retries flood our endpoint", exact=False).first.click()
+        page.get_by_role("button", name="How do I invite external reviewers?", exact=False).first.click()
+        page.wait_for_timeout(500)
+        check("two tickets selected", "2 tickets selected" in body_text(page), body_text(page)[:300].replace("\n", " | "))
+        report_errors("selecting")
+        click_text(page, "Assign", role="button")
+        check("assign shows an action sheet", dialog(page).count() == 1)
+        page.screenshot(path=SHOTS / "04-assign.png")
+        if dialog(page).count():
+            dialog(page).get_by_role("button", name="Mia Okafor").click(timeout=5000)
+            page.wait_for_timeout(600)
+        check("assigning leaves selection mode", "tickets selected" not in body_text(page))
+
+    except Exception as error:
+        check('step: Bulk assignment with an action sheet', False, str(error).splitlines()[0])
+        report_errors('Bulk assignment with an action sheet')
 
     # New ticket: validation, then creation.
-    click_text(page, "New ticket", role="tab")
-    page.wait_for_timeout(600)
-    click_text(page, "Create ticket", role="button")
-    text = body_text(page)
-    check("errors appear after submit", "Give the ticket a subject." in text and "Choose the customer this ticket is for." in text)
-    page.screenshot(path=SHOTS / "05-new-errors.png", full_page=True)
-    page.get_by_placeholder("Short summary", exact=False).fill("Printer queue stuck since the update")
-    page.locator("select").filter(has_text="Wingtip Cycles").first.select_option(label="Wingtip Cycles")
-    page.get_by_placeholder("What happened", exact=False).fill("Jobs stay in the queue since this morning.")
-    page.wait_for_timeout(500)
-    check("customer fills the contact email", page.get_by_placeholder("name@company.com").input_value() == "lucas@wingtip.example")
-    click_text(page, "Create ticket", role="button")
-    page.wait_for_timeout(600)
-    check("creation is confirmed", dialog(page).count() == 1 and "Ticket created" in dialog(page).inner_text())
-    if dialog(page).count():
-        dialog(page).get_by_role("button", name="OK").click()
-        page.wait_for_timeout(800)
-    check("the inbox shows the new ticket", "Printer queue stuck since the update" in body_text(page))
+    try:
+        click_text(page, "New ticket", role="tab")
+        page.wait_for_timeout(600)
+        click_text(page, "Create ticket", role="button")
+        text = body_text(page)
+        check("errors appear after submit", "Give the ticket a subject." in text and "Choose the customer this ticket is for." in text)
+        page.screenshot(path=SHOTS / "05-new-errors.png", full_page=True)
+        page.get_by_placeholder("Short summary", exact=False).fill("Printer queue stuck since the update")
+        try:
+            page.locator("select").filter(has_text="Wingtip Cycles").first.select_option(label="Wingtip Cycles", timeout=5000)
+        except Exception as error:
+            check("choose a customer", False, str(error).splitlines()[0])
+        page.get_by_placeholder("What happened", exact=False).fill("Jobs stay in the queue since this morning.")
+        page.wait_for_timeout(500)
+        check("customer fills the contact email", page.get_by_placeholder("name@company.com").input_value() == "lucas@wingtip.example")
+        click_text(page, "Create ticket", role="button")
+        page.wait_for_timeout(600)
+        check("creation is confirmed", dialog(page).count() == 1 and "Ticket created" in dialog(page).inner_text())
+        if dialog(page).count():
+            dialog(page).get_by_role("button", name="OK").click(timeout=5000)
+            page.wait_for_timeout(800)
+        check("the inbox shows the new ticket", "Printer queue stuck since the update" in body_text(page))
+
+    except Exception as error:
+        check('step: New ticket: validation, then creation', False, str(error).splitlines()[0])
+        report_errors('New ticket: validation, then creation')
 
     # Settings: dark theme reaches the page and the native controls.
-    click_text(page, "Settings", role="tab")
-    page.wait_for_timeout(600)
-    page.locator("select").filter(has_text="Dark").first.select_option(label="Dark")
-    page.wait_for_timeout(800)
-    scheme = page.evaluate("getComputedStyle(document.querySelector('#ooui-body > div')).colorScheme")
-    background = page.evaluate("[...document.querySelectorAll('#ooui-body div')].map(d => getComputedStyle(d).backgroundColor).find(c => c === 'rgb(14, 19, 27)') || ''")
-    check("dark theme applies", scheme == "dark" and background != "", f"{scheme} {background}")
-    page.screenshot(path=SHOTS / "06-settings-dark.png", full_page=True)
+    try:
+        click_text(page, "Settings", role="tab")
+        page.wait_for_timeout(600)
+        try:
+            page.locator("select").filter(has_text="Dark").first.select_option(label="Dark", timeout=5000)
+        except Exception as error:
+            check("choose the dark theme", False, str(error).splitlines()[0])
+        page.wait_for_timeout(800)
+        scheme = page.evaluate("getComputedStyle(document.querySelector('#ooui-body > div')).colorScheme")
+        background = page.evaluate("[...document.querySelectorAll('#ooui-body div')].map(d => getComputedStyle(d).backgroundColor).find(c => c === 'rgb(14, 19, 27)') || ''")
+        check("dark theme applies", scheme == "dark" and background != "", f"{scheme} {background}")
+        page.screenshot(path=SHOTS / "06-settings-dark.png", full_page=True)
+
+    except Exception as error:
+        check('step: Settings: dark theme reaches the page and the native controls', False, str(error).splitlines()[0])
+        report_errors('Settings: dark theme reaches the page and the native controls')
 
     # Narrow window.
-    page.set_viewport_size({"width": 390, "height": 844})
-    page.wait_for_timeout(800)
-    for tab in ["Inbox", "New ticket", "Customers", "Settings"]:
-        click_text(page, tab, role="tab")
-        page.wait_for_timeout(500)
-        check(f"no horizontal overflow on {tab} (narrow)", overflow(page) <= 0, f"{overflow(page)} px")
-        page.screenshot(path=SHOTS / f"07-narrow-{tab.replace(' ', '-').lower()}.png", full_page=True)
+    try:
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(800)
+        for tab in ["Inbox", "New ticket", "Customers", "Settings"]:
+            click_text(page, tab, role="tab")
+            page.wait_for_timeout(500)
+            check(f"no horizontal overflow on {tab} (narrow)", overflow(page) <= 0, f"{overflow(page)} px")
+            page.screenshot(path=SHOTS / f"07-narrow-{tab.replace(' ', '-').lower()}.png", full_page=True)
 
+    except Exception as error:
+        check('step: Narrow window', False, str(error).splitlines()[0])
+        report_errors('Narrow window')
+
+    report_errors("the run")
     relevant = [error for error in errors if "favicon" not in error]
-    check("no console errors", not relevant, json.dumps(relevant[:5]))
+    check("no console errors", not relevant, f"{len(relevant)} errors")
     browser.close()
 
 print(f"{len(failures)} failed: {failures}" if failures else "all browser checks passed")

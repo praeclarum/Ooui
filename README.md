@@ -11,6 +11,7 @@
 | `BrowserWasm` (sample, source only) | [BrowserWasm](PlatformSamples/BrowserWasm/BrowserWasm.csproj) | Runs Ooui completely in the browser on `browser-wasm` (replaces the retired `Ooui.Wasm`) |
 | `BrowserWasmMaui` (sample, source only) | [BrowserWasmMaui](PlatformSamples/BrowserWasmMaui/BrowserWasmMaui.csproj) | Runs `Ooui.Maui` – a real MAUI 11 app – inside the browser on `browser-wasm` |
 | `Aurora` (sample, source only) | [Aurora.Ooui.Wasm](PlatformSamples/Aurora/Aurora.Ooui.Wasm/Aurora.Ooui.Wasm.csproj) | The design showcase: an editorial travel journal split into Models, Services, ViewModels and MAUI, hosted on `browser-wasm` |
+| `Relay` (sample, source only) | [Relay.Ooui.Wasm](PlatformSamples/Relay/Relay.Ooui.Wasm/Relay.Ooui.Wasm.csproj) | The business app: a service desk with tabs, grouped lists, bulk actions, dialogs, validated forms and a dark theme, hosted on `browser-wasm` |
 | `AspNetCoreMauiWasm` (sample, source only) | [AspNetCoreMauiWasm](PlatformSamples/AspNetCoreMauiWasm/AspNetCoreMauiWasm.csproj) | Serves one MAUI page twice: rendered by Kestrel at `/` and as a WebAssembly bundle at `/wasm` |
 
 Ooui (pronounced *weee!*) is a small cross-platform UI library for .NET that uses web technologies.
@@ -118,6 +119,8 @@ Each WebSocket connection creates its own window and view hierarchy. Closing the
 | Brushes and shadows | `Background` accepts any MAUI brush: a solid paint becomes `background-color`, `LinearGradientBrush` and `RadialGradientBrush` become CSS gradients with their stops, offsets, direction and center (also on `BoxView.Fill`), and `Shadow` becomes `box-shadow` with the brush color, `Opacity`, `Radius` and `Offset` |
 | Layout and alignment | `Margin` writes `margin-*`; `HorizontalOptions`/`VerticalOptions` write `justify-self`/`align-self` in a `Grid` and `align-self` in a stack, where the stack's own orientation decides which of the two applies; the single child of a `ContentView`, `Border` or `ContentPage` fills it unless its options say otherwise; star tracks become `minmax(0, Nfr)`, so an image cannot push a column wider than its share, and a `Grid` without `ColumnDefinitions` has one star column as in MAUI |
 | Fonts, icons and semantics | `ConfigureFonts` works: every registered font becomes an `@font-face` rule whose family is its alias, loaded from `OouiOptions.FontsPath` (`fonts/` relative to the page); variable fonts can declare their weight range in `OouiOptions.VariableFontWeights`. `Button.ImageSource` shows a `FontImageSource` glyph (or an image) beside the text as `ContentLayout` places it, so icon fonts work in buttons and labels. `SemanticProperties.HeadingLevel` becomes `role="heading"` with `aria-level`, `Description` becomes `aria-label` (`alt` on images, which are decorative with an empty `alt` otherwise) and `Hint` becomes `aria-description`. An `Entry`, `Editor` or `SearchBar` with a `Background` drops the browser's input frame; `Stepper` is a pair of − and + buttons |
+| Gestures and dialogs | `TapGestureRecognizer` (click, double click, secondary button) and `PointerGestureRecognizer` (enter, exit, press, release, and moves when a `PointerMovedCommand` is set) work through MAUI's public `SendTapped`/`SendPointer…`; a tappable element that is not a control becomes keyboard reachable (`role="button"`, `tabindex="0"`, Enter and Space). Every session gives its window a `WindowHandler`, and `DisplayAlertAsync`, `DisplayActionSheetAsync` and `DisplayPromptAsync` render as modal HTML dialogs (`OouiDialogs`, the public `IAlertManagerSubscription`) that follow the app theme and cancel on Escape. `TabbedPage` tabs show their `IconImageSource` |
+| Themes | `AppThemeBinding` and `Application.UserAppTheme` switch colors as on the other platforms, and the session's `color-scheme` follows `RequestedTheme`, so native radios, selects and date inputs match a dark theme. The browser's own preference (`prefers-color-scheme`) is not reported to MAUI: `PlatformAppTheme` stays `Unspecified`, which MAUI treats as light |
 | Window and visual states | The browser viewport is the MAUI window: its size arrives at session start and after every resize through `IWindow.FrameChanged`, so `Window.Width`, `Window.SizeChanged` and `AdaptiveTrigger` work and responsive layouts are written as visual states in XAML. `PointerOver`, `Pressed` (buttons), `Focused` and `Unfocused` states follow the mouse and the browser focus; listeners are only attached to views whose visual state groups use them |
 
 An overlay only stays an overlay when its children name the same cell: `Grid.Row="0" Grid.Column="0"` on the image, the scrim and the caption. Without an explicit position `GridHandler` places them automatically, one per row — that is how a two-line hero turned into a three-row column before Aurora was fixed.
@@ -130,7 +133,7 @@ A `NavigationPage` keeps the browser history in sync with its server-side naviga
 
 ### Limitations
 
-This remains an experimental browser backend, **not a complete MAUI web platform**. `Shell` and localization infrastructure are not implemented, and accessibility covers `SemanticProperties` only. Navigation renders a single `NavigationPage` or `TabbedPage` per window: the browser hash mirrors the navigation stack, but it is not a deep-link source, so bookmarks and reloads always start at the root page, and tab bars show page titles only (no icons). Layout uses browser CSS rather than complete MAUI text measurement and native layout semantics. `CollectionView` renders every item at once (no virtualization); `CarouselView`, `IndicatorView`, drag-and-drop reordering and swipe actions are not supported. `RefreshView` draws its own refresh button instead of a pull gesture, and a change inside a group re-renders the whole grouped list. `Image` currently supports URL and file-name sources, a custom `DatePicker`/`TimePicker` `Format` changes only the resting text (the open browser picker still follows the browser locale), a gradient `Stroke` is reduced to its start color because a CSS border carries one color, and `Image` cannot show a `FontImageSource` (buttons can). The built-in server hosts application logic and per-session state on the server; it is not a client-side MAUI runtime. Production deployment, authentication, reconnect behavior, and scale-out require additional application design and validation.
+This remains an experimental browser backend, **not a complete MAUI web platform**. `Shell` and localization infrastructure are not implemented, and accessibility covers `SemanticProperties` only. Navigation renders a single `NavigationPage` or `TabbedPage` per window: the browser hash mirrors the navigation stack, but it is not a deep-link source, so bookmarks and reloads always start at the root page. `PushModalAsync` is not rendered, and swipe, pan and pinch gestures are not supported (tap and pointer gestures are). Layout uses browser CSS rather than complete MAUI text measurement and native layout semantics. `CollectionView` renders every item at once (no virtualization); `CarouselView`, `IndicatorView`, drag-and-drop reordering and swipe actions are not supported. `RefreshView` draws its own refresh button instead of a pull gesture, and a change inside a group re-renders the whole grouped list. `Image` currently supports URL and file-name sources, a custom `DatePicker`/`TimePicker` `Format` changes only the resting text (the open browser picker still follows the browser locale), a gradient `Stroke` is reduced to its start color because a CSS border carries one color, and `Image` cannot show a `FontImageSource` (buttons can). The built-in server hosts application logic and per-session state on the server; it is not a client-side MAUI runtime. Production deployment, authentication, reconnect behavior, and scale-out require additional application design and validation.
 
 Run the focused handler and session tests with:
 
@@ -355,6 +358,29 @@ Four things are worth knowing if you build something similar:
 
 The photographs in `Aurora.Ooui.Wasm/wwwroot/images` are locally optimised WebP demo assets for the layout. They are not credited to a stock library, so replace them with your own licensed photography before reusing the design.
 
+## Relay &mdash; the business app
+
+`PlatformSamples/Relay` is Aurora's counterpart. Where Aurora asks how good a page can look, Relay asks whether the everyday parts of a line-of-business app work: tabs with their own navigation stacks, a grouped list with multi-selection and bulk actions, dialogs, forms with validation, pickers for dates and times, and a theme switch. It is a small service desk &mdash; a ticket inbox, ticket details with a conversation and a reply box, a new-ticket form, customer editing and agent settings.
+
+| Project | Contents |
+| --- | --- |
+| `Relay.Core` | `Ticket`, `Customer`, `Agent`, `RelaySettings` and the in-memory services, plus the `IDialogService`, `IRelayNavigator` and `IThemeService` seams |
+| `Relay.ViewModels` | `InboxViewModel`, `TicketDetailViewModel`, `NewTicketViewModel`, `CustomersViewModel`, `CustomerDetailViewModel`, `SettingsViewModel` &mdash; Community Toolkit MVVM only, no MAUI reference |
+| `Relay.Maui` | `App`, `RelayShell` (a `TabbedPage` of four `NavigationPage`s), six XAML pages, `RelayStyles` with light and dark colors, and the MAUI implementations of the seams |
+| `Relay.Ooui.Wasm` | the `browser-wasm` host with Inter and a 7 KB subset of the Lucide icon font |
+| `Relay.ViewModels.Tests` | MSTest coverage for filtering, grouping, bulk assignment, validation, replies, unsaved changes and settings |
+
+The pages use only MAUI: `AppThemeBinding` for every color, `AdaptiveTrigger` states for narrow windows, `DataTrigger`s for priority and overdue markers, `RadioButtonGroup.SelectedValue` for the scope and priority choices, `SelectionChangedCommand` for multi-selection, `TapGestureRecognizer` for rows and cards, and `DisplayAlertAsync`/`DisplayActionSheetAsync` behind `IDialogService`. The texts are English in every browser: dates and counts are formatted with a fixed culture rather than the browser's.
+
+Building it found what the framework still lacked: gesture recognizers did nothing, dialogs never completed because the window had no handler, tabs ignored their icons, native controls ignored a dark app theme, and pickers kept the browser frame. Each has a test in `Ooui.Maui.Tests`, and `.github/scripts/relay_browser_check.py` drives the published app in Chromium on every CI run.
+
+```bash
+dotnet publish PlatformSamples/Relay/Relay.Ooui.Wasm/Relay.Ooui.Wasm.csproj -c Release -o site/relay
+python -m http.server 8105 --directory site/relay
+# the same checks CI runs (pip install playwright && python -m playwright install chromium)
+python .github/scripts/relay_browser_check.py http://localhost:8105/ screenshots
+```
+
 ## One MAUI app, three backends
 
 `PlatformSamples/SampleApp` is the answer to a stricter question than the samples above: take an ordinary MAUI app — the app template's counter page plus a second page — split it the way a real MAUI solution is split, and then host *that* app on three different web backends without touching it.
@@ -407,6 +433,7 @@ Verified in Chromium with Playwright on every path: the counter increments, `Det
 | Path | Sample |
 | --- | --- |
 | `/aurora/` | `Aurora.Ooui.Wasm` — the Aurora design showcase |
+| `/relay/` | `Relay.Ooui.Wasm` — the Relay service desk |
 | `/ooui-maui/` | `Sample.Ooui.Wasm` — the four-project MAUI app |
 | `/browser-wasm-maui/` | `BrowserWasmMaui` — the MAUI demo page |
 | `/browser-wasm/` | `BrowserWasm` — Ooui without MAUI |
@@ -422,6 +449,7 @@ dotnet publish PlatformSamples/SampleApp/Sample.Ooui.Wasm/Sample.Ooui.Wasm.cspro
 dotnet publish PlatformSamples/BrowserWasmMaui/BrowserWasmMaui.csproj -c Release -o site/browser-wasm-maui
 dotnet publish PlatformSamples/BrowserWasm/BrowserWasm.csproj -c Release -o site/browser-wasm
 dotnet publish PlatformSamples/Aurora/Aurora.Ooui.Wasm/Aurora.Ooui.Wasm.csproj -c Release -o site/aurora
+dotnet publish PlatformSamples/Relay/Relay.Ooui.Wasm/Relay.Ooui.Wasm.csproj -c Release -o site/relay
 cp .github/pages/index.html site/index.html && touch site/.nojekyll
 python -m http.server 8104 --directory site
 ```

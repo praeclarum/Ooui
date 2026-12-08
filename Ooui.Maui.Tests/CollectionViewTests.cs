@@ -401,4 +401,87 @@ public sealed class CollectionViewTests
         Assert.AreEqual("repeat(2, minmax(0, 1fr))", gridItems.Style["grid-template-columns"]);
         Assert.AreEqual("12px", gridItems.Style["column-gap"]);
     }
+    sealed class SelectingModel : System.ComponentModel.INotifyPropertyChanged
+    {
+        bool isSelecting;
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+        public bool IsSelecting
+        {
+            get => isSelecting;
+            set
+            {
+                isSelecting = value;
+                PropertyChanged?.Invoke(this, new(nameof(IsSelecting)));
+                PropertyChanged?.Invoke(this, new(nameof(ButtonText)));
+            }
+        }
+
+        public string ButtonText => IsSelecting ? "Done" : "Select";
+
+        public List<object> Received { get; } = [];
+
+        public Command<object?> SelectionChanged => new(parameter =>
+        {
+            Received.Clear();
+            if (parameter is System.Collections.IEnumerable items)
+                Received.AddRange(items.Cast<object>());
+        });
+    }
+
+    sealed class PersonGroup : ObservableCollection<Person>
+    {
+        public PersonGroup(string name, params Person[] people) : base(people) => Name = name;
+
+        public string Name { get; }
+    }
+
+    [TestMethod]
+    public void TriggerSwitchesAGroupedListToMultipleSelection()
+    {
+        var model = new SelectingModel();
+        var people = new[] { new Person("Ada"), new Person("Grace"), new Person("Linus") };
+        var view = new CollectionView
+        {
+            ItemsSource = new ObservableCollection<PersonGroup> { new("Today", people[0], people[1]), new("Earlier", people[2]) },
+            IsGrouped = true,
+            SelectionMode = SelectionMode.None,
+            ItemTemplate = new DataTemplate(() =>
+            {
+                var border = new Border { Content = new MauiLabel() };
+                ((MauiLabel)border.Content).SetBinding(MauiLabel.TextProperty, "Name");
+                border.GestureRecognizers.Add(new TapGestureRecognizer());
+                return border;
+            }),
+        };
+        view.SetBinding(SelectableItemsView.SelectionChangedCommandProperty, "SelectionChanged");
+        view.SetBinding(SelectableItemsView.SelectionChangedCommandParameterProperty,
+            new Binding(nameof(SelectableItemsView.SelectedItems), source: view));
+        var trigger = new DataTrigger(typeof(CollectionView)) { Binding = new Binding(nameof(SelectingModel.IsSelecting)), Value = true };
+        trigger.Setters.Add(new Setter { Property = SelectableItemsView.SelectionModeProperty, Value = SelectionMode.Multiple });
+        view.Triggers.Add(trigger);
+        var button = new Microsoft.Maui.Controls.Button();
+        button.SetBinding(Microsoft.Maui.Controls.Button.TextProperty, nameof(SelectingModel.ButtonText));
+        var page = new ContentPage { BindingContext = model, Content = new VerticalStackLayout { button, view } };
+
+        var context = new MauiContext(app.Services);
+        page.ToOouiElement(context);
+
+        model.IsSelecting = true;
+
+        Assert.AreEqual(SelectionMode.Multiple, view.SelectionMode);
+        Assert.AreEqual("Done", ((Ooui.Button)button.Handler!.PlatformView!).Text);
+
+        var items = ((Div)view.Handler!.PlatformView!).Children.OfType<Div>().Single(c => c.ClassName == CollectionViewHandler.ItemsHostClassName);
+        var rows = items.Children.OfType<Div>().SelectMany(group => group.Children.OfType<Div>()).Where(row => row.GetAttribute("role") as string == "option").ToList();
+        Assert.AreEqual(3, rows.Count);
+
+        rows[0].Receive(Message.Event(rows[0].Id, "click"));
+        rows[2].Receive(Message.Event(rows[2].Id, "click"));
+
+        CollectionAssert.AreEqual(new object[] { people[0], people[2] }, view.SelectedItems.ToArray());
+        CollectionAssert.AreEqual(new object[] { people[0], people[2] }, model.Received);
+        Assert.AreEqual("true", rows[2].GetStringAttribute("aria-selected", ""));
+    }
 }
