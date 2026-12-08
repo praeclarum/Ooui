@@ -169,6 +169,22 @@ public partial class InboxViewModel : ObservableObject
             await navigator.OpenTicketAsync(row.Number);
     }
 
+    /// <summary>The swipe action on a row: the ticket is resolved at once.</summary>
+    [RelayCommand]
+    void ResolveTicket(TicketRowViewModel? row)
+    {
+        if (row is not null)
+            tickets.SetStatus([row.Number], TicketStatus.Resolved);
+    }
+
+    /// <summary>The other swipe action: the agent takes the ticket.</summary>
+    [RelayCommand]
+    void TakeTicket(TicketRowViewModel? row)
+    {
+        if (row is not null)
+            tickets.Assign([row.Number], agents.Current.Id);
+    }
+
     [RelayCommand]
     async Task AssignSelected()
     {

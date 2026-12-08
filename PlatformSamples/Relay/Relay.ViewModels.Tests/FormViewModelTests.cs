@@ -222,4 +222,33 @@ public sealed class FormViewModelTests
         Assert.IsTrue(inbox.IsOffline);
         Assert.IsTrue(raised);
     }
+
+    [TestMethod]
+    public void ReportsCountAndFollowChanges()
+    {
+        var fixture = new Fixture();
+        var reports = fixture.Reports();
+        Assert.AreEqual(fixture.Tickets.GetAll().Count, reports.StatusBars.Sum(bar => bar.Value));
+        var open = reports.OpenCount;
+        Assert.AreEqual(fixture.Customers.GetAll().Count, reports.Highlights.Count);
+        Assert.AreEqual("1 of 6", reports.HighlightLabel);
+        Assert.IsTrue(reports.Highlights[0].Customer.Satisfaction <= reports.Highlights[^1].Customer.Satisfaction, "least satisfied first");
+
+        var inbox = fixture.Inbox();
+        inbox.ResolveTicketCommand.Execute(inbox.Groups[0][0]);
+        Assert.AreEqual(open - 1, reports.OpenCount);
+
+        reports.SelectBar(new ChartBar("New", 3));
+        Assert.AreEqual("New: 3 tickets", reports.SelectedBar);
+    }
+
+    [TestMethod]
+    public void TakingATicketAssignsItToTheAgent()
+    {
+        var fixture = new Fixture();
+        var inbox = fixture.Inbox();
+        var row = inbox.Groups.SelectMany(group => group).First(row => !row.IsAssigned);
+        inbox.TakeTicketCommand.Execute(row);
+        Assert.AreEqual(fixture.Agents.Current.Id, fixture.Tickets.Find(row.Number)!.AssigneeId);
+    }
 }

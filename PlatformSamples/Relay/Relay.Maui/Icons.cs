@@ -46,4 +46,6 @@ public static class Icons
     public const string Share = "\ue156";
     public const string WifiOff = "\ue1af";
     public const string MonitorSmartphone = "\ue3a2";
+    public const string ChartColumn = "\ue2a3";
+    public const string UserCheck = "\ue1a0";
 }

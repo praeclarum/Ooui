@@ -1,37 +1,71 @@
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Graphics;
 using Relay.Maui.Views;
 
 namespace Relay.Maui;
 
-/// <summary>The four areas of the app as tabs; each tab keeps its own navigation stack.</summary>
-public sealed class RelayShell : TabbedPage
+/// <summary>
+/// The app's Shell: the desk (inbox, new ticket, customers) as tabs, reports and settings beside it in the flyout.
+/// Tickets and customers are routes with a query, so every page has an address: <c>//desk/inbox/ticket?number=1042</c>.
+/// </summary>
+public sealed class RelayShell : Shell
 {
-    public RelayShell(InboxPage inbox, NewTicketPage newTicket, CustomersPage customers, SettingsPage settings)
+    public const string TicketRoute = "ticket";
+    public const string CustomerRoute = "customer";
+
+    public RelayShell(InboxPage inbox, NewTicketPage newTicket, CustomersPage customers, ReportsPage reports, SettingsPage settings)
     {
         Title = "Relay";
-        this.SetAppThemeColor(BarBackgroundColorProperty, Color.FromArgb("#FFFFFF"), Color.FromArgb("#161D28"));
-        this.SetAppThemeColor(SelectedTabColorProperty, Color.FromArgb("#3B5BDB"), Color.FromArgb("#7B93FF"));
-        this.SetAppThemeColor(UnselectedTabColorProperty, Color.FromArgb("#586174"), Color.FromArgb("#9AA4B5"));
-        Inbox = Tab(inbox, "Inbox", Icons.Inbox);
-        NewTicket = Tab(newTicket, "New ticket", Icons.CirclePlus);
-        Customers = Tab(customers, "Customers", Icons.Users);
-        Settings = Tab(settings, "Settings", Icons.Settings);
+        FlyoutBehavior = FlyoutBehavior.Flyout;
+        FlyoutWidth = 248;
+        Routing.RegisterRoute(TicketRoute, typeof(TicketPage));
+        Routing.RegisterRoute(CustomerRoute, typeof(CustomerPage));
+
+        // The colors every Shell part takes: bar, tabs and flyout follow the app theme.
+        this.SetAppThemeColor(BackgroundColorProperty, Color.FromArgb("#FFFFFF"), Color.FromArgb("#161D28"));
+        this.SetAppThemeColor(TitleColorProperty, Color.FromArgb("#141B2B"), Color.FromArgb("#E6EAF2"));
+        this.SetAppThemeColor(ForegroundColorProperty, Color.FromArgb("#141B2B"), Color.FromArgb("#E6EAF2"));
+        this.SetAppThemeColor(TabBarBackgroundColorProperty, Color.FromArgb("#FFFFFF"), Color.FromArgb("#161D28"));
+        this.SetAppThemeColor(TabBarTitleColorProperty, Color.FromArgb("#3B5BDB"), Color.FromArgb("#7B93FF"));
+        this.SetAppThemeColor(TabBarUnselectedColorProperty, Color.FromArgb("#586174"), Color.FromArgb("#9AA4B5"));
+        this.SetAppThemeColor(FlyoutBackgroundColorProperty, Color.FromArgb("#FFFFFF"), Color.FromArgb("#161D28"));
+        FlyoutHeader = new Views.FlyoutHeader();
+
+        var desk = new FlyoutItem { Title = "Service desk", Route = "desk", FlyoutDisplayOptions = FlyoutDisplayOptions.AsMultipleItems };
+        desk.Items.Add(Content(inbox, "Inbox", "inbox", Icons.Inbox));
+        desk.Items.Add(Content(newTicket, "New ticket", "new", Icons.CirclePlus));
+        desk.Items.Add(Content(customers, "Customers", "customers", Icons.Users));
+        Items.Add(desk);
+        Items.Add(Item(reports, "Reports", "reports", Icons.ChartColumn));
+        Items.Add(Item(settings, "Settings", "settings", Icons.Settings));
     }
 
-    public NavigationPage Inbox { get; }
-    public NavigationPage NewTicket { get; }
-    public NavigationPage Customers { get; }
-    public NavigationPage Settings { get; }
-
-    NavigationPage Tab(Page root, string title, string glyph)
+    static ShellContent Content(Page page, string title, string route, string glyph)
     {
-        NavigationPage.SetHasNavigationBar(root, false);
-        var tab = new NavigationPage(root)
-        {
-            Title = title,
-            IconImageSource = new FontImageSource { FontFamily = Icons.FontFamily, Glyph = glyph, Size = 18 },
-        };
-        Children.Add(tab);
-        return tab;
+        // The pages draw their own large title; the bar shows the brand instead of repeating it.
+        SetTitleView(page, new BrandTitle());
+        return new ShellContent { Title = title, Route = route, Icon = Icon(glyph), Content = page };
+    }
+
+    static FlyoutItem Item(Page page, string title, string route, string glyph)
+    {
+        var item = new FlyoutItem { Title = title, Route = route, Icon = Icon(glyph) };
+        item.Items.Add(Content(page, title, route + "-page", glyph));
+        return item;
+    }
+
+    static FontImageSource Icon(string glyph) => new() { FontFamily = Icons.FontFamily, Glyph = glyph, Size = 18 };
+}
+
+/// <summary>"Relay" in the navigation bar.</summary>
+sealed class BrandTitle : Label
+{
+    public BrandTitle()
+    {
+        Text = "Relay";
+        FontSize = 18;
+        FontAttributes = FontAttributes.Bold;
+        VerticalOptions = LayoutOptions.Center;
+        this.SetAppThemeColor(TextColorProperty, Color.FromArgb("#3B5BDB"), Color.FromArgb("#7B93FF"));
     }
 }

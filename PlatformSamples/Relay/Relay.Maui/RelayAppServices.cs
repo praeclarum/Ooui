@@ -27,6 +27,7 @@ public static class RelayAppServices
         services.TryAddSingleton<NewTicketViewModel>();
         services.TryAddSingleton<CustomersViewModel>();
         services.TryAddSingleton<SettingsViewModel>();
+        services.TryAddSingleton<ReportsViewModel>();
         services.TryAddTransient<TicketDetailViewModel>();
         services.TryAddTransient<CustomerDetailViewModel>();
 
@@ -35,51 +36,25 @@ public static class RelayAppServices
         services.TryAddSingleton<NewTicketPage>();
         services.TryAddSingleton<CustomersPage>();
         services.TryAddSingleton<SettingsPage>();
+        services.TryAddSingleton<ReportsPage>();
         services.TryAddTransient<TicketPage>();
         services.TryAddTransient<CustomerPage>();
         return services;
     }
 }
 
-/// <summary>Opens pages on the stack of the tab the agent is in.</summary>
-public sealed class RelayNavigator(IServiceProvider services) : IRelayNavigator
+/// <summary>Navigates with Shell routes, so every page the agent opens has an address.</summary>
+public sealed class RelayNavigator : IRelayNavigator
 {
-    RelayShell? Shell => Application.Current?.Windows.FirstOrDefault()?.Page as RelayShell;
-    INavigation? Current => (Shell?.CurrentPage as NavigationPage)?.Navigation;
+    static Task GoToAsync(string route) => Shell.Current?.GoToAsync(route) ?? Task.CompletedTask;
 
-    public async Task OpenTicketAsync(int number)
-    {
-        var ticket = services.GetRequiredService<ITicketService>().Find(number);
-        if (ticket is null || Current is not { } navigation)
-            return;
-        var page = services.GetRequiredService<TicketPage>();
-        page.ViewModel.Load(ticket);
-        await navigation.PushAsync(page);
-    }
+    public Task OpenTicketAsync(int number) => GoToAsync($"{RelayShell.TicketRoute}?number={number}");
 
-    public async Task OpenCustomerAsync(string customerId)
-    {
-        var customer = services.GetRequiredService<ICustomerService>().Find(customerId);
-        if (customer is null || Current is not { } navigation)
-            return;
-        var page = services.GetRequiredService<CustomerPage>();
-        page.ViewModel.Load(customer);
-        await navigation.PushAsync(page);
-    }
+    public Task OpenCustomerAsync(string customerId) => GoToAsync($"{RelayShell.CustomerRoute}?id={Uri.EscapeDataString(customerId)}");
 
-    public async Task ShowInboxAsync()
-    {
-        if (Shell is not { } shell)
-            return;
-        shell.CurrentPage = shell.Inbox;
-        await shell.Inbox.PopToRootAsync();
-    }
+    public Task ShowInboxAsync() => GoToAsync("//desk/inbox");
 
-    public async Task BackAsync()
-    {
-        if (Current is { NavigationStack.Count: > 1 } navigation)
-            await navigation.PopAsync();
-    }
+    public Task BackAsync() => Shell.Current is { Navigation.NavigationStack.Count: > 1 } ? GoToAsync("..") : Task.CompletedTask;
 }
 
 /// <summary>Shows the view models' dialogs on the current page with DisplayAlertAsync and DisplayActionSheetAsync.</summary>

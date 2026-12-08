@@ -11,6 +11,8 @@ namespace Ooui.Maui.Tests;
 
 using MauiLabel = Microsoft.Maui.Controls.Label;
 using MauiSwipeItem = Microsoft.Maui.Controls.SwipeItem;
+using Colors = Microsoft.Maui.Graphics.Colors;
+using Color = Microsoft.Maui.Graphics.Color;
 
 /// <summary>CarouselView with IndicatorView, SwipeView and GraphicsView.</summary>
 [TestClass]

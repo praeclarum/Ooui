@@ -134,6 +134,20 @@
           </CollectionView.GroupHeaderTemplate>
           <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="vm:TicketRowViewModel">
+              <!-- SwipeView: drag a row to the left (finger or mouse) to take or resolve the ticket. -->
+              <SwipeView>
+                <SwipeView.RightItems>
+                  <SwipeItems Mode="Reveal">
+                    <SwipeItem Text="Take" BackgroundColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                               Command="{Binding BindingContext.TakeTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}">
+                      <SwipeItem.IconImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.UserCheck}" Size="18" Color="White" /></SwipeItem.IconImageSource>
+                    </SwipeItem>
+                    <SwipeItem Text="Resolve" BackgroundColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                               Command="{Binding BindingContext.ResolveTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}">
+                      <SwipeItem.IconImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.CircleCheck}" Size="18" Color="White" /></SwipeItem.IconImageSource>
+                    </SwipeItem>
+                  </SwipeItems>
+                </SwipeView.RightItems>
               <Border Style="{StaticResource Card}" Padding="0">
                 <Border.GestureRecognizers>
                   <TapGestureRecognizer Command="{Binding BindingContext.OpenTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
@@ -185,6 +199,7 @@
                   </VerticalStackLayout>
                 </Grid>
               </Border>
+              </SwipeView>
             </DataTemplate>
           </CollectionView.ItemTemplate>
           <CollectionView.EmptyView>
