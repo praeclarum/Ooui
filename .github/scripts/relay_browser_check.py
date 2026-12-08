@@ -51,6 +51,21 @@ def dialog(page):
     return page.locator("[role=alertdialog]")
 
 
+def wait_loaded(page):
+    page.wait_for_function("document.getElementById('loading')?.hidden === true", timeout=120_000)
+    page.wait_for_timeout(1500)
+
+
+def open_flyout_entry(page, title):
+    """Shell's flyout: a sidebar in a wide window, a drawer behind the menu button in a narrow one."""
+    menu = page.locator(".ooui-shell-menu")
+    if menu.count() and menu.first.is_visible():
+        menu.first.click()
+        page.wait_for_timeout(500)
+    page.locator(".ooui-shell-flyout-item").filter(has_text=title).first.click(timeout=5000)
+    page.wait_for_timeout(700)
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     # Clipboard permissions, so the check can read back what Relay copied.
@@ -72,8 +87,7 @@ with sync_playwright() as playwright:
                 print("  " + error[:400], flush=True)
 
     page.goto(URL)
-    page.wait_for_function("document.getElementById('loading')?.hidden === true", timeout=120_000)
-    page.wait_for_timeout(1500)
+    wait_loaded(page)
     page.set_default_timeout(5000)
     page.screenshot(path=SHOTS / "01-inbox.png", full_page=True)
     text = body_text(page)
@@ -81,7 +95,10 @@ with sync_playwright() as playwright:
     check("seven open tickets", "7 tickets" in text)
     check("fonts load", page.evaluate("document.fonts.check('16px Inter') && document.fonts.check('16px Lucide', '\\ue0f7')"))
     tab_icons = page.evaluate("[...document.querySelectorAll('[role=tab] span[aria-hidden=true]')].length")
-    check("tabs show icons", tab_icons == 4, f"{tab_icons} icons")
+    check("tabs show icons", tab_icons == 3, f"{tab_icons} icons")
+    flyout_entries = page.evaluate("[...document.querySelectorAll('.ooui-shell-flyout-item')].map(e => e.innerText.trim())")
+    check("the flyout lists the destinations", all(any(title in entry for entry in flyout_entries) for title in ["Inbox", "New ticket", "Customers", "Reports", "Settings"]), str(flyout_entries))
+    check("a wide window shows the flyout as a sidebar", page.locator(".ooui-shell-flyout").first.is_visible() and not page.locator(".ooui-shell-menu").first.is_visible())
     check("no horizontal overflow (desktop)", overflow(page) <= 0, f"{overflow(page)} px")
 
     def scheme():
@@ -135,6 +152,14 @@ with sync_playwright() as playwright:
         page.wait_for_timeout(400)
         check("escape closes the dialog", dialog(page).count() == 0)
 
+        # Shell routes are the address: a reload (or a bookmark) opens the same ticket again.
+        address = page.evaluate("location.hash")
+        check("the address names the ticket", "ticket?number=1042" in address, address)
+        page.reload()
+        wait_loaded(page)
+        text = body_text(page)
+        check("a reload opens the same ticket", "Conversation" in text and "#1042" in text, text[:200].replace("\n", " | "))
+
         page.get_by_role("button", name="Back").first.click()
         page.wait_for_timeout(800)
         check("back returns to the inbox", "Everything your team still owes a customer." in body_text(page))
@@ -162,6 +187,57 @@ with sync_playwright() as playwright:
     except Exception as error:
         check('step: Bulk assignment with an action sheet', False, str(error).splitlines()[0])
         report_errors('Bulk assignment with an action sheet')
+
+    # SwipeView: drag a row to the left with the mouse, then resolve the ticket.
+    try:
+        subject = "How do I invite external reviewers?"
+        row = page.get_by_role("button", name=subject, exact=False).first
+        box = row.bounding_box()
+        y = box["y"] + box["height"] / 2
+        page.mouse.move(box["x"] + box["width"] - 40, y)
+        page.mouse.down()
+        for step in range(1, 13):
+            page.mouse.move(box["x"] + box["width"] - 40 - step * 20, y)
+            page.wait_for_timeout(16)
+        page.mouse.up()
+        page.wait_for_timeout(600)
+        page.screenshot(path=SHOTS / "04b-swipe.png")
+        resolve = page.get_by_role("button", name="Resolve", exact=True)
+        check("a swipe reveals the actions", resolve.count() >= 1 and resolve.first.is_visible())
+        check("and does not open the ticket", "Everything your team still owes a customer." in body_text(page))
+        resolve.first.click(timeout=5000)
+        page.wait_for_timeout(800)
+        check("resolving takes the ticket out of the open list", subject not in body_text(page))
+    except Exception as error:
+        check('step: SwipeView: drag a row to the left with the mouse, then resolve the ticket', False, str(error).splitlines()[0])
+        report_errors('SwipeView')
+
+    # Reports: GraphicsView charts and a CarouselView with an IndicatorView, reached through the flyout.
+    try:
+        open_flyout_entry(page, "Reports")
+        page.wait_for_timeout(800)
+        check("the flyout opens Reports", "How the desk is doing right now." in body_text(page))
+        painted = page.evaluate("""[...document.querySelectorAll('canvas.ooui-graphics')].map(c => {
+            const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; })""")
+        check("both charts are drawn", len(painted) == 2 and all(count > 500 for count in painted), str(painted))
+        page.screenshot(path=SHOTS / "05r-reports.png", full_page=True)
+        chart = page.locator("canvas.ooui-graphics").first
+        box = chart.bounding_box()
+        page.mouse.click(box["x"] + 200, box["y"] + 12)
+        page.wait_for_timeout(600)
+        check("tapping a bar shows its number", "ticket" in page.get_by_label("Selected bar").first.inner_text(), page.get_by_label("Selected bar").first.inner_text())
+        dots = page.get_by_role("tab", name="Slide", exact=False)
+        check("the indicator has a dot per card", dots.count() >= 2, f"{dots.count()} dots")
+        dots.nth(1).click()
+        page.wait_for_timeout(900)
+        scrolled = page.evaluate("Math.max(...[...document.querySelectorAll('[class^=ooui-carousel]')].map(e => e.scrollLeft))")
+        check("a dot moves the carousel", scrolled > 0 and dots.nth(1).get_attribute("aria-selected") == "true", f"scrollLeft {scrolled}")
+        page.screenshot(path=SHOTS / "05s-carousel.png", full_page=True)
+        open_flyout_entry(page, "Inbox")
+    except Exception as error:
+        check('step: Reports: charts and carousel', False, str(error).splitlines()[0])
+        report_errors('Reports')
 
     # New ticket: validation, then creation.
     try:
@@ -208,8 +284,7 @@ with sync_playwright() as playwright:
 
     # Settings: dark theme reaches the page and the native controls.
     try:
-        click_text(page, "Settings", role="tab")
-        page.wait_for_timeout(600)
+        open_flyout_entry(page, "Settings")
         try:
             page.locator("select").filter(has_text="Dark").first.select_option(label="Dark", timeout=5000)
         except Exception as error:
@@ -229,8 +304,7 @@ with sync_playwright() as playwright:
         if dialog(page).count():
             dialog(page).get_by_role("button", name="OK").click(timeout=5000)
         page.reload()
-        page.wait_for_function("document.getElementById('loading')?.hidden === true", timeout=120_000)
-        page.wait_for_timeout(1500)
+        wait_loaded(page)
         check("the saved theme survives a reload", scheme() == "dark", scheme())
 
     except Exception as error:
@@ -241,11 +315,25 @@ with sync_playwright() as playwright:
     try:
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(800)
-        for tab in ["Inbox", "New ticket", "Customers", "Settings"]:
+        check("a narrow window hides the flyout behind the menu button",
+              page.locator(".ooui-shell-menu").first.is_visible() and not page.locator(".ooui-shell-flyout").first.is_visible())
+        for tab in ["Inbox", "New ticket", "Customers"]:
             click_text(page, tab, role="tab")
             page.wait_for_timeout(500)
             check(f"no horizontal overflow on {tab} (narrow)", overflow(page) <= 0, f"{overflow(page)} px")
             page.screenshot(path=SHOTS / f"07-narrow-{tab.replace(' ', '-').lower()}.png", full_page=True)
+        page.locator(".ooui-shell-menu").first.click()
+        page.wait_for_timeout(500)
+        check("the menu button opens the drawer", page.locator(".ooui-shell-flyout").first.is_visible())
+        page.screenshot(path=SHOTS / "07-narrow-drawer.png")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(500)
+        check("escape closes it", not page.locator(".ooui-shell-flyout").first.is_visible())
+        for entry in ["Reports", "Settings"]:
+            open_flyout_entry(page, entry)
+            check(f"the drawer opens {entry} and closes", not page.locator(".ooui-shell-flyout").first.is_visible())
+            check(f"no horizontal overflow on {entry} (narrow)", overflow(page) <= 0, f"{overflow(page)} px")
+            page.screenshot(path=SHOTS / f"07-narrow-{entry.lower()}.png", full_page=True)
 
     except Exception as error:
         check('step: Narrow window', False, str(error).splitlines()[0])

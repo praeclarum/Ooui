@@ -184,8 +184,11 @@ public sealed class ShellTests
     public void RoutesWithQueriesReachThePageAndTheAddress()
     {
         var shell = CreateShell();
-        // Shell holds Navigated back until it is in a window, as it is in an app.
-        _ = new Microsoft.Maui.Controls.Window(shell);
+        // Shell holds Navigated back until its page has appeared in a window, as it has in an app (the session
+        // creates and activates the window the same way).
+        Microsoft.Maui.IWindow window = new Microsoft.Maui.Controls.Window(shell);
+        window.Created();
+        window.Activated();
         var (root, scope) = Render(shell);
         using (scope)
         {
