@@ -125,6 +125,22 @@ What works today, in short:
 - **The app around them.** `DisplayAlertAsync` and friends as HTML dialogs, tap and pointer gestures, visual states and `AdaptiveTrigger` driven by the browser window, `AppThemeBinding` with a real dark mode, registered fonts and icon fonts, and `SemanticProperties` as ARIA.
 - **Essentials.** In WebAssembly apps, `builder.UseOouiEssentials ()` from `Ooui.Maui.Essentials` adds file and media pickers, `Preferences` in `localStorage`, clipboard, share, links, mail and phone, connectivity, device and display information.
 
+### The controls
+
+| Area | Supported |
+| ---- | --------- |
+| Pages | `ContentPage`, `NavigationPage`, `TabbedPage`, `FlyoutPage`, `Shell` (`FlyoutItem`, `TabBar`, `Tab`, `ShellContent`, `MenuItem`), `Window` |
+| Layouts | `VerticalStackLayout`, `HorizontalStackLayout`, `Grid`, `FlexLayout`, `ScrollView`, `ContentView`, `Border`, `BoxView` |
+| Text and input | `Label`, `Entry`, `Editor`, `SearchBar` |
+| Buttons and choices | `Button`, `ImageButton`, `CheckBox`, `RadioButton`, `Switch`, `Slider`, `Stepper`, `Picker`, `DatePicker`, `TimePicker` |
+| Images and progress | `Image`, `ActivityIndicator`, `ProgressBar` |
+| Lists | `CollectionView`, `CarouselView`, `IndicatorView`, `ListView` (`ViewCell`, `TextCell`), `RefreshView`, `SwipeView` |
+| Drawing | `GraphicsView` with any `IDrawable` |
+| Gestures | `TapGestureRecognizer`, `PointerGestureRecognizer` |
+| Dialogs | `DisplayAlertAsync`, `DisplayActionSheetAsync`, `DisplayPromptAsync` |
+
+Not there yet: `WebView`, `HybridWebView` and `BlazorWebView`, `TableView`, the shapes (`Rectangle`, `Ellipse`, `Line`, `Path`, `Polygon`, `Polyline` as views of their own), `Label.FormattedText`, `MenuBar` and context menus, `SwipeGestureRecognizer`, `PanGestureRecognizer`, `PinchGestureRecognizer` and `DragGestureRecognizer`/`DropGestureRecognizer`, and modal pages. Which properties of each control are mapped is listed in the [MAUI reference](Documentation/Maui.md#what-is-mapped).
+
 It is still experimental and not a complete MAUI web platform: `PushModalAsync` is not rendered, swipe, pan and pinch *gesture recognizers* are missing, lists are not virtualized, and layout is done by CSS rather than by MAUI's own measuring. The full mapping, every known limit and the details behind them are in the **[MAUI reference](Documentation/Maui.md)**.
 
 
