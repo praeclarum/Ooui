@@ -31,6 +31,10 @@ const mouseEvents = {
     mouseover: true,
     mouseup: true,
     wheel: true,
+    pointerdown: true,
+    pointermove: true,
+    pointerup: true,
+    pointercancel: true,
 };
 
 const inputEvents = {
@@ -40,8 +44,63 @@ const inputEvents = {
 };
 
 const elementEvents = {
-    load: true
+    load: true,
+    // Sent by a ResizeObserver: the element's size, when it is first laid out and after every change.
+    oouiresize: true
 }
+
+const resizeObserver = typeof ResizeObserver === "function"
+    ? new ResizeObserver (entries => {
+        for (const entry of entries)
+            entry.target.dispatchEvent (new CustomEvent ("oouiresize"));
+    })
+    : null;
+
+// Replays a drawing recorded by Ooui.Maui's BrowserCanvas in one call: the canvas takes its layout size times
+// the device pixel ratio, so lines stay sharp, and draws in CSS pixels.
+HTMLCanvasElement.prototype.oouiDraw = function (commands) {
+    const ratio = window.devicePixelRatio || 1;
+    const width = Math.max (1, Math.round (this.clientWidth * ratio));
+    const height = Math.max (1, Math.round (this.clientHeight * ratio));
+    if (this.width !== width) this.width = width;
+    if (this.height !== height) this.height = height;
+    const ctx = this.getContext ("2d");
+    ctx.setTransform (1, 0, 0, 1, 0, 0);
+    ctx.clearRect (0, 0, width, height);
+    ctx.setTransform (ratio, 0, 0, ratio, 0, 0);
+    ctx.save ();
+    const family = getComputedStyle (this).fontFamily || "sans-serif";
+    for (const c of commands) {
+        switch (c[0]) {
+            case "set": ctx[c[1]] = c[2]; break;
+            case "dash": ctx.setLineDash (c[1]); ctx.lineDashOffset = c[2]; break;
+            case "font": ctx.font = c[1].replace ("inherit", family); break;
+            case "linearGradient":
+            case "radialGradient": {
+                const g = c[0] === "linearGradient"
+                    ? ctx.createLinearGradient (c[1], c[2], c[3], c[4])
+                    : ctx.createRadialGradient (c[1], c[2], c[3], c[4], c[5], c[6]);
+                for (const stop of c[c.length - 1]) g.addColorStop (stop[0], stop[1]);
+                ctx.fillStyle = g;
+                break;
+            }
+            case "clipOut":
+                ctx.beginPath ();
+                ctx.rect (0, 0, this.clientWidth, this.clientHeight);
+                ctx.rect (c[1], c[2], c[3], c[4]);
+                ctx.clip ("evenodd");
+                break;
+            case "reset":
+                if (ctx.reset) ctx.reset ();
+                ctx.setTransform (ratio, 0, 0, ratio, 0, 0);
+                break;
+            default:
+                if (typeof ctx[c[0]] === "function") ctx[c[0]].apply (ctx, c.slice (1));
+                break;
+        }
+    }
+    ctx.restore ();
+};
 
 function getSize () {
     return {
@@ -373,6 +432,8 @@ function msgListen (m) {
         return;
     }
     if (debug) console.log ("Listen", node, m.k);
+    if (m.k === "oouiresize" && resizeObserver)
+        resizeObserver.observe (node);
     node.addEventListener(m.k, function (e) {
         const em = {
             m: "event",
@@ -388,6 +449,11 @@ function msgListen (m) {
             em.v = {
                 offsetX: e.offsetX,
                 offsetY: e.offsetY,
+                // Relative to the window: unlike offsetX it does not jump when the pointer crosses a child.
+                clientX: e.clientX,
+                clientY: e.clientY,
+                pointerType: e.pointerType || "mouse",
+                pointerId: e.pointerId === undefined ? -1 : e.pointerId,
             };
         }
         else if (keyboardEvents[m.k]) {

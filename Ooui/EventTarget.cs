@@ -246,6 +246,19 @@ namespace Ooui
                         args.OffsetX = (double)o["offsetX"];
                         args.OffsetY = (double)o["offsetY"];
                     }
+                    if (o["clientX"] != null && o["clientY"] != null)
+                    {
+                        args.ClientX = (double)o["clientX"];
+                        args.ClientY = (double)o["clientY"];
+                    }
+                    if (o["pointerType"] != null && o["pointerType"].Type == Newtonsoft.Json.Linq.JTokenType.String)
+                    {
+                        args.PointerType = (string)o["pointerType"];
+                    }
+                    if (o["pointerId"] != null && o["pointerId"].Type == Newtonsoft.Json.Linq.JTokenType.Integer)
+                    {
+                        args.PointerId = (int)o["pointerId"];
+                    }
                     if (o["clientHeight"] != null)
                     {
                         args.ClientHeight = (double)o.GetValue("clientHeight");
@@ -296,6 +309,13 @@ namespace Ooui
         public double ContentWidth { get; set; }
         public double ScrollX { get; set; }
         public double ScrollY { get; set; }
+        /// <summary>The pointer's position in the browser window, for mouse and pointer events.</summary>
+        public double ClientX { get; set; }
+        public double ClientY { get; set; }
+        /// <summary>"mouse", "touch" or "pen" for pointer events.</summary>
+        public string PointerType { get; set; }
+        /// <summary>The pointer of a pointer event, for setPointerCapture; -1 otherwise.</summary>
+        public int PointerId { get; set; } = -1;
         public string Value { get; set; }
     }
 }

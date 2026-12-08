@@ -76,6 +76,10 @@ public static class OouiMauiExtensions
             handlers.AddHandler<TabbedPage, TabbedPageHandler>();
             handlers.AddHandler<Shell, ShellHandler>();
             handlers.AddHandler<FlyoutPage, FlyoutPageHandler>();
+            handlers.AddHandler<CarouselView, CarouselViewHandler>();
+            handlers.AddHandler<IndicatorView, IndicatorViewHandler>();
+            handlers.AddHandler<SwipeView, Handlers.SwipeViewHandler>();
+            handlers.AddHandler<GraphicsView, Handlers.GraphicsViewHandler>();
         });
         return builder;
     }
