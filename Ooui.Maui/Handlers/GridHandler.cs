@@ -43,7 +43,8 @@ public class GridHandler : LayoutHandler
     }
 
     void OnDefinitionsChanged(object? sender, EventArgs args) => UpdateLayout();
-
+
+
 
     bool updatingLayout;
     bool layoutInvalidated;
@@ -65,8 +66,12 @@ public class GridHandler : LayoutHandler
                 layoutInvalidated = false;
                 base.UpdateLayout();
                 if (VirtualView is not IGridLayout grid) return;
-                PlatformView.Style.Display = "grid";
-                PlatformView.Style["grid-template-columns"] = string.Join(" ", grid.ColumnDefinitions.Select(column => Length(column.Width)));
+                OouiStyle.SetDisplay(PlatformView, "grid");
+                // Without definitions MAUI has a single star column; an implicit auto column would grow to the
+                // natural width of an image instead.
+                PlatformView.Style["grid-template-columns"] = grid.ColumnDefinitions.Count == 0
+                    ? "minmax(0, 1fr)"
+                    : string.Join(" ", grid.ColumnDefinitions.Select(column => Length(column.Width)));
                 PlatformView.Style["grid-template-rows"] = string.Join(" ", grid.RowDefinitions.Select(row => Length(row.Height)));
                 OouiStyle.SetDimension(PlatformView.Style, "row-gap", grid.RowSpacing);
                 OouiStyle.SetDimension(PlatformView.Style, "column-gap", grid.ColumnSpacing);
@@ -189,7 +194,10 @@ public class GridHandler : LayoutHandler
     static string Length(GridLength length)
     {
         if (length.IsAuto) return "auto";
-        if (length.IsStar) return length.Value.ToString(CultureInfo.InvariantCulture) + "fr";
+        // A bare fr track never shrinks below its content's min-content width, so an image or a long word
+        // pushes the whole grid wider than its container. MAUI's star sizing divides the space that is left,
+        // which is what minmax(0, Nfr) means.
+        if (length.IsStar) return "minmax(0, " + length.Value.ToString(CultureInfo.InvariantCulture) + "fr)";
         return length.Value.ToString(CultureInfo.InvariantCulture) + "px";
     }
 }

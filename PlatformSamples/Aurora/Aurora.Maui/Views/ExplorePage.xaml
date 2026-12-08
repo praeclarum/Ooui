@@ -10,15 +10,36 @@
              Style="{StaticResource Page}"
              Title="Aurora — Find your kind of away">
   <ScrollView AutomationId="explore-scroll">
-    <VerticalStackLayout Spacing="28" Padding="0,0,0,48">
+    <VerticalStackLayout Spacing="28" Padding="40,0,40,56">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="720" /></VisualState.StateTriggers>
+            </VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="18,0,18,40" />
+                <Setter TargetName="ExploreButton" Property="VisualElement.IsVisible" Value="False" />
+                <Setter TargetName="SavedLink" Property="Button.FontSize" Value="12" />
+                <Setter TargetName="SavedLink" Property="Button.Padding" Value="12,0" />
+                <Setter TargetName="HeroCopy" Property="Layout.Padding" Value="22,30" />
+                <Setter TargetName="HeroTitle" Property="Label.FontSize" Value="38" />
+                <Setter TargetName="DestinationGrid" Property="GridItemsLayout.Span" Value="1" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
       <Border BackgroundColor="{StaticResource Cream}" Padding="0,26,0,0">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" AutomationId="explore-header">
           <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
             <Label Text="✳" FontSize="30" TextColor="{StaticResource Clay}" VerticalOptions="Center" />
             <Label Text="aurora" Style="{StaticResource Brand}" VerticalOptions="Center" />
           </HorizontalStackLayout>
-          <Button Grid.Column="1" Style="{StaticResource LightButton}" Text="My saved places" Command="{Binding OpenFavoritesCommand}" AutomationId="saved-link" />
-          <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Text="Explore ↗" Command="{Binding ClearFiltersCommand}" HeightRequest="44" />
+          <Button x:Name="SavedLink" Grid.Column="1" Style="{StaticResource LightButton}" Text="My saved places" Command="{Binding OpenFavoritesCommand}" AutomationId="saved-link" />
+          <Button x:Name="ExploreButton" Grid.Column="2" Style="{StaticResource PrimaryButton}" Text="Explore ↗" Command="{Binding ClearFiltersCommand}" HeightRequest="44" />
         </Grid>
       </Border>
 
@@ -34,9 +55,9 @@
               </LinearGradientBrush>
             </BoxView.Background>
           </BoxView>
-          <VerticalStackLayout Grid.Row="0" Grid.Column="0" Padding="38,42" Spacing="16" AutomationId="hero-copy">
+          <VerticalStackLayout x:Name="HeroCopy" Grid.Row="0" Grid.Column="0" Padding="38,42" Spacing="16" AutomationId="hero-copy">
             <Label Text="THE ART OF GETTING AWAY" TextColor="{StaticResource Sage}" Style="{StaticResource Eyebrow}" />
-            <Label Text="Go somewhere&#x0a;that moves you." Style="{StaticResource HeroTitle}" AutomationId="hero-title" />
+            <Label x:Name="HeroTitle" Text="Go somewhere&#x0a;that moves you." Style="{StaticResource HeroTitle}" AutomationId="hero-title" />
             <Label Text="Extraordinary places. Thoughtful journeys.&#x0a;More room for the moments that matter." TextColor="#E6EEE8" FontSize="16" LineHeight="1.5" />
             <Button Text="Find your next story  ↗" BackgroundColor="{StaticResource Cream}" TextColor="{StaticResource Forest}" Style="{StaticResource PrimaryButton}" Command="{Binding ExploreCommand}" AutomationId="explore-cta" />
           </VerticalStackLayout>
@@ -81,7 +102,7 @@
           <Label Grid.Column="1" Text="Handpicked, never hurried  ↗" Style="{StaticResource Small}" VerticalOptions="End" />
         </Grid>
         <CollectionView ItemsSource="{Binding Destinations}" SelectionMode="None" AutomationId="destination-list">
-          <CollectionView.ItemsLayout><GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="24" VerticalItemSpacing="26" /></CollectionView.ItemsLayout>
+          <CollectionView.ItemsLayout><GridItemsLayout x:Name="DestinationGrid" Orientation="Vertical" Span="2" HorizontalItemSpacing="24" VerticalItemSpacing="26" /></CollectionView.ItemsLayout>
           <CollectionView.ItemTemplate><StaticResourceExtension Key="DestinationCardTemplate" /></CollectionView.ItemTemplate>
           <CollectionView.EmptyView>
             <Border Style="{StaticResource Card}" Padding="42,32">

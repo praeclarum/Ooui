@@ -1,0 +1,42 @@
+name: CI
+
+# Builds the MAUI backend and runs its unit tests and the Aurora view model tests on every push and pull
+# request. The browser (Playwright) checks of docs/plan-5-ci.md are not part of this workflow yet.
+on:
+  push:
+    branches: [ master, maui-11-port ]
+  pull_request:
+    branches: [ master, maui-11-port ]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      # Same reason as in pages.yml: the MAUI SDK comes from NuGet, no workload is installed.
+      - name: Test Ooui.Maui
+        run: >
+          dotnet test Ooui.Maui.Tests/Ooui.Maui.Tests.csproj
+          -c Release -p:MSBuildEnableWorkloadResolver=false
+
+      - name: Test the Aurora view models
+        run: >
+          dotnet test PlatformSamples/Aurora/Aurora.ViewModels.Tests/Aurora.ViewModels.Tests.csproj
+          -c Release -p:MSBuildEnableWorkloadResolver=false

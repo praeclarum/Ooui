@@ -43,7 +43,7 @@ public class LayoutHandler : OouiViewHandler<ILayout, Div>, ILayoutHandler
     protected override void ConnectHandler(Div platformView)
     {
         base.ConnectHandler(platformView);
-        platformView.Style.Display = "flex";
+        OouiStyle.SetDisplay(platformView, "flex");
         UpdateLayout();
         foreach (var child in VirtualView)
             Add(child);

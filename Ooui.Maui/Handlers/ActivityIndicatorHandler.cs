@@ -21,7 +21,7 @@ public class ActivityIndicatorHandler : OouiViewHandler<IActivityIndicator, Span
 
     public static void MapRunning(ActivityIndicatorHandler handler, IActivityIndicator indicator)
     {
-        handler.PlatformView.Style.Display = indicator.IsRunning ? "inline-block" : "none";
+        OouiStyle.SetDisplay(handler.PlatformView, indicator.IsRunning ? "inline-block" : "none");
         handler.PlatformView.Style["animation"] = indicator.IsRunning ? "ooui-spin 1s linear infinite" : null;
         if (indicator.IsRunning)
         {

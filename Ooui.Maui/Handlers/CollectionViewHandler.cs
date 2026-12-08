@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Handlers;
 using MauiLabel = Microsoft.Maui.Controls.Label;
@@ -53,6 +54,7 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
     Div itemsHost = null!;
     INotifyCollectionChanged? observedSource;
     bool syncingSelection;
+    IItemsLayout? observedLayout;
     bool thresholdReached;
     double lastScrollX;
     double lastScrollY;
@@ -63,7 +65,7 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
     {
         itemsHost = new Div { ClassName = ItemsHostClassName };
         var platformView = new Div ();
-        platformView.Style.Display = "flex";
+        OouiStyle.SetDisplay (platformView, "flex");
         platformView.Style["flex-direction"] = "column";
         platformView.Style["min-height"] = "0";
         return platformView;
@@ -80,6 +82,9 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
     protected override void DisconnectHandler (Div platformView)
     {
         itemsHost.RemoveEventListener ("scroll", OnScrolled);
+        if (observedLayout is INotifyPropertyChanged layout)
+            layout.PropertyChanged -= OnItemsLayoutPropertyChanged;
+        observedLayout = null;
         Unobserve ();
         UnobserveGroups ();
         containers.Clear ();
@@ -203,8 +208,24 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
         }
     }
 
+    void ObserveItemsLayout ()
+    {
+        var layout = VirtualView?.ItemsLayout;
+        if (ReferenceEquals (observedLayout, layout))
+            return;
+        if (observedLayout is INotifyPropertyChanged previous)
+            previous.PropertyChanged -= OnItemsLayoutPropertyChanged;
+        observedLayout = layout;
+        if (layout is INotifyPropertyChanged next)
+            next.PropertyChanged += OnItemsLayoutPropertyChanged;
+    }
+
+    // Span and spacing can change at runtime, for example from a visual state with an AdaptiveTrigger.
+    void OnItemsLayoutPropertyChanged (object? sender, PropertyChangedEventArgs args) => UpdateLayout ();
+
     void UpdateLayout ()
     {
+        ObserveItemsLayout ();
         var style = itemsHost.Style;
         style.Display = "flex";
         style["flex"] = "1 1 auto";
@@ -393,7 +414,12 @@ public class CollectionViewHandler : OouiViewHandler<CollectionView, Div>
     {
         if (MauiContext is null)
             return null;
-        return CreateItemView (item)?.ToOouiElement (MauiContext);
+        var view = CreateItemView (item);
+        var element = view.ToOouiElement (MauiContext);
+        // A Fill item fills its cell, so cards in a grid row end at the same height.
+        if (((Microsoft.Maui.IView)view).VerticalLayoutAlignment == Microsoft.Maui.Primitives.LayoutAlignment.Fill)
+            element.Style["flex-grow"] = 1;
+        return element;
     }
 
     View CreateItemView (object? item)

@@ -38,7 +38,7 @@ public class RefreshViewHandler : OouiViewHandler<MauiRefreshView, Div>
     protected override Div CreatePlatformView()
     {
         var root = new Div();
-        root.Style["display"] = "flex";
+        OouiStyle.SetDisplay (root, "flex");
         root.Style["flex-direction"] = "column";
         root.Style["gap"] = "8px";
 

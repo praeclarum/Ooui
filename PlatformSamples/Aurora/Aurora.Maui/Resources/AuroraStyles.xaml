@@ -71,6 +71,24 @@
     <Setter Property="HeightRequest" Value="48" />
     <Setter Property="Padding" Value="22,0" />
     <Setter Property="HorizontalOptions" Value="Start" />
+    <Setter Property="VisualStateManager.VisualStateGroups">
+      <VisualStateGroupList>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver">
+            <VisualState.Setters>
+              <Setter Property="TranslationY" Value="-2" />
+              <Setter Property="Shadow" Value="{StaticResource FloatingShadow}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Property="Scale" Value="0.97" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateGroupList>
+    </Setter>
   </Style>
   <Style x:Key="LightButton" TargetType="Button">
     <Setter Property="BackgroundColor" Value="{StaticResource Cream}" />
@@ -82,6 +100,25 @@
     <Setter Property="HeightRequest" Value="44" />
     <Setter Property="Padding" Value="18,0" />
     <Setter Property="HorizontalOptions" Value="Start" />
+    <Setter Property="VisualStateManager.VisualStateGroups">
+      <VisualStateGroupList>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver">
+            <VisualState.Setters>
+              <Setter Property="BorderColor" Value="{StaticResource Forest}" />
+              <Setter Property="TranslationY" Value="-1" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Property="BorderColor" Value="{StaticResource Forest}" />
+              <Setter Property="Scale" Value="0.97" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateGroupList>
+    </Setter>
   </Style>
   <Style x:Key="IconButton" TargetType="Button">
     <Setter Property="BackgroundColor" Value="{StaticResource Paper}" />
@@ -91,5 +128,22 @@
     <Setter Property="WidthRequest" Value="38" />
     <Setter Property="HeightRequest" Value="38" />
     <Setter Property="Padding" Value="0" />
+    <Setter Property="VisualStateManager.VisualStateGroups">
+      <VisualStateGroupList>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver">
+            <VisualState.Setters>
+              <Setter Property="Scale" Value="1.08" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Property="Scale" Value="0.94" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateGroupList>
+    </Setter>
   </Style>
 </ResourceDictionary>

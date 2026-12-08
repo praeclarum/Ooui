@@ -42,7 +42,11 @@ public static class OouiViewMapper
             [nameof(IView.Rotation)] = MapTransform,
             [nameof(IView.RotationX)] = MapTransform,
             [nameof(IView.RotationY)] = MapTransform,
+            [VisualStateGroupsPropertyName] = MapVisualStateGroups,
         };
+
+    // The attached property's name, which MAUI reports to the handler when a style or XAML sets the groups.
+    const string VisualStateGroupsPropertyName = "VisualStateGroups";
 
     public static void MapAutomationId(IViewHandler handler, IView view)
     {
@@ -56,12 +60,12 @@ public static class OouiViewMapper
     public static void MapShadow(IViewHandler handler, IView view) =>
         OouiStyle.SetShadow(Element(handler).Style, view.Shadow);
 
-    public static void MapWidth(IViewHandler handler, IView view) => OouiStyle.SetDimension(Element(handler).Style, "width", view.Width);
-    public static void MapHeight(IViewHandler handler, IView view) => OouiStyle.SetDimension(Element(handler).Style, "height", view.Height);
-    public static void MapMinimumWidth(IViewHandler handler, IView view) => OouiStyle.SetDimension(Element(handler).Style, "min-width", view.MinimumWidth);
-    public static void MapMinimumHeight(IViewHandler handler, IView view) => OouiStyle.SetDimension(Element(handler).Style, "min-height", view.MinimumHeight);
-    public static void MapMaximumWidth(IViewHandler handler, IView view) => OouiStyle.SetDimension(Element(handler).Style, "max-width", view.MaximumWidth);
-    public static void MapMaximumHeight(IViewHandler handler, IView view) => OouiStyle.SetDimension(Element(handler).Style, "max-height", view.MaximumHeight);
+    public static void MapWidth(IViewHandler handler, IView view) => OouiStyle.SetSize(Element(handler).Style, "width", view.Width);
+    public static void MapHeight(IViewHandler handler, IView view) => OouiStyle.SetSize(Element(handler).Style, "height", view.Height);
+    public static void MapMinimumWidth(IViewHandler handler, IView view) => OouiStyle.SetSize(Element(handler).Style, "min-width", view.MinimumWidth);
+    public static void MapMinimumHeight(IViewHandler handler, IView view) => OouiStyle.SetSize(Element(handler).Style, "min-height", view.MinimumHeight);
+    public static void MapMaximumWidth(IViewHandler handler, IView view) => OouiStyle.SetSize(Element(handler).Style, "max-width", view.MaximumWidth);
+    public static void MapMaximumHeight(IViewHandler handler, IView view) => OouiStyle.SetSize(Element(handler).Style, "max-height", view.MaximumHeight);
 
     public static void MapMargin(IViewHandler handler, IView view) =>
         OouiStyle.SetThickness(Element(handler).Style, view.Margin, padding: false);
@@ -73,9 +77,15 @@ public static class OouiViewMapper
     }
 
     public static void MapOpacity(IViewHandler handler, IView view) => Element(handler).Style.Opacity = view.Opacity;
-    public static void MapVisibility(IViewHandler handler, IView view) => Element(handler).Style.Display = view.Visibility == Visibility.Visible ? null : "none";
+    public static void MapVisibility(IViewHandler handler, IView view) => OouiStyle.SetVisible(Element(handler), view.Visibility == Visibility.Visible);
     public static void MapInputTransparent(IViewHandler handler, IView view) => Element(handler).Style["pointer-events"] = view.InputTransparent ? "none" : null;
     public static void MapToolTip(IViewHandler handler, IView view) => Element(handler).Title = (view as IToolTipElement)?.ToolTip?.ToString() ?? string.Empty;
+
+    public static void MapVisualStateGroups(IViewHandler handler, IView view)
+    {
+        if (view is Microsoft.Maui.Controls.VisualElement visual)
+            OouiVisualStates.Update(Element(handler), visual);
+    }
 
     public static void MapTransform(IViewHandler handler, IView view)
     {

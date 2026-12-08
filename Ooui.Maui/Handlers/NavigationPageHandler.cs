@@ -65,7 +65,7 @@ public class NavigationPageHandler : OouiViewHandler<IStackNavigationView, Div>,
         host.Style["flex-grow"] = "1";
 
         var root = new Div(bar, host);
-        root.Style.Display = "flex";
+        OouiStyle.SetDisplay(root, "flex");
         root.Style["flex-direction"] = "column";
         root.Style["min-height"] = "100%";
         return root;

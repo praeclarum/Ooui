@@ -22,6 +22,60 @@ public sealed class OouiMauiSession : Div, IDisposable
 
     public Element Content => this;
 
+    /// <summary>The browser viewport size last reported for this session, or empty before the first report.</summary>
+    public Microsoft.Maui.Graphics.Size ViewportSize { get; private set; }
+
+    /// <summary>
+    /// The browser reports its viewport size when the session starts and after every resize. Passing it to
+    /// <see cref="IWindow.FrameChanged"/> gives MAUI the window size it has on every other platform, so
+    /// <c>Window.Width</c>, <c>Window.SizeChanged</c> and <see cref="Microsoft.Maui.Controls.AdaptiveTrigger"/> work.
+    /// </summary>
+    protected override bool TriggerEventFromMessage(Ooui.Message message)
+    {
+        if (message is { TargetId: "window", Key: "resize" } && TryReadSize(message.Value, out var size))
+            Resize(size);
+        return base.TriggerEventFromMessage(message);
+    }
+
+    /// <summary>Applies a viewport size to the MAUI window.</summary>
+    public void Resize(Microsoft.Maui.Graphics.Size size)
+    {
+        if (disposed || size.Width <= 0 || size.Height <= 0 || size == ViewportSize)
+            return;
+        ViewportSize = size;
+        window.FrameChanged(new Microsoft.Maui.Graphics.Rect(0, 0, size.Width, size.Height));
+    }
+
+    static bool TryReadSize(object? value, out Microsoft.Maui.Graphics.Size size)
+    {
+        size = default;
+        object? width = null, height = null;
+        switch (value)
+        {
+            case Newtonsoft.Json.Linq.JObject json:
+                width = (json["width"] as Newtonsoft.Json.Linq.JValue)?.Value;
+                height = (json["height"] as Newtonsoft.Json.Linq.JValue)?.Value;
+                break;
+            case IDictionary<string, object?> dictionary:
+                dictionary.TryGetValue("width", out width);
+                dictionary.TryGetValue("height", out height);
+                break;
+        }
+        if (width is null || height is null)
+            return false;
+        try
+        {
+            size = new Microsoft.Maui.Graphics.Size(
+                Convert.ToDouble(width, System.Globalization.CultureInfo.InvariantCulture),
+                Convert.ToDouble(height, System.Globalization.CultureInfo.InvariantCulture));
+            return true;
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+        {
+            return false;
+        }
+    }
+
     public void Dispose()
     {
         if (disposed)

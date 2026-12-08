@@ -80,10 +80,14 @@ function initializeNavigation() {
         k: "hashchange",
         v: navigationState ()
     };
-    saveSize(em.v);
     const ems = JSON.stringify(em);
     send(ems);
     if (debug) console.log("Event", em);
+
+    // The server learns the viewport size right away, not only after the first resize.
+    const size = getSize ();
+    saveSize (size);
+    send (JSON.stringify ({ m: "event", id: "window", k: "resize", v: size }));
 }
 
 let isWindowLoaded = false;
@@ -188,7 +192,6 @@ function monitorHashChanged() {
             k: "hashchange",
             v: navigationState ()
         };
-        saveSize(em.v);
         const ems = JSON.stringify(em);
         send(ems);
         if (debug) console.log("Event", em);

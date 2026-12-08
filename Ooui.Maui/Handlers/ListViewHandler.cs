@@ -49,7 +49,7 @@ public class ListViewHandler : OouiViewHandler<MauiListView, Div>
     protected override Div CreatePlatformView()
     {
         var root = new Div();
-        root.Style["display"] = "flex";
+        OouiStyle.SetDisplay (root, "flex");
         root.Style["flex-direction"] = "column";
         root.Style["min-height"] = "0";
 

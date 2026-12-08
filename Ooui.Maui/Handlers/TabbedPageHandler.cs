@@ -45,7 +45,7 @@ public class TabbedPageHandler : OouiViewHandler<ITabbedView, Div>, ITabbedViewH
         content.Style["flex-grow"] = "1";
 
         var root = new Div(tabBar, content);
-        root.Style.Display = "flex";
+        OouiStyle.SetDisplay(root, "flex");
         root.Style["flex-direction"] = "column";
         root.Style["min-height"] = "100%";
         return root;

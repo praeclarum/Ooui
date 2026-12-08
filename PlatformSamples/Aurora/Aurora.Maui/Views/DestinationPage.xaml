@@ -10,7 +10,29 @@
              Style="{StaticResource Page}"
              Title="Your next chapter — Aurora">
   <ScrollView AutomationId="detail-scroll">
-    <VerticalStackLayout Spacing="28" Padding="0,26,0,48">
+    <VerticalStackLayout Spacing="28" Padding="40,26,40,56">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="720" /></VisualState.StateTriggers>
+            </VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="18,20,18,40" />
+                <Setter TargetName="Story" Property="Grid.ColumnDefinitions" Value="*" />
+                <Setter TargetName="Story" Property="Grid.RowSpacing" Value="24" />
+                <Setter TargetName="Planner" Property="Grid.Row" Value="1" />
+                <Setter TargetName="Planner" Property="Grid.Column" Value="0" />
+                <Setter TargetName="Planner" Property="VisualElement.WidthRequest" Value="-1" />
+                <Setter TargetName="ExperienceGrid" Property="GridItemsLayout.Span" Value="1" />
+                <Setter TargetName="ExperienceGrid" Property="GridItemsLayout.VerticalItemSpacing" Value="14" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
       <Grid ColumnDefinitions="*,Auto">
         <HorizontalStackLayout Spacing="10">
           <Button Text="←" Style="{StaticResource IconButton}" BackgroundColor="Transparent" Command="{Binding BackCommand}" AutomationId="back-explore" />
@@ -38,13 +60,13 @@
         </Grid>
       </Border>
 
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="26" AutomationId="detail-story">
+      <Grid x:Name="Story" ColumnDefinitions="*,Auto" ColumnSpacing="26" AutomationId="detail-story">
         <VerticalStackLayout Spacing="15">
           <Label Text="A DIFFERENT KIND OF EVERYDAY" Style="{StaticResource Eyebrow}" />
           <Label Text="{Binding Destination.Description}" FontFamily="Georgia" FontSize="27" TextColor="{StaticResource Forest}" LineHeight="1.25" />
           <Label Text="{Binding Destination.Story}" Style="{StaticResource Body}" FontSize="15" />
         </VerticalStackLayout>
-        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="24" WidthRequest="280" AutomationId="planner">
+        <Border x:Name="Planner" Grid.Column="1" Style="{StaticResource Card}" Padding="24" WidthRequest="280" VerticalOptions="Start" AutomationId="planner">
           <VerticalStackLayout Spacing="13">
             <Label Text="MAKE IT YOURS" Style="{StaticResource Eyebrow}" />
             <Label Text="Your next chapter" FontFamily="Georgia" FontSize="26" TextColor="{StaticResource Forest}" />
@@ -67,8 +89,8 @@
       <VerticalStackLayout Spacing="18">
         <Label Text="THE LITTLE THINGS, PLANNED" Style="{StaticResource Eyebrow}" />
         <Label Text="Days with something to remember." Style="{StaticResource Title}" FontSize="29" />
-        <CollectionView ItemsSource="{Binding Destination.Experiences}" SelectionMode="None" HeightRequest="175" AutomationId="experience-list">
-          <CollectionView.ItemsLayout><GridItemsLayout Orientation="Vertical" Span="3" HorizontalItemSpacing="18" /></CollectionView.ItemsLayout>
+        <CollectionView ItemsSource="{Binding Destination.Experiences}" SelectionMode="None" AutomationId="experience-list">
+          <CollectionView.ItemsLayout><GridItemsLayout x:Name="ExperienceGrid" Orientation="Vertical" Span="3" HorizontalItemSpacing="18" /></CollectionView.ItemsLayout>
           <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="models:Experience">
               <Border Style="{StaticResource Card}" Padding="20" Shadow="{x:Null}">

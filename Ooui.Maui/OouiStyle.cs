@@ -1,9 +1,41 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Maui.Graphics;
 
 namespace Ooui.Maui;
 
 internal static class OouiStyle
 {
+    sealed class DisplayState
+    {
+        public string? Natural;
+        public bool Hidden;
+    }
+
+    static readonly ConditionalWeakTable<Element, DisplayState> displays = new();
+
+    /// <summary>
+    /// Sets the CSS display a handler's element needs (flex for a stack, grid for a grid, block for a label).
+    /// Handlers must use this instead of writing <c>Style.Display</c>: <see cref="SetVisible"/> hides an element
+    /// with <c>display: none</c> and has to know which value to restore when MAUI makes it visible again.
+    /// Writing <c>null</c> on show used to reset every stack to <c>display: inherit</c>, so spacing, direction and
+    /// alignment were silently lost.
+    /// </summary>
+    public static void SetDisplay(Element element, string? display)
+    {
+        var state = displays.GetOrCreateValue(element);
+        state.Natural = display;
+        if (!state.Hidden)
+            element.Style.Display = display;
+    }
+
+    /// <summary>Maps MAUI visibility to <c>display: none</c>, restoring the display set with <see cref="SetDisplay"/>.</summary>
+    public static void SetVisible(Element element, bool visible)
+    {
+        var state = displays.GetOrCreateValue(element);
+        state.Hidden = !visible;
+        element.Style.Display = visible ? state.Natural : "none";
+    }
+
     public static string? ToCss(Microsoft.Maui.Graphics.Color? color) => color?.ToRgbaHex(includeAlpha: true);
 
     /// <summary>A stroke can only carry one color in CSS; a gradient contributes its start color.</summary>
@@ -94,6 +126,13 @@ internal static class OouiStyle
         return FormattableString.Invariant($"rgba({r}, {g}, {b}, {a * opacity:0.###})");
     }
 
+    /// <summary>
+    /// Writes a size request. MAUI uses -1 for "not requested", which has to clear the CSS value: a negative
+    /// width is invalid CSS, so the browser would ignore the write and keep the previous size.
+    /// </summary>
+    public static void SetSize(Style style, string property, double value) =>
+        SetDimension(style, property, value < 0 ? double.NaN : value);
+
     public static void SetDimension(Style style, string property, double value)
     {
         style[property] = double.IsNaN(value) || double.IsInfinity(value)
@@ -126,7 +165,8 @@ internal static class OouiStyle
     public static void SetFont(Element element, ITextStyle? text)
     {
         if (text is null) return;
-        element.Style.FontFamily = text.Font.Family;
+        // Browsers give buttons and inputs their own system font; MAUI controls without a family use the app font.
+        element.Style.FontFamily = string.IsNullOrEmpty(text.Font.Family) ? "inherit" : text.Font.Family;
         element.Style.FontSize = text.Font.Size > 0 ? text.Font.Size : null;
         element.Style.FontWeight = text.Font.Weight switch
         {

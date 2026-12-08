@@ -37,23 +37,64 @@ public class ButtonHandler : OouiViewHandler<IButton, Button>, IButtonHandler
 
     protected override Button CreatePlatformView() => new();
 
+    bool isPressed;
+    bool releasedByPointer;
+
     protected override void ConnectHandler(Button platformView)
     {
         base.ConnectHandler(platformView);
         platformView.Click += OnClick;
+        platformView.AddEventListener("mousedown", OnPointerPressed);
+        platformView.AddEventListener("mouseup", OnPointerReleased);
+        platformView.AddEventListener("mouseleave", OnPointerCanceled);
     }
 
     protected override void DisconnectHandler(Button platformView)
     {
         platformView.Click -= OnClick;
+        platformView.RemoveEventListener("mousedown", OnPointerPressed);
+        platformView.RemoveEventListener("mouseup", OnPointerReleased);
+        platformView.RemoveEventListener("mouseleave", OnPointerCanceled);
+        isPressed = releasedByPointer = false;
         base.DisconnectHandler(platformView);
+    }
+
+    // Pressed and Released follow the mouse, so a Pressed visual state shows while the button is held down.
+    void OnPointerPressed(object? sender, TargetEventArgs args)
+    {
+        releasedByPointer = false;
+        if (isPressed) return;
+        isPressed = true;
+        VirtualView.Pressed();
+    }
+
+    void OnPointerReleased(object? sender, TargetEventArgs args)
+    {
+        if (!isPressed) return;
+        isPressed = false;
+        releasedByPointer = true;
+        VirtualView.Released();
+        OouiVisualStates.Refresh(PlatformView);
+    }
+
+    void OnPointerCanceled(object? sender, TargetEventArgs args)
+    {
+        if (!isPressed) return;
+        isPressed = false;
+        VirtualView.Released();
     }
 
     void OnClick(object? sender, TargetEventArgs args)
     {
-        VirtualView.Pressed();
-        VirtualView.Released();
+        // A click from the keyboard (Enter, Space) or from script arrives without mouse events.
+        if (!releasedByPointer)
+        {
+            VirtualView.Pressed();
+            VirtualView.Released();
+        }
+        releasedByPointer = false;
         VirtualView.Clicked();
+        OouiVisualStates.Refresh(PlatformView);
     }
 
     public static void MapText(ButtonHandler handler, IButton button) => handler.PlatformView.Text = (button as IText)?.Text;

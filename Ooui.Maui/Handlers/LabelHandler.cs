@@ -22,7 +22,12 @@ public class LabelHandler : OouiViewHandler<ILabel, Span>, ILabelHandler
     ILabel ILabelHandler.VirtualView => VirtualView;
     object ILabelHandler.PlatformView => PlatformView;
 
-    protected override Span CreatePlatformView() => new() { Style = { Display = "block" } };
+    protected override Span CreatePlatformView()
+    {
+        var span = new Span();
+        OouiStyle.SetDisplay(span, "block");
+        return span;
+    }
 
     public static void MapText(LabelHandler handler, ILabel label) => handler.PlatformView.Text = label.Text;
 

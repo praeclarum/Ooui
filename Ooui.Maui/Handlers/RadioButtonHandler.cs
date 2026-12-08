@@ -28,7 +28,7 @@ public class RadioButtonHandler : OouiViewHandler<MauiRadioButton, Label>
     protected override Label CreatePlatformView()
     {
         var label = new Label();
-        label.Style["display"] = "inline-flex";
+        OouiStyle.SetDisplay(label, "inline-flex");
         label.Style["align-items"] = "center";
         label.Style["gap"] = "8px";
         label.AppendChild(input);

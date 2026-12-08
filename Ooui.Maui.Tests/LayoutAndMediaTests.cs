@@ -48,7 +48,7 @@ public sealed class LayoutAndMediaTests
         var element = (Div)grid.ToOouiElement(context);
 
         Assert.AreEqual("grid", element.Style.Display);
-        Assert.AreEqual("auto 2fr", element.Style["grid-template-columns"]);
+        Assert.AreEqual("auto minmax(0, 2fr)", element.Style["grid-template-columns"]);
         Assert.AreEqual("40px", element.Style["grid-template-rows"]);
         Assert.AreEqual("8.5px", element.Style["column-gap"]);
         var child = (Span)element.Children.Single();
@@ -63,7 +63,7 @@ public sealed class LayoutAndMediaTests
         Grid.SetColumn(label, 0);
         Assert.AreEqual(1, child.Style["grid-column-start"]);
         grid.ColumnDefinitions[0].Width = new GridLength(100);
-        Assert.AreEqual("100px 2fr", element.Style["grid-template-columns"]);
+        Assert.AreEqual("100px minmax(0, 2fr)", element.Style["grid-template-columns"]);
     }
 
     [TestMethod]
@@ -81,7 +81,7 @@ public sealed class LayoutAndMediaTests
         var element = (Div)grid.ToOouiElement(context);
         Assert.AreEqual(2, ((Span)element.Children[1]).Style["grid-column-start"]);
         grid.ColumnDefinitions.Add(new ColumnDefinition());
-        Assert.AreEqual("1fr 1fr 1fr", element.Style["grid-template-columns"]);
+        Assert.AreEqual("minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)", element.Style["grid-template-columns"]);
         Assert.AreEqual(2, ((Span)element.Children[1]).Style["grid-column-start"]);
 
         var third = new Label();
