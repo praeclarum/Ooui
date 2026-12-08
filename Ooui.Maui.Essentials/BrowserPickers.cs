@@ -1,5 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
+using System.Runtime.CompilerServices;
 using Microsoft.Maui.Media;
 using Microsoft.Maui.Storage;
 
@@ -78,15 +77,13 @@ sealed class BrowserFilePicker(IBrowserHost host) : IFilePicker
         return string.Join(",", tokens);
     }
 
-    [DynamicDependency(DynamicallyAccessedMemberTypes.NonPublicFields, typeof(FilePickerFileType))]
-    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The field is kept by DynamicDependency.")]
-    static IEnumerable<string> AllPlatformValues(FilePickerFileType types)
-    {
-        var field = typeof(FilePickerFileType).GetField("fileTypes", BindingFlags.Instance | BindingFlags.NonPublic);
-        return field?.GetValue(types) is IDictionary<Microsoft.Maui.Devices.DevicePlatform, IEnumerable<string>> all
-            ? all.Values.SelectMany(list => list ?? [])
-            : [];
-    }
+    // The dictionary behind the file type. Read without reflection, which would first run the class's type
+    // initializer, the part that throws here.
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "fileTypes")]
+    static extern ref IDictionary<Microsoft.Maui.Devices.DevicePlatform, IEnumerable<string>> FileTypes(FilePickerFileType types);
+
+    static IEnumerable<string> AllPlatformValues(FilePickerFileType types) =>
+        FileTypes(types) is { } all ? all.Values.SelectMany(list => list ?? []) : [];
 }
 
 /// <summary>
