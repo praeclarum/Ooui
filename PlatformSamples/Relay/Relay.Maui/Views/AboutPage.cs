@@ -24,7 +24,7 @@ public sealed class AboutPage : ContentPage
     {
         this.tickets = tickets;
         Title = "About Relay";
-        SetAppThemeColor(BackgroundColorProperty, Color.FromArgb("#F4F5F7"), Color.FromArgb("#0E131B"));
+        this.SetAppThemeColor(BackgroundColorProperty, Color.FromArgb("#F4F5F7"), Color.FromArgb("#0E131B"));
 
         var close = new Button { Text = "Close", HorizontalOptions = LayoutOptions.End };
         if (Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue("SecondaryButton", out var style) == true && style is Style secondary)
