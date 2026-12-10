@@ -169,10 +169,13 @@ public sealed class MoreControlsTests
         }));
         BindableLayout.SetItemsSource(stack, items);
         var element = Render(stack);
-        Assert.AreEqual("Invoice shows the wrong VAT number", ((Element)element.Children[0]).GetAttribute("aria-label"));
+        // Bindings apply on the dispatcher thread.
+        WaitUntil(() => element.Children.Count == 1 && ((Element)element.Children[0]).GetAttribute("aria-label") as string == "Invoice shows the wrong VAT number",
+            "the first item is labelled");
 
         items.Add("Webhook retries flood our endpoint");
-        Assert.AreEqual("Webhook retries flood our endpoint", ((Element)element.Children[1]).GetAttribute("aria-label"));
+        WaitUntil(() => element.Children.Count == 2 && ((Element)element.Children[1]).GetAttribute("aria-label") as string == "Webhook retries flood our endpoint",
+            "a new item is labelled");
     }
 
     // ----- Shapes and images -----
