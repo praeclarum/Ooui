@@ -8,14 +8,24 @@ namespace Ooui
     {
         readonly List<Node> children = new List<Node> ();
         Node parentNode;
-        // The node that passes this node's messages on towards the session. After a removal it is still
-        // the old parent: the browser keeps the removed element, and changes made while it is out of the
-        // document (a page under another one, a list rebuilt while hidden) must reach it before it returns.
+        // With DOM semantics: the node that passes this node's messages on towards the session. After a
+        // removal it is still the old parent: the browser keeps the removed element, and changes made while
+        // it is out of the document (a page under another one, a list rebuilt while hidden) must reach it
+        // before it returns.
         Node messageParent;
 
         /// <summary>
-        /// The node this one is a child of, or null. Like the DOM, a node has one parent: inserting it
-        /// somewhere else moves it.
+        /// Whether nodes follow the DOM's rules. Off by default, as Ooui always worked: a node may be listed
+        /// in several parents, and a removed node stops reporting its changes. Ooui.Maui turns it on: a node
+        /// has one parent, inserting it somewhere else moves it (as the browser does), and a removed node
+        /// keeps sending its changes through its old parent, so the browser's detached element stays current
+        /// until it is inserted again. Set it once, before any node is created.
+        /// </summary>
+        public static bool UseDomSemantics { get; set; }
+
+        /// <summary>
+        /// The node this one was last inserted into, or null once it is removed. With
+        /// <see cref="UseDomSemantics"/> this is its only parent.
         /// </summary>
         public Node ParentNode => parentNode;
 
@@ -89,7 +99,8 @@ namespace Ooui
                 return newChild;
             // The browser moves a node that is inserted again, so forget it at its old place too.
             // Otherwise the old parent keeps a stale child and a later removeChild fails in the browser.
-            newChild.parentNode?.ForgetMovedChild (newChild);
+            if (UseDomSemantics)
+                newChild.parentNode?.ForgetMovedChild (newChild);
             lock (children) {
                 if (referenceChild == null) {
                     children.Add (newChild);
@@ -103,7 +114,10 @@ namespace Ooui
                 }
             }
             newChild.parentNode = this;
-            newChild.ForwardMessagesTo (this);
+            if (UseDomSemantics)
+                newChild.ForwardMessagesTo (this);
+            else
+                newChild.MessageSent += HandleChildMessageSent;
             Call ("insertBefore", newChild, referenceChild);
             OnChildInsertedBefore (newChild, referenceChild);
             return newChild;
@@ -118,10 +132,19 @@ namespace Ooui
                     throw new ArgumentException ("Child not contained in this element", nameof (child));
                 }
             }
-            child.parentNode = null;
+            Detach (child);
             Call ("removeChild", child);
             OnChildRemoved (child);
             return child;
+        }
+
+        void Detach (Node child)
+        {
+            if (ReferenceEquals (child.parentNode, this))
+                child.parentNode = null;
+            // With DOM semantics the removed node keeps reporting through this node (see messageParent).
+            if (!UseDomSemantics)
+                child.MessageSent -= HandleChildMessageSent;
         }
 
         void ForgetMovedChild (Node child)
@@ -153,7 +176,7 @@ namespace Ooui
                 children.Clear ();
             }
             foreach (var child in toRemove) {
-                child.parentNode = null;
+                Detach (child);
                 Call ("removeChild", child);
             }
             InsertBefore (newNode, null);

@@ -24,6 +24,8 @@ public static class OouiMauiExtensions
     public static MauiAppBuilder UseOoui(this MauiAppBuilder builder, Action<OouiOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        // MAUI's handlers move, hide and bring back elements: they need the DOM's rules for nodes.
+        Node.UseDomSemantics = true;
         var options = new OouiOptions();
         configure?.Invoke(options);
         builder.Services.Replace(ServiceDescriptor.Singleton(options));
