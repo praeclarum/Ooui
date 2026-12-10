@@ -8,12 +8,12 @@
   <Border Style="{StaticResource Card}" Padding="0" AutomationId="destination-card">
     <VerticalStackLayout Spacing="0">
       <Grid HeightRequest="220" IsClippedToBounds="True" AutomationId="card-media">
-        <Image Grid.Row="0" Grid.Column="0" Source="{Binding ImageUrl, Converter={StaticResource RelativeImageSource}}" Aspect="AspectFill" HeightRequest="220" SemanticProperties.Description="{Binding Destination.Name}" />
-        <Border Grid.Row="0" Grid.Column="0" BackgroundColor="#F2FFFEFA" Padding="11,6" HorizontalOptions="Start" VerticalOptions="Start" Margin="16" StrokeThickness="0">
+        <Image Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="220" SemanticProperties.Description="{Binding Destination.Name}" />
+        <Border BackgroundColor="#F2FFFEFA" Padding="11,6" HorizontalOptions="Start" VerticalOptions="Start" Margin="16" StrokeThickness="0">
           <Border.StrokeShape><RoundRectangle CornerRadius="13" /></Border.StrokeShape>
           <Label Text="{Binding Category, StringFormat='{0} escape'}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Forest}" CharacterSpacing="0.6" />
         </Border>
-        <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource IconButton}" Command="{Binding ToggleFavoriteCommand}" HorizontalOptions="End" VerticalOptions="Start" Margin="16" Shadow="{StaticResource FloatingShadow}" SemanticProperties.Description="{Binding FavoriteLabel}" AutomationId="favorite-button">
+        <Button Style="{StaticResource IconButton}" Command="{Binding ToggleFavoriteCommand}" HorizontalOptions="End" VerticalOptions="Start" Margin="16" Shadow="{StaticResource FloatingShadow}" SemanticProperties.Description="{Binding FavoriteLabel}" AutomationId="favorite-button">
           <Button.ImageSource><FontImageSource FontFamily="{x:Static maui:Icons.FontFamily}" Glyph="{x:Static maui:Icons.Heart}" Size="18" /></Button.ImageSource>
           <Button.Triggers>
             <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="True">

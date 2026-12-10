@@ -15,7 +15,6 @@ public static partial class Program
     {
         UI.ServerEnabled = false;
         WebAssemblyRuntime.SendMessages = Bridge.SendMessages;
-        RelativeImageSourceConverter.DocumentBaseUri = Bridge.GetDocumentBaseUri();
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
         builder.UseOoui(options =>

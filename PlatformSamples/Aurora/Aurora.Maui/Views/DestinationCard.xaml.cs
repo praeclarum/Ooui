@@ -1,4 +1,3 @@
-using Aurora.Maui.Resources;
 using Aurora.ViewModels;
 using Microsoft.Maui.Controls;
 
@@ -8,7 +7,6 @@ public partial class DestinationCard : ContentView
 {
     public DestinationCard()
     {
-        Resources.MergedDictionaries.Add(new AuroraStyles());
         InitializeComponent();
     }
 }

@@ -7,7 +7,6 @@ public partial class DestinationPage : ContentPage
 {
     public DestinationPage(DestinationDetailViewModel viewModel)
     {
-        AuroraPage.Configure(this);
         BindingContext = viewModel;
         InitializeComponent();
     }

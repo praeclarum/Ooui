@@ -87,7 +87,7 @@ sealed class Fixture
     public FakeDevice Device { get; } = new();
     public FakeNetwork Network { get; } = new();
 
-    public Fixture() => Tickets = new TicketService(Clock, Agents);
+    public Fixture() => Tickets = new TicketService(Clock, Agents) { Latency = TimeSpan.Zero };
 
     public InboxViewModel Inbox() => new(Tickets, Customers, Agents, Dialogs, Navigator, Clock, Network);
     public TicketDetailViewModel Detail() => new(Tickets, Customers, Agents, Dialogs, Navigator, Clock, Device);

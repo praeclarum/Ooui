@@ -9,7 +9,6 @@ public partial class FavoritesPage : ContentPage
 
     public FavoritesPage(FavoritesViewModel viewModel)
     {
-        AuroraPage.Configure(this);
         BindingContext = this.viewModel = viewModel;
         InitializeComponent();
     }

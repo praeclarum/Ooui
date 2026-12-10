@@ -21,8 +21,8 @@ public partial class InboxPage : ContentPage
     void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(InboxViewModel.IsSelecting) && !ViewModel.IsSelecting
-            && this.FindByName<CollectionView>("TicketList") is { SelectedItems.Count: > 0 } list)
-            list.SelectedItems.Clear();
+            && TicketList.SelectedItems.Count > 0)
+            TicketList.SelectedItems.Clear();
     }
 
     public InboxViewModel ViewModel { get; }

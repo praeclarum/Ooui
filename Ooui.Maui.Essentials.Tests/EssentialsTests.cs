@@ -249,13 +249,13 @@ public sealed class LinkTests
     public async Task WebLinksOpenInANewTabOthersInPlace()
     {
         var host = new FakeBrowserHost().InstallForTest();
-        Assert.IsTrue(await Launcher.Default.OpenAsync(new Uri("https://agredo.github.io/Ooui/")));
+        Assert.IsTrue(await Launcher.Default.OpenAsync(new Uri("https://praeclarum.github.io/Ooui/")));
         Assert.IsTrue(await Launcher.Default.OpenAsync(new Uri("mailto:hello@example.com")));
         await Browser.Default.OpenAsync(new Uri("https://example.com/help"), BrowserLaunchMode.SystemPreferred);
 
         CollectionAssert.AreEqual(new[]
         {
-            ("https://agredo.github.io/Ooui/", true),
+            ("https://praeclarum.github.io/Ooui/", true),
             ("mailto:hello@example.com", false),
             ("https://example.com/help", true),
         }, host.Opened);
@@ -412,7 +412,7 @@ public sealed class DeviceTests
              "brands":[{"brand":"Google Chrome","version":"131"}],"language":"de-DE","online":false,
              "connection":"cellular","screenWidth":412,"screenHeight":915,"density":2.625,
              "orientation":"portrait-primary","angle":0,"dark":true,"coarsePointer":true,"webdriver":false,
-             "direction":"rtl","href":"https://agredo.github.io/Ooui/relay/","title":"Relay"}
+             "direction":"rtl","href":"https://praeclarum.github.io/Ooui/relay/","title":"Relay"}
             """);
         Assert.AreEqual("Android", snapshot.Platform);
         Assert.IsTrue(snapshot.Mobile);

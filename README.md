@@ -26,11 +26,11 @@ The WebAssembly samples are published to GitHub Pages on every push. Nothing in 
 
 | Sample | What it shows |
 | ------ | ------------- |
-| [Relay](https://agredo.github.io/Ooui/relay/) | A service desk built like a real line-of-business app: `Shell` with a flyout, tabs and deep links, swipe actions, charts, dialogs, validated forms and a dark theme |
-| [Aurora](https://agredo.github.io/Ooui/aurora/) | A travel journal that asks how good a MAUI page can look when Ooui renders it |
-| [Ooui + MAUI](https://agredo.github.io/Ooui/ooui-maui/) | The MAUI app template's counter, split into models, services, view models and pages |
-| [MAUI demo page](https://agredo.github.io/Ooui/browser-wasm-maui/) | One XAML page with the common controls and an MVVM task list |
-| [Plain Ooui](https://agredo.github.io/Ooui/browser-wasm/) | Ooui elements without MAUI, compiled to WebAssembly |
+| [Relay](https://praeclarum.github.io/Ooui/relay/) | A service desk built like a real line-of-business app: `Shell` with a flyout, tabs and deep links, swipe actions, charts, dialogs, validated forms and a dark theme |
+| [Aurora](https://praeclarum.github.io/Ooui/aurora/) | A travel journal that asks how good a MAUI page can look when Ooui renders it |
+| [Ooui + MAUI](https://praeclarum.github.io/Ooui/ooui-maui/) | The MAUI app template's counter, split into models, services, view models and pages |
+| [MAUI demo page](https://praeclarum.github.io/Ooui/browser-wasm-maui/) | One XAML page with the common controls and an MVVM task list |
+| [Plain Ooui](https://praeclarum.github.io/Ooui/browser-wasm/) | Ooui elements without MAUI, compiled to WebAssembly |
 
 For the original samples from the Ooui server and Xamarin.Forms days, head on over to [http://ooui.mecha.parts](http://ooui.mecha.parts).
 

@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:relay="clr-namespace:Relay.Maui"
+             xmlns:res="clr-namespace:Relay.Maui.Resources"
              x:Class="Relay.Maui.App">
+  <!-- App-wide resources, so every page, template and dialog shares the styles and theme colors. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <res:RelayStyles />
+      </ResourceDictionary.MergedDictionaries>
+      <relay:HasTextConverter x:Key="HasText" />
+      <relay:NotConverter x:Key="Not" />
+    </ResourceDictionary>
+  </Application.Resources>
 </Application>

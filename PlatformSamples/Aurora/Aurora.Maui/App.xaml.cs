@@ -15,12 +15,7 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        var navigation = new NavigationPage(services.GetRequiredService<ExplorePage>())
-        {
-            BarBackgroundColor = Color.FromArgb("#173F35"),
-            BarTextColor = Colors.White,
-        };
-        NavigationPage.SetHasNavigationBar(navigation, false);
-        return new Window(navigation);
+        // The pages draw their own headers, so the navigation bar stays hidden (NavigationPage.HasNavigationBar).
+        return new Window(new NavigationPage(services.GetRequiredService<ExplorePage>()));
     }
 }

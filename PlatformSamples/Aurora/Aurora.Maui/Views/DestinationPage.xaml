@@ -8,6 +8,7 @@
              x:Class="Aurora.Maui.Views.DestinationPage"
              x:DataType="vm:DestinationDetailViewModel"
              Style="{StaticResource Page}"
+             NavigationPage.HasNavigationBar="False"
              Title="Your next chapter — Aurora">
   <ScrollView AutomationId="detail-scroll">
     <VerticalStackLayout Spacing="28" Padding="40,26,40,56">
@@ -53,8 +54,8 @@
 
       <Border Style="{StaticResource Card}" Padding="0" BackgroundColor="{StaticResource DeepForest}" StrokeThickness="0" AutomationId="detail-hero">
         <Grid HeightRequest="380" IsClippedToBounds="True" AutomationId="detail-hero-media">
-          <Image Grid.Row="0" Grid.Column="0" Source="{Binding ImageUrl, Converter={StaticResource RelativeImageSource}}" Aspect="AspectFill" HeightRequest="380" SemanticProperties.Description="{Binding Destination.Name}" />
-          <BoxView Grid.Row="0" Grid.Column="0" HeightRequest="380">
+          <Image Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="380" SemanticProperties.Description="{Binding Destination.Name}" />
+          <BoxView HeightRequest="380">
             <BoxView.Background>
               <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                 <GradientStop Color="#100E2D27" Offset="0.3" />
@@ -62,7 +63,7 @@
               </LinearGradientBrush>
             </BoxView.Background>
           </BoxView>
-          <VerticalStackLayout Grid.Row="0" Grid.Column="0" Padding="32" Spacing="12" VerticalOptions="End">
+          <VerticalStackLayout Padding="32" Spacing="12" VerticalOptions="End">
             <Label Text="{Binding Destination.Eyebrow}" TextColor="{StaticResource Sage}" Style="{StaticResource Eyebrow}" />
             <Label Text="{Binding Destination.Name}" Style="{StaticResource HeroTitle}" SemanticProperties.HeadingLevel="Level1" AutomationId="destination-title" />
             <Label Text="{Binding Destination.Country}" TextColor="White" FontSize="16" />

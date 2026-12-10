@@ -8,6 +8,7 @@
              x:Name="Page"
              x:DataType="vm:ExploreViewModel"
              Style="{StaticResource Page}"
+             NavigationPage.HasNavigationBar="False"
              Title="Aurora — Find your kind of away">
   <ScrollView AutomationId="explore-scroll">
     <VerticalStackLayout Spacing="28" Padding="40,0,40,56">
@@ -45,8 +46,8 @@
 
       <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource DeepForest}" StrokeThickness="0" Padding="0" AutomationId="hero">
         <Grid HeightRequest="450" IsClippedToBounds="True" RowDefinitions="*" ColumnDefinitions="*" AutomationId="hero-media">
-          <Image Grid.Row="0" Grid.Column="0" Source="{Binding HeroImage, Converter={StaticResource RelativeImageSource}}" Aspect="AspectFill" HeightRequest="450" SemanticProperties.Description="Mountains rising from a calm northern fjord" AutomationId="hero-image" />
-          <BoxView Grid.Row="0" Grid.Column="0" HeightRequest="450" Opacity="1">
+          <Image Source="{Binding HeroImage}" Aspect="AspectFill" HeightRequest="450" SemanticProperties.Description="Mountains rising from a calm northern fjord" AutomationId="hero-image" />
+          <BoxView HeightRequest="450" Opacity="1">
             <BoxView.Background>
               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.6">
                 <GradientStop Color="#F00E2D27" Offset="0" />
@@ -55,13 +56,13 @@
               </LinearGradientBrush>
             </BoxView.Background>
           </BoxView>
-          <VerticalStackLayout x:Name="HeroCopy" Grid.Row="0" Grid.Column="0" Padding="38,42" Spacing="16" AutomationId="hero-copy">
+          <VerticalStackLayout x:Name="HeroCopy" Padding="38,42" Spacing="16" AutomationId="hero-copy">
             <Label Text="THE ART OF GETTING AWAY" TextColor="{StaticResource Sage}" Style="{StaticResource Eyebrow}" />
             <Label x:Name="HeroTitle" Text="Go somewhere&#x0a;that moves you." Style="{StaticResource HeroTitle}" SemanticProperties.HeadingLevel="Level1" AutomationId="hero-title" />
             <Label Text="Extraordinary places. Thoughtful journeys.&#x0a;More room for the moments that matter." TextColor="#E6EEE8" FontSize="17" LineHeight="1.55" />
             <Button Text="Find your next story" Style="{StaticResource CreamArrowButton}" Command="{Binding ExploreCommand}" Margin="0,8,0,0" AutomationId="explore-cta" />
           </VerticalStackLayout>
-          <Border Grid.Row="0" Grid.Column="0" Padding="13,8" BackgroundColor="#DFFFFFFF" StrokeThickness="0" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,24,22">
+          <Border Padding="13,8" BackgroundColor="#DFFFFFFF" StrokeThickness="0" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,24,22">
             <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
             <HorizontalStackLayout Spacing="7">
               <Label Text="{x:Static maui:Icons.Sparkle}" Style="{StaticResource Icon}" FontSize="13" />
@@ -114,7 +115,7 @@
         </Grid>
         <CollectionView ItemsSource="{Binding Destinations}" SelectionMode="None" AutomationId="destination-list">
           <CollectionView.ItemsLayout><GridItemsLayout x:Name="DestinationGrid" Orientation="Vertical" Span="2" HorizontalItemSpacing="24" VerticalItemSpacing="26" /></CollectionView.ItemsLayout>
-          <CollectionView.ItemTemplate><StaticResourceExtension Key="DestinationCardTemplate" /></CollectionView.ItemTemplate>
+          <CollectionView.ItemTemplate><DataTemplate><views:DestinationCard /></DataTemplate></CollectionView.ItemTemplate>
           <CollectionView.EmptyView>
             <Border Style="{StaticResource Card}" Padding="42,32">
               <VerticalStackLayout Spacing="12">

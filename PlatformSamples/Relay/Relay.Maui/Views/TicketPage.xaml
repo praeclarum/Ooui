@@ -141,7 +141,7 @@
               <VerticalStackLayout Spacing="6" RadioButtonGroup.GroupName="priority" RadioButtonGroup.SelectedValue="{Binding Priority}">
                 <Label Text="Priority" Style="{StaticResource FieldLabel}" />
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                  <RadioButton Grid.Row="0" Grid.Column="0" Content="Low" Value="Low" />
+                  <RadioButton Content="Low" Value="Low" />
                   <RadioButton Grid.Row="0" Grid.Column="1" Content="Normal" Value="Normal" />
                   <RadioButton Grid.Row="1" Grid.Column="0" Content="High" Value="High" />
                   <RadioButton Grid.Row="1" Grid.Column="1" Content="Urgent" Value="Urgent" />

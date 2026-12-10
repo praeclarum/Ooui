@@ -67,7 +67,7 @@ public sealed class LayoutAndMediaTests
     }
 
     [TestMethod]
-    public void GridAutomaticallyPlacesChildrenWithoutOverridingExplicitOrigin()
+    public void GridPutsChildrenWithoutPositionInTheFirstCellLikeMaui()
     {
         using var scope = app.Services.CreateScope();
         var context = new MauiContext(scope.ServiceProvider);
@@ -79,25 +79,14 @@ public sealed class LayoutAndMediaTests
             Children = { first, second },
         };
         var element = (Div)grid.ToOouiElement(context);
-        Assert.AreEqual(2, ((Span)element.Children[1]).Style["grid-column-start"]);
-        grid.ColumnDefinitions.Add(new ColumnDefinition());
-        Assert.AreEqual("minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)", element.Style["grid-template-columns"]);
-        Assert.AreEqual(2, ((Span)element.Children[1]).Style["grid-column-start"]);
-
-        var third = new Label();
-        grid.Children.Add(third);
-        Assert.AreEqual(3, ((Span)element.Children[2]).Style["grid-column-start"]);
-
-        grid.Children.Remove(first);
+        // MAUI has no automatic placement: children without Grid.Row/Grid.Column share cell (0, 0).
         Assert.AreEqual(1, ((Span)element.Children[0]).Style["grid-column-start"]);
-        Assert.AreEqual(2, ((Span)element.Children[1]).Style["grid-column-start"]);
-
-        Grid.SetRow(second, 0);
-        Grid.SetColumn(second, 0);
-        Assert.AreEqual(1, ((Span)element.Children[0]).Style["grid-column-start"]);
-        Grid.SetColumn(second, 1);
-        Assert.AreEqual(2, ((Span)element.Children[0]).Style["grid-column-start"]);
         Assert.AreEqual(1, ((Span)element.Children[1]).Style["grid-column-start"]);
+        Assert.AreEqual(0, Grid.GetColumn(second));
+
+        Grid.SetColumn(second, 1);
+        Assert.AreEqual(2, ((Span)element.Children[1]).Style["grid-column-start"]);
+        Assert.AreEqual(1, ((Span)element.Children[0]).Style["grid-column-start"]);
     }
 
     [TestMethod]

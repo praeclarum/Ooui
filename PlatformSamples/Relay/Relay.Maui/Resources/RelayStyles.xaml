@@ -148,6 +148,21 @@
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="10" /></Setter.Value></Setter>
   </Style>
+  <!-- A card that accepts drops: the page switches it to DragOver while a ticket hovers over it. -->
+  <Style x:Key="DropTarget" TargetType="Border" BasedOn="{StaticResource Field}">
+    <Setter Property="VisualStateManager.VisualStateGroups">
+      <VisualStateGroupList>
+        <VisualStateGroup x:Name="DropStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="DragOver">
+            <VisualState.Setters>
+              <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateGroupList>
+    </Setter>
+  </Style>
   <Style x:Key="Pill" TargetType="Border">
     <Setter Property="StrokeThickness" Value="0" />
     <Setter Property="Padding" Value="8,3" />

@@ -1,6 +1,6 @@
 # Ooui.Maui.Essentials
 
-.NET MAUI Essentials for [Ooui.Maui](https://github.com/Agredo/Ooui) apps that run in the browser on WebAssembly.
+.NET MAUI Essentials for [Ooui.Maui](https://github.com/praeclarum/Ooui) apps that run in the browser on WebAssembly.
 
 ```csharp
 var builder = MauiApp.CreateBuilder();

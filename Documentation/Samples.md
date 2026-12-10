@@ -1,6 +1,6 @@
 # The samples
 
-Everything under `PlatformSamples/` targets `net11.0`. The browser builds are live on [agredo.github.io/Ooui](https://agredo.github.io/Ooui/); the server hosts start with `dotnet run`. [Back to the README](../README.md)
+Everything under `PlatformSamples/` targets `net11.0`. The browser builds are live on [praeclarum.github.io/Ooui](https://praeclarum.github.io/Ooui/) (the Pages workflow deploys `master`); the server hosts start with `dotnet run`. [Back to the README](../README.md)
 
 ## Aurora &mdash; the design showcase
 
@@ -29,9 +29,9 @@ dotnet test PlatformSamples/Aurora/Aurora.ViewModels.Tests/Aurora.ViewModels.Tes
 
 Four things are worth knowing if you build something similar:
 
-- **Runtime XAML on purpose.** `Aurora.Maui` sets `MauiXamlInflator=Runtime` (and logs it as `MAUI1001`). Source-generated XAML failed on the cross-project `x:DataType` bindings and on the partial `InitializeComponent` signatures, and the runtime path is what the rest of these samples use.
+- **Plain MAUI projects.** `Aurora.Maui` and `Relay.Maui` are ordinary net11.0 libraries that reference `Microsoft.Maui.Controls`. Their XAML is compiled by MAUI's default source generator, so `x:Name` fields, compiled `x:DataType` bindings and `InitializeComponent` work as in any MAUI app, and the HybridWebView's `SetInvokeJavaScriptTarget` is generated for trimming.
 - **A card template must be typified.** A `DataTemplate` that names a custom `ContentView` is inflated *after* the page, so a plain `<views:DestinationCard />` template produced an empty page. `AuroraPage` registers `new DataTemplate (static () => new DestinationCard ())` as a resource instead, and `DestinationCard` carries its own `AuroraStyles` dictionary because a `ContentView` is parsed before it is attached to a page.
-- **Images need a base URI.** `ImageSource.FromUri` requires an absolute URI, so `RelativeImageSource` combines the model's relative path with `document.baseURI`, read once through the `auroraHost` JavaScript bridge. That is what makes the same bundle work at `/` and under the Pages subpath `/Ooui/aurora/`.
+- **Images are plain file names.** The view models expose paths such as `images/lofoten.webp` and the XAML binds them straight to `Image.Source`. Ooui.Maui hands a file name to the browser as a relative URL, so the same bundle finds its images at `/` and under the Pages subpath `/Ooui/aurora/`.
 - **`aurora.css` fills the gaps the inline styles cannot.** The renderer writes grid columns inline, so the `max-width: 700px` block re-declares the hero, detail and card grids as `minmax(0, 1fr)`, hides the header's "Explore ↗" button and stacks the planner below the story. The `minmax(0, …)` matters: a plain `1fr` track refuses to shrink below its content and would push the page wider than a phone.
 
 The photographs in `Aurora.Ooui.Wasm/wwwroot/images` are locally optimised WebP demo assets for the layout. They are not credited to a stock library, so replace them with your own licensed photography before reusing the design.
@@ -44,7 +44,7 @@ The photographs in `Aurora.Ooui.Wasm/wwwroot/images` are locally optimised WebP 
 | --- | --- |
 | `Relay.Core` | `Ticket`, `Customer`, `Agent`, `RelaySettings` and the in-memory services, plus the `IDialogService`, `IRelayNavigator`, `IThemeService`, `IDeviceServices`, `INetworkStatus`, `IAppEnvironment` and `IKeyValueStore` seams |
 | `Relay.ViewModels` | `InboxViewModel`, `TicketDetailViewModel`, `NewTicketViewModel`, `CustomersViewModel`, `CustomerDetailViewModel`, `ReportsViewModel`, `SettingsViewModel` &mdash; Community Toolkit MVVM only, no MAUI reference |
-| `Relay.Maui` | `App`, `RelayShell` (a `Shell`: the service desk as a `FlyoutItem` with three tabs, Reports and Settings as flyout entries, `ticket` and `customer` as registered routes), seven XAML pages, `BarChartDrawable` for the charts, `RelayStyles` with light and dark colors, and the MAUI implementations of the seams (plain MAUI Essentials, no Ooui reference) |
+| `Relay.Maui` | `App`, `RelayShell` (a XAML `Shell` whose pages come from the service container through `ContentTemplate`: the service desk as a `FlyoutItem` with three tabs, Reports and Settings as flyout entries, `ticket` and `customer` as registered routes), eight XAML pages (About Relay is a modal page), `BarChartDrawable` for the charts, `RelayStyles` with light and dark colors, and the MAUI implementations of the seams (plain MAUI Essentials, no Ooui reference) |
 | `Relay.Ooui.Wasm` | the `browser-wasm` host with `UseOouiEssentials()`, Inter and an 8 KB subset of the Lucide icon font |
 | `Relay.ViewModels.Tests` | MSTest coverage for filtering, grouping, bulk assignment, validation, replies, unsaved changes and settings |
 
@@ -118,7 +118,7 @@ Verified in Chromium with Playwright on every path: the counter increments, `Det
 | `/browser-wasm-maui/` | `BrowserWasmMaui` — the MAUI demo page |
 | `/browser-wasm/` | `BrowserWasm` — Ooui without MAUI |
 
-The site root is `.github/pages/index.html`, and each bundle is copied into its own folder, so the samples are served from a subpath exactly as a project page does (`https://agredo.github.io/Ooui/`). That works because the bundles reference their scripts relatively (`ooui-client.js`, `main.js`) and talk to no server. `.nojekyll` keeps Jekyll away from the hundreds of bundle files.
+The site root is `.github/pages/index.html`, and each bundle is copied into its own folder, so the samples are served from a subpath exactly as a project page does (`https://praeclarum.github.io/Ooui/`). That works because the bundles reference their scripts relatively (`ooui-client.js`, `main.js`) and talk to no server. `.nojekyll` keeps Jekyll away from the hundreds of bundle files.
 
 Only the browser builds can be hosted this way — `Sample.Ooui.AspNetCore`, `Sample.Ooui.AspNetCoreWasm`, `AspNetCoreMaui`, `AspNetCoreMauiWasm`, `AspNetCoreMvc` and `ConsoleNet11` need a process, so the landing page lists them with the `dotnet run` command that starts them. Publishing needs no workload on the runner: the MAUI SDK arrives through the `Microsoft.Maui.Controls` package reference.
 

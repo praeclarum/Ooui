@@ -7,7 +7,6 @@ public partial class ExplorePage : ContentPage
 {
     public ExplorePage(ExploreViewModel viewModel)
     {
-        AuroraPage.Configure(this);
         BindingContext = viewModel;
         InitializeComponent();
     }

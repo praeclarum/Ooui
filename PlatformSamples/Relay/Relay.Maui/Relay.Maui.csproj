@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <MauiXamlInflator>Runtime</MauiXamlInflator>
+    <!-- A plain net11.0 library of MAUI pages: it references Microsoft.Maui.Controls directly instead of
+         UseMaui, so it builds without the MAUI workload and runs on any host (Ooui, or a MAUI app). -->
     <SkipValidateMauiImplicitPackageReferences>true</SkipValidateMauiImplicitPackageReferences>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- About Relay, shown as a modal page: a logo drawn with shapes, formatted text with a link, the app's details in a
+     TableView, the release notes in a WebView, and a HybridWebView page (wwwroot/hybrid/index.html) that asks the
+     app for the desk's status and pings it. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Relay.Maui.Views"
+             x:Class="Relay.Maui.Views.AboutPage"
+             Style="{StaticResource Page}"
+             Title="About Relay">
+  <ScrollView>
+    <VerticalStackLayout Padding="28,24,28,40" Spacing="20" MaximumWidthRequest="760">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+        <!-- The logo: a paper plane on a circle. Both shapes share the grid's only cell. -->
+        <Grid WidthRequest="64" HeightRequest="64" VerticalOptions="Start" SemanticProperties.Description="Relay logo">
+          <Ellipse WidthRequest="64" HeightRequest="64"
+                   Fill="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+          <Path Data="M 16 32 L 48 18 L 40 48 L 31 38 Z M 31 38 L 48 18" WidthRequest="64" HeightRequest="64"
+                Fill="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}"
+                Stroke="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}"
+                StrokeThickness="2" StrokeLineJoin="Round" />
+        </Grid>
+        <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+          <Label Text="Relay" Style="{StaticResource PageTitle}" />
+          <Label FontSize="14" LineHeight="1.4">
+            <Label.FormattedText>
+              <FormattedString>
+                <Span Text="A service desk written once in " />
+                <Span Text=".NET MAUI" FontAttributes="Bold" />
+                <Span Text=" and shown in the browser by " />
+                <Span Text="Ooui" FontAttributes="Bold" TextDecorations="Underline"
+                      TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}">
+                  <Span.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnProjectTapped" />
+                  </Span.GestureRecognizers>
+                </Span>
+                <Span Text="." />
+              </FormattedString>
+            </Label.FormattedText>
+          </Label>
+        </VerticalStackLayout>
+        <Button Grid.Column="2" Text="Close" Style="{StaticResource SecondaryButton}" HorizontalOptions="End" VerticalOptions="Start"
+                Clicked="OnClose" />
+      </Grid>
+
+      <VerticalStackLayout Spacing="8">
+        <Label Text="Details" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Card}" Padding="0">
+          <TableView Intent="Settings" HeightRequest="420">
+            <TableRoot>
+              <!-- Filled from IAppEnvironment in the code-behind. -->
+              <TableSection x:Name="Details" Title="This copy of Relay" />
+              <TableSection Title="Shortcuts">
+                <TextCell Text="New ticket" Detail="Alt+N" />
+                <TextCell Text="Refresh the inbox" Detail="Alt+R" />
+                <TextCell Text="About Relay" Detail="F1" />
+              </TableSection>
+            </TableRoot>
+          </TableView>
+        </Border>
+      </VerticalStackLayout>
+
+      <VerticalStackLayout Spacing="8">
+        <Label Text="What's new" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Card}" Padding="0">
+          <WebView HeightRequest="220">
+            <WebView.Source>
+              <HtmlWebViewSource Html="{x:Static views:AboutPage.ReleaseNotes}" />
+            </WebView.Source>
+          </WebView>
+        </Border>
+      </VerticalStackLayout>
+
+      <VerticalStackLayout Spacing="8">
+        <Label Text="Desk status (a HybridWebView page)" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Card}" Padding="0">
+          <HybridWebView x:Name="Status" HybridRoot="hybrid" DefaultFile="index.html" HeightRequest="170"
+                         RawMessageReceived="OnStatusMessage" />
+        </Border>
+      </VerticalStackLayout>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

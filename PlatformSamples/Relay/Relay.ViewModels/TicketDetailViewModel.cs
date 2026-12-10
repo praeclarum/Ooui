@@ -169,8 +169,7 @@ public partial class TicketDetailViewModel : ObservableObject
         IsSending = true;
         try
         {
-            await Task.Delay(700);
-            tickets.AddMessage(ticket.Number, new TicketMessage(agents.Current.Name, false, clock.Now, Reply.Trim()));
+            await tickets.AddMessageAsync(ticket.Number, new TicketMessage(agents.Current.Name, false, clock.Now, Reply.Trim()));
             Reply = string.Empty;
             if (StatusIndex == (int)TicketStatus.New)
                 StatusIndex = (int)ticket.Status;

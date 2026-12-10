@@ -95,7 +95,7 @@
           <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Workload}" Margin="0,0,-10,-10">
             <BindableLayout.ItemTemplate>
               <DataTemplate x:DataType="vm:AgentLoad">
-                <Border Style="{StaticResource Field}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="200"
+                <Border Style="{StaticResource DropTarget}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="200"
                         SemanticProperties.Description="{Binding Name}">
                   <Border.GestureRecognizers>
                     <DropGestureRecognizer DragOver="OnAgentDragOver" DragLeave="OnAgentDragLeave" Drop="OnAgentDrop" />
@@ -124,7 +124,7 @@
             <Label Text="Customers to look at" Style="{StaticResource SectionTitle}" />
             <Label Grid.Column="1" Text="{Binding HighlightLabel}" Style="{StaticResource Muted}" VerticalOptions="Center" />
           </Grid>
-          <CarouselView x:Name="Highlights" ItemsSource="{Binding Highlights}" Position="{Binding HighlightPosition}" Loop="False"
+          <CarouselView ItemsSource="{Binding Highlights}" IndicatorView="HighlightDots" Position="{Binding HighlightPosition}" Loop="False"
                         PeekAreaInsets="0,0,56,0" HeightRequest="196">
             <CarouselView.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" /></CarouselView.ItemsLayout>
             <CarouselView.ItemTemplate>

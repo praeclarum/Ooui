@@ -8,7 +8,9 @@ static class ImageSources
     {
         UriImageSource uri => uri.Uri.ToString(),
         FileImageSource file when Uri.TryCreate(file.File, UriKind.Absolute, out var uri) && uri.IsAbsoluteUri => uri.ToString(),
-        FileImageSource file => "/" + file.File.TrimStart('/'),
+        // A file name is resolved by the browser against the page, like fonts/, so an app published under a
+        // sub-path (/apps/aurora/) finds its images next to its index.html. A leading slash keeps meaning the site root.
+        FileImageSource file => file.File,
         _ => null,
     };
 

@@ -401,7 +401,7 @@ public sealed class FormControlTests
         var element = (Button)button.ToOouiElement(context);
         var image = (Image)element.Children[0];
 
-        Assert.AreEqual("/logo.svg", image.Source);
+        Assert.AreEqual("logo.svg", image.Source);
         Assert.AreEqual("cover", image.Style["object-fit"]);
         element.Receive(Message.Event(element.Id, "click"));
         Assert.AreEqual(1, clicks);

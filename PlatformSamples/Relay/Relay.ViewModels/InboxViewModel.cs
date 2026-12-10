@@ -222,8 +222,8 @@ public partial class InboxViewModel : ObservableObject
         IsRefreshing = true;
         try
         {
-            await Task.Delay(600);
-            Rebuild();
+            // The service reports the new state through Changed, which rebuilds the list.
+            await tickets.RefreshAsync();
         }
         finally
         {

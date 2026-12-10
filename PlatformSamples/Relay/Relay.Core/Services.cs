@@ -93,7 +93,9 @@ public interface ITicketService
     void Update(Ticket ticket);
     void Assign(IEnumerable<int> numbers, string? agentId);
     void SetStatus(IEnumerable<int> numbers, TicketStatus status);
-    void AddMessage(int number, TicketMessage message);
+    /// <summary>Fetches the latest state of the desk.</summary>
+    Task RefreshAsync();
+    Task AddMessageAsync(int number, TicketMessage message);
     bool Delete(int number);
 }
 
@@ -237,8 +239,21 @@ public sealed class TicketService : ITicketService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public void AddMessage(int number, TicketMessage message)
+    /// <summary>
+    /// The demo desk lives in memory but behaves like a remote one: fetching and sending take as long as a
+    /// round trip would, so the app's busy states are visible. Tests set it to zero.
+    /// </summary>
+    public TimeSpan Latency { get; set; } = TimeSpan.FromMilliseconds(600);
+
+    public async Task RefreshAsync()
     {
+        await Task.Delay(Latency);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public async Task AddMessageAsync(int number, TicketMessage message)
+    {
+        await Task.Delay(Latency);
         var ticket = Find(number) ?? throw new ArgumentException($"Unknown ticket {number}.", nameof(number));
         ticket.Messages.Add(message);
         if (ticket.Status == TicketStatus.New)

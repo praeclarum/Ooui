@@ -378,7 +378,7 @@ public class ShellHandler : OouiViewHandler<IView, Div>
         titleViewElement = null;
         foreach (var child in titleHost.Children.ToArray())
             titleHost.RemoveChild(child);
-        if (page is not null && Shell.GetTitleView(page) is { } titleView)
+        if (EffectiveTitleView(page) is { } titleView)
         {
             titleViewElement = titleView.ToOouiElement(MauiContextOrThrow);
             titleHost.AppendChild(titleViewElement);
@@ -603,6 +603,20 @@ public class ShellHandler : OouiViewHandler<IView, Div>
             if (observedPage.ToolbarItems is INotifyCollectionChanged items)
                 items.CollectionChanged += OnToolbarItemsChanged;
         }
+    }
+
+    // As in MAUI's ShellToolbar: the page's Shell.TitleView, else the nearest one set on its content, section,
+    // item or the Shell itself, so one title view on the Shell serves every page.
+    View? EffectiveTitleView(MauiPage? page)
+    {
+        for (Element? element = page; element is not null; element = element.Parent)
+        {
+            if (element.IsSet(Shell.TitleViewProperty))
+                return Shell.GetTitleView(element);
+            if (ReferenceEquals(element, shell))
+                return null;
+        }
+        return shell is null ? null : Shell.GetTitleView(shell);
     }
 
     void OnPagePropertyChanged(object? sender, PropertyChangedEventArgs args)

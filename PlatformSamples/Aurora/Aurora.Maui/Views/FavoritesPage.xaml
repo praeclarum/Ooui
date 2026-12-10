@@ -7,6 +7,7 @@
              x:Class="Aurora.Maui.Views.FavoritesPage"
              x:DataType="vm:FavoritesViewModel"
              Style="{StaticResource Page}"
+             NavigationPage.HasNavigationBar="False"
              Title="Your saved places — Aurora">
   <ScrollView>
     <VerticalStackLayout Spacing="26" Padding="40,26,40,56">
@@ -45,7 +46,7 @@
       </Border>
       <CollectionView ItemsSource="{Binding SavedDestinations}" SelectionMode="None" AutomationId="favorites-list">
         <CollectionView.ItemsLayout><GridItemsLayout x:Name="FavoritesGrid" Orientation="Vertical" Span="2" HorizontalItemSpacing="24" VerticalItemSpacing="26" /></CollectionView.ItemsLayout>
-        <CollectionView.ItemTemplate><StaticResourceExtension Key="DestinationCardTemplate" /></CollectionView.ItemTemplate>
+        <CollectionView.ItemTemplate><DataTemplate><views:DestinationCard /></DataTemplate></CollectionView.ItemTemplate>
         <CollectionView.EmptyView>
           <Border Style="{StaticResource Card}" Padding="40">
             <VerticalStackLayout Spacing="16">

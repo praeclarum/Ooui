@@ -104,7 +104,7 @@
               ColumnDefinitions="*,*"
               RowDefinitions="Auto">
 
-            <Border Style="{StaticResource Card}">
+            <Border Grid.Column="0" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="14">
                     <Label Style="{StaticResource CardHeading}" Text="Launch a new idea" />
                     <Label Style="{StaticResource Small}" Text="An interactive form, powered by your .NET model." />
@@ -149,7 +149,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}">
+            <Border Grid.Column="1" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="14">
                     <Label Style="{StaticResource CardHeading}" Text="Make it feel alive" />
                     <Label Style="{StaticResource Small}" Text="Two-way input, live progress and useful feedback." />
@@ -199,7 +199,7 @@
               ColumnDefinitions="*,*,*"
               RowDefinitions="Auto">
 
-            <Border Style="{StaticResource Card}">
+            <Border Grid.Column="0" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="14">
                     <Label Style="{StaticResource CardHeading}" Text="Server-driven by design" />
                     <Label Style="{StaticResource Small}" Text="Your state stays in .NET. Ooui takes care of the browser." />
@@ -211,7 +211,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}">
+            <Border Grid.Column="1" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="14">
                     <Label Style="{StaticResource CardHeading}" Text="A real MAUI workflow" />
                     <Label Style="{StaticResource Small}" Text="Use familiar controls, bindings and layout—not a JavaScript UI clone." />
@@ -223,7 +223,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}">
+            <Border Grid.Column="2" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="14">
                     <Label Style="{StaticResource CardHeading}" Text="Ready to explore" />
                     <Label Style="{StaticResource Small}" Text="Small controls, a coherent foundation, and room to grow." />
@@ -243,7 +243,7 @@
               ColumnDefinitions="*,*"
               RowDefinitions="Auto">
 
-            <Border Style="{StaticResource Card}">
+            <Border Grid.Column="0" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="14">
                     <Label Style="{StaticResource CardHeading}" Text="Save your launch plan" />
                     <Label Style="{StaticResource Small}" Text="Validation and application logic run in C#." />
@@ -276,7 +276,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource Card}">
+            <Border Grid.Column="1" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="14">
                     <Label Style="{StaticResource CardHeading}" Text="Session activity" />
                     <Label Style="{StaticResource Small}" Text="Scroll, filter and interact. Nothing is shared with another visitor." />

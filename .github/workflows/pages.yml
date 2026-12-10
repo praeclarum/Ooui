@@ -5,7 +5,7 @@ name: Pages
 # the landing page lists them with the command that starts them.
 on:
   push:
-    branches: [ master, maui-11-port ]
+    branches: [ master ]
     paths:
       - '.github/pages/**'
       - '.github/workflows/pages.yml'

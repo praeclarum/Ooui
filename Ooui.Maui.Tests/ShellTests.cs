@@ -120,6 +120,23 @@ public sealed class ShellTests
     }
 
     [TestMethod]
+    public void ATitleViewOnTheShellServesEveryPage()
+    {
+        var shell = CreateShell();
+        var brand = new MauiLabel { Text = "Brand" };
+        Shell.SetTitleView(shell, brand);
+        var (root, scope) = Render(shell);
+        using (scope)
+        {
+            var title = Part(root, OouiBaseStyles.ShellTitleClassName);
+            Assert.IsTrue(title.Children.Contains((Ooui.Node)brand.Handler!.PlatformView!), "The Shell's title view is shown.");
+            Click(Buttons(Part(root, OouiBaseStyles.ShellTabBarClassName), OouiBaseStyles.ShellTabClassName)[1]);
+            WaitUntil(() => PageText(root) == "Reports page", "The second tab was not shown.");
+            Assert.IsTrue(title.Children.Contains((Ooui.Node)brand.Handler!.PlatformView!), "and stays on the next page.");
+        }
+    }
+
+    [TestMethod]
     public void TabsAndFlyoutEntriesNavigate()
     {
         var shell = CreateShell();

@@ -44,12 +44,8 @@ public class GridHandler : LayoutHandler
 
     void OnDefinitionsChanged(object? sender, EventArgs args) => UpdateLayout();
 
-
-
     bool updatingLayout;
     bool layoutInvalidated;
-    bool updatingAutomaticPlacement;
-    readonly Dictionary<IView, (int Row, int Column)> automaticPlacements = new();
 
     protected override void UpdateLayout()
     {
@@ -76,84 +72,12 @@ public class GridHandler : LayoutHandler
                 OouiStyle.SetDimension(PlatformView.Style, "row-gap", grid.RowSpacing);
                 OouiStyle.SetDimension(PlatformView.Style, "column-gap", grid.ColumnSpacing);
                 foreach (var child in grid) UpdateChild(child);
-                UpdateAutomaticPlacement(grid);
             } while (layoutInvalidated);
         }
         finally
         {
             updatingLayout = false;
         }
-    }
-
-    void UpdateAutomaticPlacement(IGridLayout grid)
-    {
-        var occupied = new HashSet<(int Row, int Column)>();
-        var columns = Math.Max(1, grid.ColumnDefinitions.Count);
-        var next = 0;
-        foreach (var child in automaticPlacements.Keys.ToArray())
-            if (!grid.Contains(child)) automaticPlacements.Remove(child);
-        updatingAutomaticPlacement = true;
-        try
-        {
-            foreach (var child in grid)
-            {
-                if (child.Handler is not IElementHandler { PlatformView: Element element }) continue;
-                if (!IsAutomaticPlacement(child))
-                {
-                    automaticPlacements.Remove(child);
-                    PlaceSpan(element, grid, child);
-                    UpdateOccupied(occupied, grid, child, grid.GetRow(child), grid.GetColumn(child));
-                    continue;
-                }
-                var row = grid.GetRow(child);
-                var column = grid.GetColumn(child);
-                while (occupied.Contains((next / columns, next % columns))) next++;
-                row = next / columns;
-                column = next % columns;
-                automaticPlacements[child] = (row, column);
-                if (child is BindableObject bindable)
-                {
-                    bindable.SetValue(Microsoft.Maui.Controls.Grid.RowProperty, row);
-                    bindable.SetValue(Microsoft.Maui.Controls.Grid.ColumnProperty, column);
-                }
-                element.Style["grid-row-start"] = row + 1;
-                element.Style["grid-column-start"] = column + 1;
-                PlaceSpan(element, grid, child);
-                UpdateOccupied(occupied, grid, child, row, column);
-                next++;
-            }
-        }
-        finally
-        {
-            updatingAutomaticPlacement = false;
-        }
-    }
-
-    static void UpdateOccupied(HashSet<(int Row, int Column)> occupied, IGridLayout grid, IView child, int row, int column)
-    {
-        for (var r = row; r < row + grid.GetRowSpan(child); r++)
-            for (var c = column; c < column + grid.GetColumnSpan(child); c++)
-                occupied.Add((r, c));
-    }
-
-    void PlaceSpan(Element element, IGridLayout grid, IView child)
-    {
-        element.Style["grid-row-end"] = $"span {grid.GetRowSpan(child)}";
-        element.Style["grid-column-end"] = $"span {grid.GetColumnSpan(child)}";
-    }
-
-    // Materialized placements must keep looking automatic, so a later explicit write can be detected by comparison.
-    bool IsAutomaticPlacement(IView child)
-    {
-        if (child is not BindableObject bindable) return false;
-        if (bindable.IsSet(Microsoft.Maui.Controls.Grid.RowSpanProperty) ||
-            bindable.IsSet(Microsoft.Maui.Controls.Grid.ColumnSpanProperty)) return false;
-        var rowSet = bindable.IsSet(Microsoft.Maui.Controls.Grid.RowProperty);
-        var columnSet = bindable.IsSet(Microsoft.Maui.Controls.Grid.ColumnProperty);
-        if (!automaticPlacements.TryGetValue(child, out var placement))
-            return !rowSet && !columnSet;
-        return (!rowSet || (int)bindable.GetValue(Microsoft.Maui.Controls.Grid.RowProperty) == placement.Row) &&
-            (!columnSet || (int)bindable.GetValue(Microsoft.Maui.Controls.Grid.ColumnProperty) == placement.Column);
     }
 
     protected override void UpdateChild(IView view)
@@ -169,7 +93,6 @@ public class GridHandler : LayoutHandler
 
     protected override void OnChildPropertyChanged(IView view, string propertyName)
     {
-        if (updatingAutomaticPlacement) return;
         if (propertyName is "Row" or "Column" or "RowSpan" or "ColumnSpan" or
             nameof(Microsoft.Maui.Controls.Grid.RowProperty) or
             nameof(Microsoft.Maui.Controls.Grid.ColumnProperty) or
@@ -177,7 +100,6 @@ public class GridHandler : LayoutHandler
             nameof(Microsoft.Maui.Controls.Grid.ColumnSpanProperty))
         {
             UpdateChild(view);
-            if (VirtualView is IGridLayout grid) UpdateAutomaticPlacement(grid);
             return;
         }
         base.OnChildPropertyChanged(view, propertyName);
@@ -185,11 +107,7 @@ public class GridHandler : LayoutHandler
 
     public static void MapGrid(GridHandler handler, ILayout layout) => handler.UpdateLayout();
 
-    public static void MapChildPlacement(GridHandler handler, IView view)
-    {
-        handler.UpdateChild(view);
-        if (handler.VirtualView is IGridLayout grid) handler.UpdateAutomaticPlacement(grid);
-    }
+    public static void MapChildPlacement(GridHandler handler, IView view) => handler.UpdateChild(view);
 
     static string Length(GridLength length)
     {

@@ -9,6 +9,4 @@ static partial class Bridge
     [JSImport("globalThis.oouiWasm.receiveMessages")]
     public static partial void SendMessages(string sessionId, string json);
 
-    [JSImport("globalThis.auroraHost.getDocumentBaseUri")]
-    public static partial string GetDocumentBaseUri();
 }
