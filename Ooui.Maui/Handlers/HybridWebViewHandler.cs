@@ -283,7 +283,7 @@ public class HybridWebViewHandler : OouiViewHandler<IHybridWebView, Iframe>
                 if (type == "__InvokeJavaScriptCompleted")
                     task.TrySetResult(result);
                 else
-                    task.TrySetException(new HybridWebViewInvokeJavaScriptException(ErrorMessage(result)));
+                    task.TrySetException(new InvalidOperationException($"InvokeJavaScriptAsync threw an exception: {ErrorMessage(result)}"));
                 break;
         }
     }

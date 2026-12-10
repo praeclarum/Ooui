@@ -100,7 +100,7 @@ public class TableViewHandler : OouiViewHandler<TableView, Div>
                 else if (cell.Height > 0)
                     row.Style["min-height"] = cell.Height;
                 var (s, r) = (sectionIndex, rowIndex);
-                if (cell is TextCell and not EntryCell || cell is ViewCell)
+                if (cell is TextCell or ViewCell)
                 {
                     row.SetAttribute("tabindex", "0");
                     row.Style["cursor"] = "pointer";
