@@ -1,0 +1,57 @@
+name: Browser
+
+# Publishes the Relay sample to WebAssembly and drives it in Chromium with Playwright: Shell navigation and deep
+# links, taps, dialogs, forms, swipe and drag and drop, menus, a modal page, the web views, the dark theme and a
+# narrow window. The screenshots are kept as a workflow artifact.
+on:
+  push:
+    branches: [ master, maui-11-port ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Publishes Relay to WebAssembly and drives it in Chromium: tabs, taps, dialogs, forms, the dark theme and a
+  # narrow window. The screenshots are kept as a workflow artifact.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish Relay
+        run: >
+          dotnet publish PlatformSamples/Relay/Relay.Ooui.Wasm/Relay.Ooui.Wasm.csproj
+          -c Release -p:MSBuildEnableWorkloadResolver=false -o site/relay
+
+      - name: Install Playwright
+        run: |
+          python -m pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Check Relay in the browser
+        run: |
+          python -m http.server 8123 --directory site/relay > /dev/null 2>&1 &
+          sleep 2
+          python .github/scripts/relay_browser_check.py http://localhost:8123/ screenshots
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relay-screenshots
+          path: screenshots

@@ -11,7 +11,7 @@
 | *new, experimental* | [Ooui.Maui.Essentials](Ooui.Maui.Essentials/README.md) | MAUI Essentials (`FilePicker`, `Preferences`, `Clipboard`, `Share`, …) implemented with browser APIs |
 | *retired* | ~~Ooui.Wasm~~ | Replaced by plain `browser-wasm` builds of .NET 11 &mdash; no extra package needed ([How](Documentation/WebAssembly.md)) |
 
-The two new packages are built by CI on every push (the `nuget-packages` artifact) but are not on nuget.org yet.
+The two new packages are in **alpha**: the Build workflow packs them as `0.15.x-alpha` on every push (the `nuget-packages` artifact), next to the 0.15.x builds of the existing packages; none of them is on nuget.org yet.
 
 Ooui (pronounced *weee!*) is a small cross-platform UI library for .NET that uses web technologies.
 
