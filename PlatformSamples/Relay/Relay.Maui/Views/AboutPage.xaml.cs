@@ -19,7 +19,10 @@ public partial class AboutPage : ContentPage
         foreach (var detail in environment.Details)
             Details.Add(new TextCell { Text = detail.Label, Detail = detail.Value });
         // The page's InvokeDotNet calls go to DeskStatus; the JSON context keeps them working in a trimmed app.
-        Status.SetInvokeJavaScriptTarget(new DeskStatus(tickets), RelayJsonContext.Default);
+        // MAUI's HybridWebView generator implements this call at compile time. It cannot see the x:Name field,
+        // which another generator (XAML) declares, so the call goes through a variable of a declared type.
+        HybridWebView status = Status;
+        status.SetInvokeJavaScriptTarget(new DeskStatus(tickets), RelayJsonContext.Default);
     }
 
     /// <summary>Opens the page over the window.</summary>
