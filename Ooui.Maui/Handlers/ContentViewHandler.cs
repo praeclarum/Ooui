@@ -36,11 +36,17 @@ public class ContentViewHandler : OouiViewHandler<IContentView, Div>, IContentVi
 
     public static void MapPadding(ContentViewHandler handler, IContentView view) => OouiStyle.SetThickness(handler.PlatformView.Style, view.Padding);
 
+    /// <summary>
+    /// A page's title names it for screen readers. Only pages have one: a border or content view keeps the
+    /// <c>aria-label</c> its <c>SemanticProperties.Description</c> gave it.
+    /// </summary>
     public static void MapTitle(ContentViewHandler handler, IContentView view)
     {
-        var title = (view as ITitledElement)?.Title;
-        if (string.IsNullOrEmpty(title)) handler.PlatformView.RemoveAttribute("aria-label");
-        else handler.PlatformView.SetAttribute("aria-label", title);
+        if (view is not ITitledElement titled)
+            return;
+        var label = string.IsNullOrEmpty(titled.Title) ? view.Semantics?.Description : titled.Title;
+        if (string.IsNullOrEmpty(label)) handler.PlatformView.RemoveAttribute("aria-label");
+        else handler.PlatformView.SetAttribute("aria-label", label);
     }
 
     void UpdateContent()
