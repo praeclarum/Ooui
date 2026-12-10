@@ -730,6 +730,11 @@ public class ShellHandler : OouiViewHandler<IView, Div>
     {
         if (string.IsNullOrEmpty(location))
             return "";
+        // A page pushed without a registered route (a modal page, PushAsync of a page object) has an implicit
+        // route that GoToAsync cannot reach again: the address stops at the last page that has a real one.
+        var implicitRoute = location.IndexOf("/D_FAULT_", StringComparison.Ordinal);
+        if (implicitRoute > 0)
+            location = location[..implicitRoute];
         var hash = "#" + location;
         if (target is not null && target.IndexOf('?') is var query and > 0)
         {

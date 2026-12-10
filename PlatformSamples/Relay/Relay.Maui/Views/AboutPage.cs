@@ -138,8 +138,9 @@ public sealed class AboutPage : ContentPage
             HeightRequest = 64,
         };
         var logo = new Grid { WidthRequest = 64, HeightRequest = 64, VerticalOptions = LayoutOptions.Start };
-        logo.Add(circle);
-        logo.Add(plane);
+        // Both in the same cell, so the plane lies on the circle.
+        logo.Add(circle, 0, 0);
+        logo.Add(plane, 0, 0);
         SemanticProperties.SetDescription(logo, "Relay logo");
         return logo;
     }

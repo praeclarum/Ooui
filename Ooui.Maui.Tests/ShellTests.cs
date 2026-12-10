@@ -95,6 +95,10 @@ public sealed class ShellTests
     }
 
     [TestMethod]
+    public void PagesWithoutARouteStayOutOfTheAddress() =>
+        Assert.AreEqual("#//desk/inbox", ShellHandler.HashOf("//desk/inbox/D_FAULT_AboutPage15", null));
+
+    [TestMethod]
     public void TheShellShowsFlyoutTabsTitleAndPage()
     {
         var shell = CreateShell();
