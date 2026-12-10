@@ -119,29 +119,31 @@ Run the interactive showcase with `dotnet run --project PlatformSamples/ConsoleN
 
 What works today, in short:
 
-- **Pages and navigation.** `ContentPage`, `NavigationPage`, `TabbedPage`, `FlyoutPage` and `Shell` &mdash; with a flyout that is a sidebar on wide screens and a drawer on phones, tabs, `Routing.RegisterRoute`, `GoToAsync` with query parameters and `IQueryAttributable`. A Shell route is the URL (`#//desk/inbox/ticket?number=1042`), so the back button, bookmarks and reloads just work.
+- **Pages and navigation.** `ContentPage`, `NavigationPage`, `TabbedPage`, `FlyoutPage` and `Shell` &mdash; with a flyout that is a sidebar on wide screens and a drawer on phones, tabs, `Routing.RegisterRoute`, `GoToAsync` with query parameters and `IQueryAttributable`. A Shell route is the URL (`#//desk/inbox/ticket?number=1042`), so the back button, bookmarks and reloads just work. `PushModalAsync` shows a page in a layer above the window.
 - **Layouts.** Stacks, `Grid`, `FlexLayout`, `ScrollView`, `Border`, `ContentView`, margins, alignment, brushes and shadows, all mapped to CSS.
-- **Controls.** All the form controls from `Entry` to `TimePicker`, `Label`, `Button`, `Image`, `CollectionView` (grouping, selection, grid layouts), `RefreshView`, `ListView`, `CarouselView` with `IndicatorView`, `SwipeView`, and `GraphicsView`, whose `ICanvas` drawing is replayed on a `<canvas>`.
-- **The app around them.** `DisplayAlertAsync` and friends as HTML dialogs, tap and pointer gestures, visual states and `AdaptiveTrigger` driven by the browser window, `AppThemeBinding` with a real dark mode, registered fonts and icon fonts, and `SemanticProperties` as ARIA.
+- **Controls.** All the form controls from `Entry` to `TimePicker`, `Label` (also with `FormattedText`), `Button`, `Image`, `CollectionView` (grouping, selection, grid layouts), `RefreshView`, `ListView` and `TableView` with all the cells, `CarouselView` with `IndicatorView`, `SwipeView`, `WebView` and `HybridWebView` in an iframe, and drawing: `GraphicsView` and the shapes, whose `ICanvas` drawing is replayed on a `<canvas>`.
+- **The app around them.** `DisplayAlertAsync` and friends as HTML dialogs, context menus and the desktop menu bar with working shortcuts, every gesture recognizer (tap, pointer, pan, pinch, swipe, long press, drag and drop), visual states and `AdaptiveTrigger` driven by the browser window, `AppThemeBinding` with a real dark mode, registered fonts and icon fonts, and `SemanticProperties` as ARIA.
 - **Essentials.** In WebAssembly apps, `builder.UseOouiEssentials ()` from `Ooui.Maui.Essentials` adds file and media pickers, `Preferences` in `localStorage`, clipboard, share, links, mail and phone, connectivity, device and display information.
 
 ### The controls
 
 | Area | Supported |
 | ---- | --------- |
-| Pages | `ContentPage`, `NavigationPage`, `TabbedPage`, `FlyoutPage`, `Shell` (`FlyoutItem`, `TabBar`, `Tab`, `ShellContent`, `MenuItem`), `Window` |
-| Layouts | `VerticalStackLayout`, `HorizontalStackLayout`, `Grid`, `FlexLayout`, `ScrollView`, `ContentView`, `Border`, `BoxView` |
-| Text and input | `Label`, `Entry`, `Editor`, `SearchBar` |
+| Pages | `ContentPage`, `NavigationPage`, `TabbedPage`, `FlyoutPage`, `Shell` (`FlyoutItem`, `TabBar`, `Tab`, `ShellContent`, `MenuItem`), `Window`, modal pages (`PushModalAsync`, Shell's modal presentation) |
+| Layouts | `VerticalStackLayout`, `HorizontalStackLayout`, `StackLayout`, `Grid`, `FlexLayout`, `ScrollView`, `ContentView`, `Border`, `BoxView` |
+| Text and input | `Label` (with `FormattedText` and tappable spans), `Entry`, `Editor`, `SearchBar` |
 | Buttons and choices | `Button`, `ImageButton`, `CheckBox`, `RadioButton`, `Switch`, `Slider`, `Stepper`, `Picker`, `DatePicker`, `TimePicker` |
 | Images and progress | `Image`, `ActivityIndicator`, `ProgressBar` |
-| Lists | `CollectionView`, `CarouselView`, `IndicatorView`, `ListView` (`ViewCell`, `TextCell`), `RefreshView`, `SwipeView` |
-| Drawing | `GraphicsView` with any `IDrawable` |
-| Gestures | `TapGestureRecognizer`, `PointerGestureRecognizer` |
+| Lists and tables | `CollectionView`, `CarouselView`, `IndicatorView`, `ListView` and `TableView` with `TextCell`, `ImageCell`, `SwitchCell`, `EntryCell`, `ViewCell` and `ContextActions`, `RefreshView`, `SwipeView` |
+| Web content | `WebView` (URL and HTML sources, navigation events, back and forward, `EvaluateJavaScriptAsync`), `HybridWebView` (MAUI's JavaScript bridge: raw messages, `InvokeDotNet`, `InvokeJavaScriptAsync`) |
+| Drawing | `GraphicsView` with any `IDrawable` (images included), `Rectangle`, `RoundRectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon`, `Path` |
+| Menus | `FlyoutBase.ContextFlyout` with `MenuFlyout`, sub-items and separators, a page's `MenuBarItems` as a menu bar with working `KeyboardAccelerators` |
+| Gestures | `TapGestureRecognizer`, `PointerGestureRecognizer`, `PanGestureRecognizer`, `PinchGestureRecognizer` (two fingers or the trackpad), `SwipeGestureRecognizer`, `LongPressGestureRecognizer`, `DragGestureRecognizer` and `DropGestureRecognizer` |
 | Dialogs | `DisplayAlertAsync`, `DisplayActionSheetAsync`, `DisplayPromptAsync` |
 
-Not there yet: `WebView`, `HybridWebView` and `BlazorWebView`, `TableView`, the shapes (`Rectangle`, `Ellipse`, `Line`, `Path`, `Polygon`, `Polyline` as views of their own), `Label.FormattedText`, `MenuBar` and context menus, `SwipeGestureRecognizer`, `PanGestureRecognizer`, `PinchGestureRecognizer` and `DragGestureRecognizer`/`DropGestureRecognizer`, and modal pages. Which properties of each control are mapped is listed in the [MAUI reference](Documentation/Maui.md#what-is-mapped).
+Not there: `BlazorWebView`. It hosts Blazor inside a native web view, which a browser does not need &mdash; a Blazor app runs there as it is. Which properties of each control are mapped is listed in the [MAUI reference](Documentation/Maui.md#what-is-mapped).
 
-It is still experimental and not a complete MAUI web platform: `PushModalAsync` is not rendered, swipe, pan and pinch *gesture recognizers* are missing, lists are not virtualized, and layout is done by CSS rather than by MAUI's own measuring. The full mapping, every known limit and the details behind them are in the **[MAUI reference](Documentation/Maui.md)**.
+It is still experimental and not a complete MAUI web platform: lists are not virtualized, layout is done by CSS rather than by MAUI's own measuring, and a few things the browser decides for itself stay with it (the user agent of a `WebView`, sites that refuse to be framed, shortcuts the browser reserves such as Ctrl+N). The full mapping, every known limit and the details behind them are in the **[MAUI reference](Documentation/Maui.md)**.
 
 
 ## Ooui in the Browser
