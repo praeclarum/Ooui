@@ -86,7 +86,7 @@ public static class OouiCells
         // Context actions: the app's menu instead of the browser's.
         TargetEventHandler contextMenu = (_, args) =>
         {
-            if (!cell.HasContextActions || (OouiMenus.SessionOf(cell) ?? OouiMenus.SessionOf(owner)) is not { } session)
+            if (!cell.HasContextActions || (OouiMenus.SessionOf(cell) ?? OouiMenus.SessionOf(owner) ?? OouiMenus.SessionOf(element)) is not { } session)
                 return;
             OouiMenus.Show(session, OouiMenus.EntriesOfActions(cell.ContextActions), args.ClientX, args.ClientY);
         };

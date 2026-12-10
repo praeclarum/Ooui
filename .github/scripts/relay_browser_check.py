@@ -294,7 +294,9 @@ with sync_playwright() as playwright:
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; })""")
         check("the logo's shapes are drawn", len(shapes) == 2 and all(count > 100 for count in shapes), str(shapes))
         about = modal.first.inner_text()
-        check("formatted text and the table view", "shown in the browser by Ooui" in about and "This copy of Relay" in about and "Shortcuts" in about)
+        # The table's section titles are set in capitals by CSS, which innerText reflects.
+        check("formatted text and the table view", "shown in the browser by Ooui" in about and "this copy of relay" in about.lower() and "shortcuts" in about.lower(),
+              about[:300].replace("\n", " | "))
         notes = page.frame_locator("iframe.ooui-webview")
         check("the web view shows the release notes", "Relay 2.1" in notes.locator("h3").inner_text(timeout=5000))
         notes.locator("#more").click()
@@ -313,7 +315,10 @@ with sync_playwright() as playwright:
     except Exception as error:
         check('step: menu bar and modal page', False, why(error))
         page.screenshot(path=SHOTS / 'failed-step.png')
-        page.keyboard.press('Escape')
+        # Leave the modal page, so the next steps work on the app.
+        if page.locator(".ooui-modal").count():
+            page.locator(".ooui-modal").get_by_role("button", name="Close").first.click()
+            page.wait_for_timeout(600)
         report_errors('menu bar and modal page')
 
     # Reports: GraphicsView charts and a CarouselView with an IndicatorView, reached through the flyout.

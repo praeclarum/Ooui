@@ -121,16 +121,16 @@ public static class OouiViewMapper
         var attached = new ContextMenuListener
         {
             View = view,
-            Handler = (_, args) => ShowContextFlyout(view, args),
+            Handler = (_, args) => ShowContextFlyout(view, element, args),
         };
         contextMenus.AddOrUpdate(element, attached);
         element.AddEventListener("contextmenu", attached.Handler);
     }
 
-    static void ShowContextFlyout(IView view, TargetEventArgs args)
+    static void ShowContextFlyout(IView view, Element element, TargetEventArgs args)
     {
         if ((view as IContextFlyoutElement)?.ContextFlyout is not IMenuFlyout flyout ||
-            OouiMenus.SessionOf(view as Microsoft.Maui.Controls.Element) is not { } session)
+            OouiMenus.SessionOf(view as Microsoft.Maui.Controls.Element, element) is not { } session)
             return;
         var (x, y) = MenuPoint(args);
         OouiMenus.Show(session, OouiMenus.EntriesOf(flyout), x, y);

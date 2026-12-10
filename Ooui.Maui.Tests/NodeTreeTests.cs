@@ -7,6 +7,15 @@ namespace Ooui.Maui.Tests;
 public sealed class NodeTreeTests
 {
     [TestMethod]
+    public void StringsReachTheBrowserIntact()
+    {
+        var text = "{\"Result\":\"\\\"7 open\\\"\"} C:\\path\nnext\u0001";
+        var json = Message.Call("node", "f", text).ToJson();
+        var parsed = Newtonsoft.Json.Linq.JObject.Parse(json);
+        Assert.AreEqual(text, (string?)parsed["v"]![0]);
+    }
+
+    [TestMethod]
     public void InsertingANodeElsewhereMovesIt()
     {
         var first = new Div();

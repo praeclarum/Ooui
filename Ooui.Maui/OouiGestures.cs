@@ -411,7 +411,7 @@ internal static class OouiGestures
             SetAttribute(attachment, "draggable", "true");
             Listen(attachment, "dragstart", (_, args) =>
             {
-                if (OouiMenus.SessionOf(view) is not { } session)
+                if (OouiMenus.SessionOf(view, attachment.Element) is not { } session)
                     return;
                 foreach (var source in sources)
                 {
@@ -424,7 +424,7 @@ internal static class OouiGestures
             });
             Listen(attachment, "dragend", (_, _) =>
             {
-                if (OouiMenus.SessionOf(view) is { } session && drags.TryGetValue(session, out var drag))
+                if (OouiMenus.SessionOf(view, attachment.Element) is { } session && drags.TryGetValue(session, out var drag))
                 {
                     drags.Remove(session);
                     drag.Source.SendDropCompleted(new DropCompletedEventArgs());
@@ -436,7 +436,7 @@ internal static class OouiGestures
             SetAttribute(attachment, "data-ooui-drop", "true");
             DataPackage Package(TargetEventArgs args)
             {
-                if (OouiMenus.SessionOf(view) is { } session && drags.TryGetValue(session, out var drag))
+                if (OouiMenus.SessionOf(view, attachment.Element) is { } session && drags.TryGetValue(session, out var drag))
                     return drag.Data;
                 // A drop from outside the app: its text is all the browser hands over.
                 return new DataPackage { Text = args.GetString("text") ?? string.Empty };

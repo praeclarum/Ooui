@@ -51,6 +51,22 @@ public static class OouiMenus
         return null;
     }
 
+    /// <summary>
+    /// The session an Ooui element is shown in, found through the element tree. Views made from templates (list
+    /// items, cells) often have no MAUI parent, but their elements are always inside the session.
+    /// </summary>
+    public static OouiMauiSession? SessionOf(Node? node)
+    {
+        for (var current = node; current is not null; current = current.ParentNode)
+            if (current is OouiMauiSession session)
+                return session;
+        return null;
+    }
+
+    /// <summary>The session of a view, through its MAUI parents or, failing that, its element.</summary>
+    public static OouiMauiSession? SessionOf(Microsoft.Maui.Controls.Element? view, Node? element) =>
+        SessionOf(view) ?? SessionOf(element);
+
     /// <summary>The menu open in a session, if any (its panel is the overlay's first child).</summary>
     public static Div? OpenOverlay(OouiMauiSession session) =>
         open.TryGetValue(session, out var menu) && !menu.IsClosed ? menu.Overlay : null;

@@ -25,7 +25,12 @@ namespace Ooui
                     w.Write ("\\b");
                 }
                 else if (c == '\\') {
-                    w.Write ("\\");
+                    // A backslash has to be escaped too, or the browser reads it as the start of an escape.
+                    w.Write ("\\\\");
+                }
+                else if (c < ' ') {
+                    w.Write ("\\u");
+                    w.Write (((int)c).ToString ("x4"));
                 }
                 else {
                     w.Write (c);
