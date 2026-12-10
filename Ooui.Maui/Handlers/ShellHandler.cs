@@ -609,7 +609,7 @@ public class ShellHandler : OouiViewHandler<IView, Div>
     // item or the Shell itself, so one title view on the Shell serves every page.
     View? EffectiveTitleView(MauiPage? page)
     {
-        for (Element? element = page; element is not null; element = element.Parent)
+        for (Microsoft.Maui.Controls.Element? element = page; element is not null; element = element.Parent)
         {
             if (element.IsSet(Shell.TitleViewProperty))
                 return Shell.GetTitleView(element);
