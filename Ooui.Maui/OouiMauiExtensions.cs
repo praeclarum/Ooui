@@ -80,6 +80,14 @@ public static class OouiMauiExtensions
             handlers.AddHandler<IndicatorView, IndicatorViewHandler>();
             handlers.AddHandler<SwipeView, Handlers.SwipeViewHandler>();
             handlers.AddHandler<GraphicsView, Handlers.GraphicsViewHandler>();
+            // MAUI registers each shape on its own, so each one is replaced.
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Rectangle, Handlers.ShapeViewHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.RoundRectangle, Handlers.ShapeViewHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Ellipse, Handlers.ShapeViewHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Line, Handlers.ShapeViewHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Polyline, Handlers.ShapeViewHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Polygon, Handlers.ShapeViewHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Path, Handlers.ShapeViewHandler>();
             handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Shape, Handlers.ShapeViewHandler>();
             handlers.AddHandler<WebView, Handlers.WebViewHandler>();
             handlers.AddHandler<HybridWebView, Handlers.HybridWebViewHandler>();

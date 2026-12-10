@@ -8,6 +8,27 @@
              x:Name="Page"
              Style="{StaticResource Page}"
              Title="Inbox">
+  <!-- The menu bar (MAUI's desktop menus); the shortcuts work in the browser too. -->
+  <ContentPage.MenuBarItems>
+    <MenuBarItem Text="Ticket">
+      <MenuFlyoutItem Text="New ticket" Clicked="OnNewTicket">
+        <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Modifiers="Alt" Key="N" /></MenuFlyoutItem.KeyboardAccelerators>
+      </MenuFlyoutItem>
+      <MenuFlyoutItem Text="Refresh" Command="{Binding RefreshCommand}">
+        <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Modifiers="Alt" Key="R" /></MenuFlyoutItem.KeyboardAccelerators>
+      </MenuFlyoutItem>
+    </MenuBarItem>
+    <MenuBarItem Text="View">
+      <MenuFlyoutItem Text="All tickets" Command="{Binding ShowScopeCommand}" CommandParameter="{x:Static vm:InboxViewModel.Everyone}" />
+      <MenuFlyoutItem Text="Assigned to me" Command="{Binding ShowScopeCommand}" CommandParameter="{x:Static vm:InboxViewModel.Mine}" />
+      <MenuFlyoutItem Text="Unassigned" Command="{Binding ShowScopeCommand}" CommandParameter="{x:Static vm:InboxViewModel.Unassigned}" />
+    </MenuBarItem>
+    <MenuBarItem Text="Help">
+      <MenuFlyoutItem Text="About Relay" Clicked="OnAbout">
+        <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="F1" /></MenuFlyoutItem.KeyboardAccelerators>
+      </MenuFlyoutItem>
+    </MenuBarItem>
+  </ContentPage.MenuBarItems>
   <ScrollView>
     <VerticalStackLayout x:Name="Root" Padding="28,24,28,40" Spacing="20">
       <VisualStateManager.VisualStateGroups>
@@ -152,6 +173,15 @@
                 <Border.GestureRecognizers>
                   <TapGestureRecognizer Command="{Binding BindingContext.OpenTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
                 </Border.GestureRecognizers>
+                <!-- Right click or long press: the row's actions as a menu. -->
+                <FlyoutBase.ContextFlyout>
+                  <MenuFlyout>
+                    <MenuFlyoutItem Text="Open" Command="{Binding BindingContext.OpenTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                    <MenuFlyoutItem Text="Take" Command="{Binding BindingContext.TakeTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Resolve" Command="{Binding BindingContext.ResolveTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                  </MenuFlyout>
+                </FlyoutBase.ContextFlyout>
                 <Grid ColumnDefinitions="4,*,Auto" ColumnSpacing="0">
                   <BoxView Color="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}">
                     <BoxView.Triggers>

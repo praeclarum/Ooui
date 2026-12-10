@@ -93,6 +93,6 @@ sealed class Fixture
     public TicketDetailViewModel Detail() => new(Tickets, Customers, Agents, Dialogs, Navigator, Clock, Device);
     public NewTicketViewModel NewTicket() => new(Tickets, Customers, Dialogs, Navigator, Clock, Device);
     public CustomersViewModel CustomerList() => new(Customers, Tickets, Navigator);
-    public ReportsViewModel Reports() => new(Tickets, Customers, Navigator, Clock);
+    public ReportsViewModel Reports() => new(Tickets, Customers, Agents, Navigator, Clock);
     public CustomerDetailViewModel CustomerDetail() => new(Customers, Tickets, Agents, Dialogs, Navigator, Clock, Device);
 }

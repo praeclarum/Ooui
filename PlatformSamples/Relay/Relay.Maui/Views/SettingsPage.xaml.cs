@@ -14,4 +14,6 @@ public partial class SettingsPage : ContentPage
     }
 
     public SettingsViewModel ViewModel { get; }
+
+    async void OnAbout(object? sender, EventArgs args) => await AboutPage.ShowAsync(this);
 }

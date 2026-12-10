@@ -50,7 +50,7 @@ public sealed class ListViewTests
         Assert.AreEqual(3, rows.Count);
         CollectionAssert.AreEqual(
             new[] { "Alpha", "Beta", "Gamma" },
-            rows.Select(r => ((Span)r.Children[0]).Text).ToArray());
+            rows.Select(r => r.Text).ToArray());
     }
 
     [TestMethod]
@@ -86,7 +86,8 @@ public sealed class ListViewTests
         var (_, rows) = Render(list);
 
         Assert.AreEqual(1, rows.Count);
-        var texts = rows[0].Children[0].Children.OfType<Span>().ToList();
+        // Row, cell, the column of text and detail.
+        var texts = rows[0].Children[0].Children.OfType<Div>().Single().Children.OfType<Span>().ToList();
         Assert.AreEqual("Ada", texts[0].Text);
         Assert.AreEqual("London", texts[1].Text);
     }
@@ -101,7 +102,7 @@ public sealed class ListViewTests
         var (_, rows) = Render(list);
 
         Assert.AreEqual(1, rows.Count);
-        Assert.AreEqual("Ohne Vorlage", ((Span)rows[0].Children[0].Children[0]).Text);
+        Assert.AreEqual("Ohne Vorlage", rows[0].Text);
     }
 
     [TestMethod]

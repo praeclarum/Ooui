@@ -55,7 +55,35 @@ const detailEvents = {
     oouievalresult: true,
     oouihybrid: true,
     oouiframe: true,
+    oouiaccelerator: true,
 };
+
+// Keyboard accelerators of a menu bar: the element lists them in data-ooui-accelerators ("alt+n f1"); a match is
+// reported to it as an oouiaccelerator event, and the browser's own meaning of the keys is suppressed.
+document.addEventListener ("keydown", function (e) {
+    if (e.repeat || !e.key) return;
+    const owners = document.querySelectorAll ("[data-ooui-accelerators]");
+    if (owners.length === 0) return;
+    const parts = [];
+    if (e.ctrlKey) parts.push ("ctrl");
+    if (e.altKey) parts.push ("alt");
+    if (e.shiftKey) parts.push ("shift");
+    if (e.metaKey) parts.push ("meta");
+    // With Alt held, e.key can be a composed character (Alt+N is "˜" on a Mac): the physical key decides.
+    let key = e.key.toLowerCase ();
+    if (e.code && /^Key[A-Z]$/.test (e.code)) key = e.code.substring (3).toLowerCase ();
+    else if (e.code && /^Digit[0-9]$/.test (e.code)) key = e.code.substring (5);
+    parts.push (key);
+    const combo = parts.join ("+");
+    for (const owner of owners) {
+        if (owner.closest ("[inert]")) continue;
+        if (owner.getAttribute ("data-ooui-accelerators").split (" ").indexOf (combo) >= 0) {
+            e.preventDefault ();
+            owner.dispatchEvent (new CustomEvent ("oouiaccelerator", { detail: { key: combo } }));
+            return;
+        }
+    }
+}, true);
 
 const inputEvents = {
     input: true,

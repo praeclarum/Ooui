@@ -155,6 +155,7 @@
               </DataTemplate>
             </BindableLayout.ItemTemplate>
           </VerticalStackLayout>
+          <Button Text="About Relay" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" Clicked="OnAbout" />
         </VerticalStackLayout>
       </Border>
     </VerticalStackLayout>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Desk status</title>
+  <!-- MAUI's bridge: window.HybridWebView.SendRawMessage and InvokeDotNet. -->
+  <script src="_framework/hybridwebview.js"></script>
+  <style>
+    :root { color-scheme: light dark; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 16px 20px; display: grid; gap: 10px; }
+    #status { font-size: 18px; font-weight: 600; }
+    button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid #3B5BDB; background: #3B5BDB; color: #fff; cursor: pointer; justify-self: start; }
+    #reply { opacity: .75; min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <div id="status">Asking the app…</div>
+  <button id="ping" type="button">Ping the app</button>
+  <div id="reply" aria-live="polite"></div>
+  <script>
+    // The app answers raw messages with one of its own.
+    window.addEventListener("HybridWebViewMessageReceived", e => {
+      document.getElementById("reply").textContent = e.detail.message;
+    });
+    document.getElementById("ping").addEventListener("click", () => window.HybridWebView.SendRawMessage("ping"));
+    // InvokeDotNet calls a method of the app and returns its result.
+    window.HybridWebView.InvokeDotNet("GetDeskStatus")
+      .then(text => document.getElementById("status").textContent = text)
+      .catch(error => document.getElementById("status").textContent = "The app did not answer: " + error.message);
+  </script>
+</body>
+</html>

@@ -231,6 +231,14 @@ public partial class InboxViewModel : ObservableObject
         }
     }
 
+    /// <summary>The View menu: All, Mine or Unassigned.</summary>
+    [RelayCommand]
+    void ShowScope(string? value)
+    {
+        if (value is not null && Scopes.Contains(value))
+            Scope = value;
+    }
+
     [RelayCommand]
     void ClearFilters()
     {

@@ -74,12 +74,56 @@ public sealed class WindowHandler : ElementHandler<IWindow, OouiMauiSession>, IW
             buttons.Add(button);
             bar.AppendChild(button);
         }
+        // The items' keyboard accelerators work while the page shows its menu bar.
+        var accelerators = new Dictionary<string, IMenuFlyoutItem>();
+        foreach (var item in items)
+            CollectAccelerators(item, accelerators);
+        if (accelerators.Count > 0)
+        {
+            bar.SetAttribute("data-ooui-accelerators", string.Join(" ", accelerators.Keys));
+            bar.AddEventListener("oouiaccelerator", (_, args) =>
+            {
+                if (args.GetString("key") is { } key && accelerators.TryGetValue(key, out var target) && target.IsEnabled)
+                {
+                    OouiMenus.Close(session);
+                    target.Clicked();
+                }
+            });
+        }
         handler.menuBar = bar;
         session.SetAttribute("data-menubar", "true");
         if (session.Children.Count > 0)
             session.InsertBefore(bar, session.Children[0]);
         else
             session.AppendChild(bar);
+    }
+
+    static void CollectAccelerators(IEnumerable<IMenuElement> elements, Dictionary<string, IMenuFlyoutItem> accelerators)
+    {
+        foreach (var element in elements)
+        {
+            if (element is IMenuFlyoutSubItem sub)
+                CollectAccelerators(sub, accelerators);
+            else if (element is IMenuFlyoutItem item && item.KeyboardAccelerators is { } list)
+                foreach (var accelerator in list)
+                    if (AcceleratorKey(accelerator) is { } key)
+                        accelerators.TryAdd(key, item);
+        }
+    }
+
+    /// <summary>An accelerator as the browser reports it: <c>ctrl+alt+shift+meta+key</c>, in that order, in lower case.</summary>
+    internal static string? AcceleratorKey(IKeyboardAccelerator accelerator)
+    {
+        if (string.IsNullOrEmpty(accelerator.Key))
+            return null;
+        var parts = new List<string>();
+        var modifiers = accelerator.Modifiers;
+        if (modifiers.HasFlag(KeyboardAcceleratorModifiers.Ctrl)) parts.Add("ctrl");
+        if (modifiers.HasFlag(KeyboardAcceleratorModifiers.Alt)) parts.Add("alt");
+        if (modifiers.HasFlag(KeyboardAcceleratorModifiers.Shift)) parts.Add("shift");
+        if (modifiers.HasFlag(KeyboardAcceleratorModifiers.Cmd) || modifiers.HasFlag(KeyboardAcceleratorModifiers.Windows)) parts.Add("meta");
+        parts.Add(accelerator.Key.ToLowerInvariant());
+        return string.Join("+", parts);
     }
 
     /// <summary>The menu bar, when the current page has one.</summary>

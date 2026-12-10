@@ -241,6 +241,81 @@ with sync_playwright() as playwright:
             page.keyboard.press('Escape')
         report_errors('SwipeView')
 
+    # Context menu (FlyoutBase.ContextFlyout): a right click on a row shows its actions instead of the browser's menu.
+    try:
+        subject = "Dark mode for the customer portal"
+        page.get_by_role("button", name=subject, exact=False).first.click(button="right")
+        page.wait_for_timeout(500)
+        menu = page.locator(".ooui-menu").first
+        check("a right click opens the row's menu", menu.is_visible())
+        items = [text.strip() for text in page.locator(".ooui-menu-item").all_inner_texts()]
+        check("with the row's actions", items == ["Open", "Take", "Resolve"], str(items))
+        page.screenshot(path=SHOTS / "04c-context-menu.png")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        check("escape closes the menu", page.locator(".ooui-menu").count() == 0)
+        page.get_by_role("button", name=subject, exact=False).first.click(button="right")
+        page.wait_for_timeout(400)
+        page.locator(".ooui-menu-item").filter(has_text="Resolve").first.click()
+        page.wait_for_timeout(800)
+        check("an action from the menu resolves the ticket", subject not in body_text(page))
+    except Exception as error:
+        check('step: context menu', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        page.keyboard.press('Escape')
+        report_errors('context menu')
+
+    # Menu bar (the page's MenuBarItems) with keyboard shortcuts, and a modal page (About Relay) with shapes,
+    # formatted text, a TableView, a WebView and a HybridWebView.
+    try:
+        bar = page.locator(".ooui-menubar")
+        check("the inbox has a menu bar", bar.count() == 1 and bar.first.is_visible())
+        bar.get_by_role("menuitem", name="View").click()
+        page.wait_for_timeout(400)
+        page.locator(".ooui-menu-item").filter(has_text="Unassigned").first.click()
+        page.wait_for_timeout(800)
+        text = body_text(page)
+        check("View > Unassigned filters the inbox", "Invoice shows the wrong VAT number" in text and "Export to CSV drops accented names" not in text)
+        bar.get_by_role("menuitem", name="View").click()
+        page.wait_for_timeout(400)
+        page.locator(".ooui-menu-item").filter(has_text="All tickets").first.click()
+        page.wait_for_timeout(800)
+        check("View > All tickets shows them all again", "Export to CSV drops accented names" in body_text(page))
+
+        page.evaluate("document.activeElement && document.activeElement.blur()")
+        page.keyboard.press("F1")
+        page.wait_for_timeout(1500)
+        modal = page.locator(".ooui-modal")
+        check("F1 opens About Relay as a modal page", modal.count() == 1 and modal.first.get_attribute("aria-label") == "About Relay")
+        page.wait_for_timeout(1500)
+        page.screenshot(path=SHOTS / "08-about.png", full_page=True)
+        shapes = page.evaluate("""[...document.querySelectorAll('.ooui-modal canvas.ooui-shape-canvas')].map(c => {
+            const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; })""")
+        check("the logo's shapes are drawn", len(shapes) == 2 and all(count > 100 for count in shapes), str(shapes))
+        about = modal.first.inner_text()
+        check("formatted text and the table view", "shown in the browser by Ooui" in about and "This copy of Relay" in about and "Shortcuts" in about)
+        notes = page.frame_locator("iframe.ooui-webview")
+        check("the web view shows the release notes", "Relay 2.1" in notes.locator("h3").inner_text(timeout=5000))
+        notes.locator("#more").click()
+        check("and its own script runs", notes.locator("#details").is_visible())
+        status = page.frame_locator("iframe.ooui-hybridwebview")
+        status.locator("#status").filter(has_text="open tickets").wait_for(timeout=8000)
+        check("the hybrid page asks the app (InvokeDotNet)", "open tickets" in status.locator("#status").inner_text())
+        status.locator("#ping").click()
+        status.locator("#reply").filter(has_text="pong").wait_for(timeout=8000)
+        check("and the app answers its raw message", "pong:" in status.locator("#reply").inner_text())
+        check("the page underneath is inert", page.evaluate("!!document.querySelector('.ooui-modal').parentElement.querySelector(':scope > [inert]')"))
+        modal.first.focus()
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(800)
+        check("escape closes the modal page", page.locator(".ooui-modal").count() == 0)
+    except Exception as error:
+        check('step: menu bar and modal page', False, why(error))
+        page.screenshot(path=SHOTS / 'failed-step.png')
+        page.keyboard.press('Escape')
+        report_errors('menu bar and modal page')
+
     # Reports: GraphicsView charts and a CarouselView with an IndicatorView, reached through the flyout.
     try:
         open_flyout_entry(page, "Reports")
@@ -264,6 +339,16 @@ with sync_playwright() as playwright:
         scrolled = page.evaluate("Math.max(...[...document.querySelectorAll('[class^=ooui-carousel]')].map(e => e.scrollLeft))")
         check("a dot moves the carousel", scrolled > 0 and dots.nth(1).get_attribute("aria-selected") == "true", f"scrollLeft {scrolled}")
         page.screenshot(path=SHOTS / "05s-carousel.png", full_page=True)
+
+        # Drag and drop: the last unassigned ticket onto Noah's card.
+        chip = page.get_by_label("Invoice shows the wrong VAT number")
+        noah = page.get_by_label("Noah Becker")
+        check("the workload board shows the unassigned ticket", chip.count() == 1 and "1 open ticket" in noah.inner_text())
+        chip.drag_to(noah)
+        page.wait_for_timeout(1000)
+        check("dropping it on an agent assigns it", page.get_by_label("Invoice shows the wrong VAT number").count() == 0
+              and "2 open tickets" in page.get_by_label("Noah Becker").inner_text(), page.get_by_label("Noah Becker").inner_text())
+        page.screenshot(path=SHOTS / "05t-workload.png", full_page=True)
         open_flyout_entry(page, "Inbox")
     except Exception as error:
         check('step: Reports: charts and carousel', False, why(error))

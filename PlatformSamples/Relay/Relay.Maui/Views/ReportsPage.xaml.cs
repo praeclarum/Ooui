@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Graphics;
 using Relay.ViewModels;
 
 namespace Relay.Maui.Views;
@@ -42,6 +43,50 @@ public partial class ReportsPage : ContentPage
         categoryDrawable.Bars = ViewModel.CategoryBars;
         statusChart.Invalidate();
         categoryChart.Invalidate();
+    }
+
+    // Drag and drop on the workload board: the dragged chip carries its ticket number.
+    void OnTicketDragStarting(object? sender, DragStartingEventArgs args)
+    {
+        if ((sender as BindableObject)?.BindingContext is not UnassignedTicket ticket)
+            return;
+        args.Data.Properties["number"] = ticket.Number;
+        args.Data.Text = ticket.Key;
+    }
+
+    void OnAgentDragOver(object? sender, DragEventArgs args)
+    {
+        args.AcceptedOperation = DataPackageOperation.Copy;
+        if (sender is Border card)
+            card.Stroke = Accent();
+    }
+
+    void OnAgentDragLeave(object? sender, DragEventArgs args)
+    {
+        if (sender is Border card)
+            card.ClearValue(Border.StrokeProperty);
+    }
+
+    async void OnAgentDrop(object? sender, DropEventArgs args)
+    {
+        if (sender is not Border { BindingContext: AgentLoad agent } card)
+            return;
+        card.ClearValue(Border.StrokeProperty);
+        args.Handled = true;
+        int? number = args.Data.Properties.TryGetValue("number", out var value) && value is int dragged ? dragged : null;
+        if (number is null && int.TryParse((await args.Data.GetTextAsync())?.TrimStart('#'), out var typed))
+            number = typed;
+        if (number is { } ticket)
+            ViewModel.AssignTo(ticket, agent.Id);
+    }
+
+    static Brush Accent()
+    {
+        var dark = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == Microsoft.Maui.ApplicationModel.AppTheme.Dark;
+        var key = dark ? "AccentDark" : "AccentLight";
+        return Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(key, out var color) == true && color is Color accent
+            ? new SolidColorBrush(accent)
+            : new SolidColorBrush(Colors.RoyalBlue);
     }
 
     void Select(GraphicsView chart, BarChartDrawable drawable, TouchEventArgs args)

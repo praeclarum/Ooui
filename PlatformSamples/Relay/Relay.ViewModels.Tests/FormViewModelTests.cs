@@ -243,6 +243,33 @@ public sealed class FormViewModelTests
     }
 
     [TestMethod]
+    public void TheViewMenuSetsTheScope()
+    {
+        var inbox = new Fixture().Inbox();
+        inbox.ShowScopeCommand.Execute(InboxViewModel.Unassigned);
+        Assert.AreEqual(InboxViewModel.Unassigned, inbox.Scope);
+        Assert.IsTrue(inbox.Groups.SelectMany(group => group).All(row => !row.IsAssigned));
+        inbox.ShowScopeCommand.Execute("Nobody");
+        Assert.AreEqual(InboxViewModel.Unassigned, inbox.Scope, "an unknown scope is ignored");
+    }
+
+    [TestMethod]
+    public void DroppingATicketOnAnAgentAssignsIt()
+    {
+        var fixture = new Fixture();
+        var reports = fixture.Reports();
+        Assert.IsTrue(reports.HasUnassigned);
+        var ticket = reports.Unassigned[0];
+        var mia = reports.Workload.Single(agent => agent.Name == "Mia Okafor");
+
+        reports.AssignTo(ticket.Number, mia.Id);
+
+        Assert.IsFalse(reports.Unassigned.Any(item => item.Number == ticket.Number));
+        Assert.AreEqual(mia.Open + 1, reports.Workload.Single(agent => agent.Id == mia.Id).Open);
+        Assert.AreEqual("mia", fixture.Tickets.Find(ticket.Number)!.AssigneeId);
+    }
+
+    [TestMethod]
     public void TakingATicketAssignsItToTheAgent()
     {
         var fixture = new Fixture();

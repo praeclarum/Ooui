@@ -461,6 +461,10 @@ public sealed class MoreControlsTests
             Send(item, "click");
             Assert.AreEqual(1, chosen);
             Assert.AreEqual("false", button.GetAttribute("aria-expanded"));
+
+            Assert.AreEqual("ctrl+n", handler.MenuBar.GetAttribute("data-ooui-accelerators"));
+            Send(handler.MenuBar, "oouiaccelerator", Detail(("key", "ctrl+n")));
+            Assert.AreEqual(2, chosen, "the shortcut chooses the item");
             session.Dispose();
         }
     }

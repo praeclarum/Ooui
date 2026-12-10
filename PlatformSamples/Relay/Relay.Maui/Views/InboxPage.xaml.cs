@@ -26,4 +26,8 @@ public partial class InboxPage : ContentPage
     }
 
     public InboxViewModel ViewModel { get; }
+
+    async void OnNewTicket(object? sender, EventArgs args) => await Shell.Current.GoToAsync("//desk/new");
+
+    async void OnAbout(object? sender, EventArgs args) => await AboutPage.ShowAsync(this);
 }

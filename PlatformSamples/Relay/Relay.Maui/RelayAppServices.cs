@@ -37,6 +37,7 @@ public static class RelayAppServices
         services.TryAddSingleton<CustomersPage>();
         services.TryAddSingleton<SettingsPage>();
         services.TryAddSingleton<ReportsPage>();
+        services.TryAddTransient<AboutPage>();
         services.TryAddTransient<TicketPage>();
         services.TryAddTransient<CustomerPage>();
         return services;
