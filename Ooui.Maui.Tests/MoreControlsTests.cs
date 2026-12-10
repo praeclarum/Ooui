@@ -170,8 +170,12 @@ public sealed class MoreControlsTests
         BindableLayout.SetItemsSource(stack, items);
         var element = Render(stack);
         // Bindings apply on the dispatcher thread.
-        WaitUntil(() => element.Children.Count == 1 && ((Element)element.Children[0]).GetAttribute("aria-label") as string == "Invoice shows the wrong VAT number",
-            "the first item is labelled");
+        WaitUntil(() => element.Children.Count == 1, $"one item, not {element.Children.Count}");
+        var border = (Border)stack.Children[0];
+        WaitUntil(() => SemanticProperties.GetDescription(border) == "Invoice shows the wrong VAT number",
+            $"the binding sets the description (it is '{SemanticProperties.GetDescription(border)}', BindingContext '{border.BindingContext}')");
+        WaitUntil(() => ((Element)element.Children[0]).GetAttribute("aria-label") as string == "Invoice shows the wrong VAT number",
+            $"the first item is labelled (semantics '{((IView)border).Semantics?.Description}', element {element.Children[0]})");
 
         items.Add("Webhook retries flood our endpoint");
         WaitUntil(() => element.Children.Count == 2 && ((Element)element.Children[1]).GetAttribute("aria-label") as string == "Webhook retries flood our endpoint",
