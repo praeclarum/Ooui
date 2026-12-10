@@ -8,6 +8,7 @@ public class LabelHandler : OouiViewHandler<ILabel, Span>, ILabelHandler
         new PropertyMapper<ILabel, LabelHandler>(OouiViewMapper.Mapper)
         {
             [nameof(ILabel.Text)] = MapText,
+            [nameof(Microsoft.Maui.Controls.Label.FormattedText)] = MapText,
             [nameof(ITextStyle.TextColor)] = MapTextColor,
             [nameof(ITextStyle.Font)] = MapFont,
             [nameof(ITextStyle.CharacterSpacing)] = MapCharacterSpacing,
@@ -31,7 +32,72 @@ public class LabelHandler : OouiViewHandler<ILabel, Span>, ILabelHandler
         return span;
     }
 
-    public static void MapText(LabelHandler handler, ILabel label) => handler.PlatformView.Text = label.Text;
+    /// <summary>
+    /// Plain text, or the spans of <c>FormattedText</c>: each span is an HTML span with its own color, background,
+    /// font, decorations, spacing and line height (unset values come from the label), and a span with a
+    /// <see cref="Microsoft.Maui.Controls.TapGestureRecognizer"/> is a link-like target of its own.
+    /// </summary>
+    public static void MapText(LabelHandler handler, ILabel label)
+    {
+        handler.ClearSpans();
+        if (label is Microsoft.Maui.Controls.Label { FormattedText: { Spans.Count: > 0 } formatted } controlsLabel)
+        {
+            handler.PlatformView.Text = null;
+            foreach (Node child in handler.PlatformView.Children.ToArray())
+                handler.PlatformView.RemoveChild(child);
+            foreach (var span in formatted.Spans)
+                handler.PlatformView.AppendChild(handler.CreateSpan(controlsLabel, span));
+        }
+        else
+        {
+            handler.PlatformView.Text = label.Text;
+        }
+    }
+
+    readonly List<(Element Element, string Event, TargetEventHandler Handler)> spanListeners = [];
+
+    void ClearSpans()
+    {
+        foreach (var (element, name, listener) in spanListeners)
+            element.RemoveEventListener(name, listener);
+        spanListeners.Clear();
+    }
+
+    Span CreateSpan(Microsoft.Maui.Controls.Label label, Microsoft.Maui.Controls.Span span)
+    {
+        var element = new Span { Text = span.Text ?? string.Empty };
+        var style = element.Style;
+        if (span.TextColor is not null) style.Color = OouiStyle.ToCss(span.TextColor);
+        if (span.BackgroundColor is not null) style.BackgroundColor = OouiStyle.ToCss(span.BackgroundColor);
+        if (!string.IsNullOrEmpty(span.FontFamily)) style.FontFamily = span.FontFamily;
+        if (span.IsSet(Microsoft.Maui.Controls.Span.FontSizeProperty) && span.FontSize > 0) style.FontSize = span.FontSize;
+        if (span.FontAttributes.HasFlag(Microsoft.Maui.Controls.FontAttributes.Bold)) style.FontWeight = "700";
+        if (span.FontAttributes.HasFlag(Microsoft.Maui.Controls.FontAttributes.Italic)) style.FontStyle = "italic";
+        if (span.CharacterSpacing != 0) OouiStyle.SetDimension(style, "letter-spacing", span.CharacterSpacing);
+        if (span.LineHeight >= 0) style.LineHeight = span.LineHeight;
+        style.TextDecoration = span.TextDecorations switch
+        {
+            Microsoft.Maui.TextDecorations.Underline => "underline",
+            Microsoft.Maui.TextDecorations.Strikethrough => "line-through",
+            Microsoft.Maui.TextDecorations.Underline | Microsoft.Maui.TextDecorations.Strikethrough => "underline line-through",
+            _ => null,
+        };
+        var taps = span.GestureRecognizers.OfType<Microsoft.Maui.Controls.TapGestureRecognizer>().ToList();
+        if (taps.Count > 0)
+        {
+            element.SetAttribute("role", "link");
+            element.SetAttribute("tabindex", "0");
+            style["cursor"] = "pointer";
+            void Tap() { foreach (var tap in taps) tap.SendTapped(label); }
+            TargetEventHandler click = (_, _) => Tap();
+            TargetEventHandler key = (_, args) => { if (args.Value is "Enter" or " ") Tap(); };
+            element.Click += click;
+            element.AddEventListener("keydown", key);
+            spanListeners.Add((element, "click", click));
+            spanListeners.Add((element, "keydown", key));
+        }
+        return element;
+    }
 
     public static void MapTextColor(LabelHandler handler, ILabel label) =>
         handler.PlatformView.Style.Color = OouiStyle.ToCss(label.TextColor);

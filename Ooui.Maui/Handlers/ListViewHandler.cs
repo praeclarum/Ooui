@@ -12,8 +12,9 @@ using MauiListView = Microsoft.Maui.Controls.ListView;
 namespace Ooui.Maui.Handlers;
 
 /// <summary>
-/// Renders a <see cref="MauiListView"/> as a list of clickable rows. Row virtualization, context actions and
-/// swipe gestures are not supported.
+/// Renders a <see cref="MauiListView"/> as a list of clickable rows with MAUI's cells (see <see cref="OouiCells"/>):
+/// text, image, switch, entry and view cells, and a cell's <c>ContextActions</c> as a menu on right click or long
+/// press. Rows are not virtualized.
 /// </summary>
 public class ListViewHandler : OouiViewHandler<MauiListView, Div>
 {
@@ -37,7 +38,7 @@ public class ListViewHandler : OouiViewHandler<MauiListView, Div>
             [nameof(MauiListView.SeparatorColor)] = MapSeparators,
         };
 
-    sealed record Row(object? Item, Cell? Cell, Div Element);
+    sealed record Row(object? Item, Cell? Cell, Div Element, OouiCells.RenderedCell? Rendered);
 
     readonly Div itemsHost = new();
     readonly List<Row> rows = new();
@@ -76,6 +77,8 @@ public class ListViewHandler : OouiViewHandler<MauiListView, Div>
     protected override void DisconnectHandler(Div platformView)
     {
         UnobserveSource();
+        foreach (var row in rows)
+            row.Rendered?.Dispose();
         rows.Clear();
         header = null;
         footer = null;
@@ -100,6 +103,8 @@ public class ListViewHandler : OouiViewHandler<MauiListView, Div>
 
     void Rebuild()
     {
+        foreach (var row in rows)
+            row.Rendered?.Dispose();
         rows.Clear();
         while (itemsHost.Children.Count > 0)
             itemsHost.RemoveChild(itemsHost.Children[0]);
@@ -128,37 +133,18 @@ public class ListViewHandler : OouiViewHandler<MauiListView, Div>
         var index = rows.Count;
         row.AddEventListener("click", (_, _) => OnRowClicked(index));
 
-        if (cell is not null && MauiContext is not null && RenderCell(cell) is { } content)
-            row.AppendChild(content);
+        OouiCells.RenderedCell? rendered = null;
+        if (cell is not null && MauiContext is not null)
+        {
+            rendered = OouiCells.Render(cell, MauiContext, VirtualView);
+            // The row has the padding; a view cell lays out its own content.
+            rendered.Element.Style["padding"] = cell is ViewCell ? "0" : "0 10px";
+            rendered.Element.Style["min-height"] = cell is ViewCell ? "0" : null;
+            row.AppendChild(rendered.Element);
+        }
 
         itemsHost.AppendChild(row);
-        rows.Add(new Row(item, cell, row));
-    }
-
-    Ooui.Element? RenderCell(Cell cell)
-    {
-        switch (cell)
-        {
-            case ViewCell viewCell:
-                return viewCell.View is IView view ? view.ToOouiElement(MauiContext!) : null;
-
-            case TextCell textCell:
-                var text = new Div();
-                text.Style["display"] = "flex";
-                text.Style["flex-direction"] = "column";
-                text.AppendChild(new Span(textCell.Text ?? ""));
-                if (!string.IsNullOrEmpty(textCell.Detail))
-                {
-                    var detail = new Span(textCell.Detail);
-                    detail.Style.Opacity = 0.7;
-                    detail.Style.FontSize = "0.85em";
-                    text.AppendChild(detail);
-                }
-                return text;
-
-            default:
-                return null;
-        }
+        rows.Add(new Row(item, cell, row, rendered));
     }
 
     Cell? CreateCell(object? item)

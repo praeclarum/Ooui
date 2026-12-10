@@ -218,57 +218,7 @@ namespace Ooui
                 }
             }
             if (handlers != null) {
-                var args = new TargetEventArgs { Value = message.Value as string };
-                if (message.Value is System.Collections.IDictionary dictionary)
-                {
-                    args.Value = dictionary["key"] as string;
-                    if (dictionary["scrollLeft"] is double scrollLeft &&
-                        dictionary["scrollTop"] is double scrollTop &&
-                        dictionary["scrollWidth"] is double scrollWidth &&
-                        dictionary["scrollHeight"] is double scrollHeight)
-                    {
-                        args.ScrollX = scrollLeft;
-                        args.ScrollY = scrollTop;
-                        args.ContentWidth = scrollWidth;
-                        args.ContentHeight = scrollHeight;
-                    }
-                }
-                if (message.Value is Newtonsoft.Json.Linq.JObject o) {
-                    if (o["scrollLeft"] != null && o["scrollTop"] != null && o["scrollWidth"] != null && o["scrollHeight"] != null)
-                    {
-                        args.ScrollX = (double)o["scrollLeft"];
-                        args.ScrollY = (double)o["scrollTop"];
-                        args.ContentWidth = (double)o["scrollWidth"];
-                        args.ContentHeight = (double)o["scrollHeight"];
-                    }
-                    if (o["offsetX"] != null)
-                    {
-                        args.OffsetX = (double)o["offsetX"];
-                        args.OffsetY = (double)o["offsetY"];
-                    }
-                    if (o["clientX"] != null && o["clientY"] != null)
-                    {
-                        args.ClientX = (double)o["clientX"];
-                        args.ClientY = (double)o["clientY"];
-                    }
-                    if (o["pointerType"] != null && o["pointerType"].Type == Newtonsoft.Json.Linq.JTokenType.String)
-                    {
-                        args.PointerType = (string)o["pointerType"];
-                    }
-                    if (o["pointerId"] != null && o["pointerId"].Type == Newtonsoft.Json.Linq.JTokenType.Integer)
-                    {
-                        args.PointerId = (int)o["pointerId"];
-                    }
-                    if (o["clientHeight"] != null)
-                    {
-                        args.ClientHeight = (double)o.GetValue("clientHeight");
-                        args.ClientWidth = (double)o.GetValue("clientWidth");
-                    }
-                    if (o["hash"] != null && o["hash"].Type == Newtonsoft.Json.Linq.JTokenType.String)
-                    {
-                        args.Value = (string)o["hash"];
-                    }
-                }
+                var args = TargetEventArgs.FromValue (message.Value);
                 foreach (var h in handlers) {
                     h.Invoke (this, args);
                 }
@@ -317,5 +267,123 @@ namespace Ooui
         /// <summary>The pointer of a pointer event, for setPointerCapture; -1 otherwise.</summary>
         public int PointerId { get; set; } = -1;
         public string Value { get; set; }
+        /// <summary>The listening element's box in the window (left, top, width, height), for mouse, pointer and drag events.</summary>
+        public double Left { get; set; }
+        public double Top { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+        /// <summary>The button that changed (0 primary, 1 middle, 2 secondary) and the buttons held, as in the DOM.</summary>
+        public int Button { get; set; }
+        public int Buttons { get; set; }
+        public bool CtrlKey { get; set; }
+        public bool ShiftKey { get; set; }
+        public bool AltKey { get; set; }
+        public bool MetaKey { get; set; }
+        /// <summary>The scroll amounts of a wheel event.</summary>
+        public double DeltaX { get; set; }
+        public double DeltaY { get; set; }
+        /// <summary>The address an iframe loaded, for its load event.</summary>
+        public string Url { get; set; }
+        /// <summary>The event's raw value: the detail of a custom event, the fields of any other.</summary>
+        public object Detail { get; set; }
+
+        /// <summary>Reads a field of the event's value as a string (null when it is missing).</summary>
+        public string GetString (string name)
+        {
+            var field = Field (Detail, name);
+            if (field is Newtonsoft.Json.Linq.JValue jv) field = jv.Value;
+            if (field == null) return null;
+            if (field is string text) return text;
+            if (field is Newtonsoft.Json.Linq.JToken token) return token.ToString (Newtonsoft.Json.Formatting.None);
+            if (field is IFormattable formattable) return formattable.ToString (null, System.Globalization.CultureInfo.InvariantCulture);
+            return field.ToString ();
+        }
+
+        static object Field (object value, string name)
+        {
+            switch (value) {
+                case Newtonsoft.Json.Linq.JObject o:
+                    return o[name];
+                case System.Collections.IDictionary d:
+                    return d.Contains (name) ? d[name] : null;
+                default:
+                    return null;
+            }
+        }
+
+        static bool TryDouble (object value, string name, out double number)
+        {
+            var field = Field (value, name);
+            if (field is Newtonsoft.Json.Linq.JValue jv) field = jv.Value;
+            switch (field) {
+                case double d: number = d; return true;
+                case float f: number = f; return true;
+                case long l: number = l; return true;
+                case int i: number = i; return true;
+                case decimal m: number = (double)m; return true;
+                default: number = 0; return false;
+            }
+        }
+
+        static bool Bool (object value, string name)
+        {
+            var field = Field (value, name);
+            if (field is Newtonsoft.Json.Linq.JValue jv) field = jv.Value;
+            return field is bool b && b;
+        }
+
+        /// <summary>Builds the arguments from an event message's value.</summary>
+        public static TargetEventArgs FromValue (object value)
+        {
+            var args = new TargetEventArgs { Value = value as string, Detail = value };
+            if (value is Newtonsoft.Json.Linq.JValue scalar && scalar.Value is string text)
+                args.Value = text;
+            if (!(value is Newtonsoft.Json.Linq.JObject) && !(value is System.Collections.IDictionary))
+                return args;
+            if (value is System.Collections.IDictionary)
+                args.Value = Field (value, "key") as string;
+            if (TryDouble (value, "scrollLeft", out var scrollLeft) && TryDouble (value, "scrollTop", out var scrollTop) &&
+                TryDouble (value, "scrollWidth", out var scrollWidth) && TryDouble (value, "scrollHeight", out var scrollHeight)) {
+                args.ScrollX = scrollLeft;
+                args.ScrollY = scrollTop;
+                args.ContentWidth = scrollWidth;
+                args.ContentHeight = scrollHeight;
+            }
+            if (TryDouble (value, "offsetX", out var offsetX) && TryDouble (value, "offsetY", out var offsetY)) {
+                args.OffsetX = offsetX;
+                args.OffsetY = offsetY;
+            }
+            if (TryDouble (value, "clientX", out var clientX) && TryDouble (value, "clientY", out var clientY)) {
+                args.ClientX = clientX;
+                args.ClientY = clientY;
+            }
+            args.PointerType = args.GetString ("pointerType");
+            if (TryDouble (value, "pointerId", out var pointerId))
+                args.PointerId = (int)pointerId;
+            if (TryDouble (value, "clientHeight", out var clientHeight) && TryDouble (value, "clientWidth", out var clientWidth)) {
+                args.ClientHeight = clientHeight;
+                args.ClientWidth = clientWidth;
+            }
+            if (TryDouble (value, "left", out var left) && TryDouble (value, "top", out var top) &&
+                TryDouble (value, "width", out var width) && TryDouble (value, "height", out var height)) {
+                args.Left = left;
+                args.Top = top;
+                args.Width = width;
+                args.Height = height;
+            }
+            if (TryDouble (value, "button", out var button)) args.Button = (int)button;
+            if (TryDouble (value, "buttons", out var buttons)) args.Buttons = (int)buttons;
+            args.CtrlKey = Bool (value, "ctrlKey");
+            args.ShiftKey = Bool (value, "shiftKey");
+            args.AltKey = Bool (value, "altKey");
+            args.MetaKey = Bool (value, "metaKey");
+            if (TryDouble (value, "deltaX", out var deltaX)) args.DeltaX = deltaX;
+            if (TryDouble (value, "deltaY", out var deltaY)) args.DeltaY = deltaY;
+            args.Url = args.GetString ("url");
+            var hash = args.GetString ("hash");
+            if (hash != null)
+                args.Value = hash;
+            return args;
+        }
     }
 }

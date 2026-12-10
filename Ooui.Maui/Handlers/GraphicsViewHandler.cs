@@ -98,10 +98,19 @@ public class GraphicsViewHandler : OouiViewHandler<IGraphicsView, Canvas>
         PlatformView.Call("oouiDraw", canvas.Commands);
     }
 
-    static PointF[] Points(TargetEventArgs args) => [new PointF((float)args.OffsetX, (float)args.OffsetY)];
+    // The position in the canvas: from the window position and the canvas box when the browser sent them (offsetX
+    // refers to whatever element is under the pointer), otherwise offsetX.
+    static PointF Position(TargetEventArgs args) => args.Width > 0
+        ? new PointF((float)(args.ClientX - args.Left), (float)(args.ClientY - args.Top))
+        : new PointF((float)args.OffsetX, (float)args.OffsetY);
 
-    bool Inside(TargetEventArgs args) =>
-        args.OffsetX >= 0 && args.OffsetY >= 0 && (size.Width <= 0 || args.OffsetX <= size.Width) && (size.Height <= 0 || args.OffsetY <= size.Height);
+    static PointF[] Points(TargetEventArgs args) => [Position(args)];
+
+    bool Inside(TargetEventArgs args)
+    {
+        var point = Position(args);
+        return point.X >= 0 && point.Y >= 0 && (size.Width <= 0 || point.X <= size.Width) && (size.Height <= 0 || point.Y <= size.Height);
+    }
 
     void OnPointerDown(object? sender, TargetEventArgs args)
     {

@@ -80,7 +80,15 @@ public static class OouiMauiExtensions
             handlers.AddHandler<IndicatorView, IndicatorViewHandler>();
             handlers.AddHandler<SwipeView, Handlers.SwipeViewHandler>();
             handlers.AddHandler<GraphicsView, Handlers.GraphicsViewHandler>();
+            handlers.AddHandler<Microsoft.Maui.Controls.Shapes.Shape, Handlers.ShapeViewHandler>();
+            handlers.AddHandler<WebView, Handlers.WebViewHandler>();
+            handlers.AddHandler<HybridWebView, Handlers.HybridWebViewHandler>();
+#pragma warning disable CS0618 // TableView is deprecated in MAUI but supported for existing apps.
+            handlers.AddHandler<TableView, Handlers.TableViewHandler>();
+#pragma warning restore CS0618
         });
+        // PushModalAsync and Shell's modal presentation show pages in a layer above the window.
+        builder.Services.TryAddSingleton<Microsoft.Maui.Controls.Platform.IModalNavigationPlatformFactory, OouiModalNavigationFactory>();
         return builder;
     }
 

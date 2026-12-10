@@ -38,6 +38,9 @@ public sealed class OouiMauiSession : Div, IDisposable
 
     public Element Content => this;
 
+    /// <summary>The element of the window's page (menu bars, modal pages, dialogs and menus are its siblings).</summary>
+    public Element WindowContent => content;
+
     readonly Microsoft.Maui.Controls.Application? themedApplication;
 
     void OnRequestedThemeChanged(object? sender, Microsoft.Maui.Controls.AppThemeChangedEventArgs args) => ApplyColorScheme();

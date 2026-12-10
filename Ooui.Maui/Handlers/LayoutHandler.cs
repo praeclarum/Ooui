@@ -11,7 +11,14 @@ public class LayoutHandler : OouiViewHandler<ILayout, Div>, ILayoutHandler
         {
             [nameof(ILayout.ClipsToBounds)] = MapClipsToBounds,
             [nameof(IPadding.Padding)] = MapPadding,
+            // The legacy StackLayout lays out in either direction.
+            [nameof(Microsoft.Maui.Controls.StackLayout.Orientation)] = MapPadding,
         };
+
+    /// <summary>A row: <c>HorizontalStackLayout</c>, or a <c>StackLayout</c> with <c>Orientation="Horizontal"</c>.</summary>
+    internal static bool IsHorizontal(ILayout layout) =>
+        layout is HorizontalStackLayout ||
+        layout is Microsoft.Maui.Controls.StackLayout { Orientation: StackOrientation.Horizontal };
 
     public static readonly CommandMapper<ILayout, LayoutHandler> CommandMapper = new(OouiViewMapper.CommandMapper)
     {
@@ -106,7 +113,7 @@ public class LayoutHandler : OouiViewHandler<ILayout, Div>, ILayoutHandler
     protected virtual void UpdateChild(IView view)
     {
         if (VirtualView is not ILayout layout || view.Handler is not IElementHandler { PlatformView: Element element }) return;
-        var crossAxis = layout is HorizontalStackLayout ? view.VerticalLayoutAlignment : view.HorizontalLayoutAlignment;
+        var crossAxis = IsHorizontal(layout) ? view.VerticalLayoutAlignment : view.HorizontalLayoutAlignment;
         element.Style["align-self"] = OouiStyle.ToCss(crossAxis);
     }
 
@@ -123,7 +130,7 @@ public class LayoutHandler : OouiViewHandler<ILayout, Div>, ILayoutHandler
     protected virtual void UpdateLayout()
     {
         var style = PlatformView.Style;
-        style["flex-direction"] = VirtualView is HorizontalStackLayout ? "row" : "column";
+        style["flex-direction"] = IsHorizontal(VirtualView) ? "row" : "column";
         var spacing = VirtualView is IStackLayout stackLayout ? stackLayout.Spacing : (double?)null;
         OouiStyle.SetDimension(style, "row-gap", spacing ?? double.NaN);
         OouiStyle.SetDimension(style, "column-gap", spacing ?? double.NaN);

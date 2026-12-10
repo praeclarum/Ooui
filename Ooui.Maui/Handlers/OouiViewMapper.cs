@@ -44,6 +44,7 @@ public static class OouiViewMapper
             [nameof(IView.RotationY)] = MapTransform,
             [VisualStateGroupsPropertyName] = MapVisualStateGroups,
             [nameof(IView.Semantics)] = MapSemantics,
+            [nameof(IContextFlyoutElement.ContextFlyout)] = MapContextFlyout,
         };
 
     // The attached property's name, which MAUI reports to the handler when a style or XAML sets the groups.
@@ -91,6 +92,55 @@ public static class OouiViewMapper
         if (view is Microsoft.Maui.Controls.VisualElement visual)
             OouiVisualStates.Update(Element(handler), visual);
     }
+
+    sealed class ContextMenuListener
+    {
+        public required IView View;
+        public required TargetEventHandler Handler;
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Element, ContextMenuListener> contextMenus = new();
+
+    /// <summary>
+    /// <c>FlyoutBase.ContextFlyout</c>: a right click (a long press on touch screens, the context menu key) opens the
+    /// <c>MenuFlyout</c> at the pointer instead of the browser's menu.
+    /// </summary>
+    public static void MapContextFlyout(IViewHandler handler, IView view)
+    {
+        var element = Element(handler);
+        var hasMenu = (view as IContextFlyoutElement)?.ContextFlyout is IMenuFlyout;
+        if (contextMenus.TryGetValue(element, out var listener))
+        {
+            if (hasMenu && ReferenceEquals(listener.View, view))
+                return;
+            element.RemoveEventListener("contextmenu", listener.Handler);
+            contextMenus.Remove(element);
+        }
+        if (!hasMenu)
+            return;
+        var attached = new ContextMenuListener
+        {
+            View = view,
+            Handler = (_, args) => ShowContextFlyout(view, args),
+        };
+        contextMenus.AddOrUpdate(element, attached);
+        element.AddEventListener("contextmenu", attached.Handler);
+    }
+
+    static void ShowContextFlyout(IView view, TargetEventArgs args)
+    {
+        if ((view as IContextFlyoutElement)?.ContextFlyout is not IMenuFlyout flyout ||
+            OouiMenus.SessionOf(view as Microsoft.Maui.Controls.Element) is not { } session)
+            return;
+        var (x, y) = MenuPoint(args);
+        OouiMenus.Show(session, OouiMenus.EntriesOf(flyout), x, y);
+    }
+
+    /// <summary>Where a context menu opens: at the pointer, or below the element for the context menu key.</summary>
+    internal static (double X, double Y) MenuPoint(TargetEventArgs args) =>
+        args.ClientX == 0 && args.ClientY == 0 && args.Width > 0
+            ? (args.Left, args.Top + args.Height)
+            : (args.ClientX, args.ClientY);
 
     public static void MapTransform(IViewHandler handler, IView view)
     {

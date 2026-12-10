@@ -16,8 +16,8 @@ namespace Ooui.Maui.Handlers;
 /// <remarks>
 /// MAUI's conventions carry over: arc angles in degrees counter-clockwise, dash patterns in multiples of the stroke
 /// width, <see cref="DrawString(string, float, float, HorizontalAlignment)"/> at the baseline. Text cannot be
-/// measured without the browser, so <see cref="GetStringSize(string, IFont, float)"/> estimates, and images are not
-/// drawn (an <see cref="IImage"/> has no browser form in MAUI's non-platform build).
+/// measured without the browser, so <see cref="GetStringSize(string, IFont, float)"/> estimates. Images are drawn
+/// from their encoded bytes (MAUI's non-platform <c>PlatformImage</c>, or any image that can save itself as PNG).
 /// </remarks>
 public sealed class BrowserCanvas : ICanvas
 {
@@ -448,9 +448,52 @@ public sealed class BrowserCanvas : ICanvas
     static object?[][] Stops(GradientPaint gradient) =>
         gradient.GetSortedStops().Select(stop => new object?[] { Math.Clamp(stop.Offset, 0, 1), Css(stop.Color) }).ToArray();
 
-    /// <summary>Images are not drawn: MAUI's non-platform build has no image the browser could show.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IImage, string> dataUrls = new();
+
+    /// <summary>
+    /// Draws an image from its encoded bytes: MAUI's non-platform <c>PlatformImage</c> keeps them, any other image
+    /// is asked to save itself as PNG. The browser decodes it once and draws it again when it has loaded.
+    /// </summary>
     public void DrawImage(IImage image, float x, float y, float width, float height)
     {
+        if (image is null)
+            return;
+        if (!dataUrls.TryGetValue(image, out var url))
+        {
+            url = DataUrl(image);
+            if (url is null)
+                return;
+            dataUrls.AddOrUpdate(image, url);
+        }
+        Add("image", url, x, y, width, height);
+    }
+
+    static string? DataUrl(IImage image)
+    {
+        byte[] bytes;
+        try
+        {
+            if (image is Microsoft.Maui.Graphics.Platform.PlatformImage platform)
+                bytes = platform.Bytes;
+            else
+            {
+                using var stream = new MemoryStream();
+                image.Save(stream, ImageFormat.Png);
+                bytes = stream.ToArray();
+            }
+        }
+        catch (Exception ex) when (ex is NotImplementedException or NotSupportedException or PlatformNotSupportedException or InvalidOperationException)
+        {
+            return null;
+        }
+        if (bytes is not { Length: > 4 })
+            return null;
+        var type = bytes[0] == 0xFF && bytes[1] == 0xD8 ? "image/jpeg"
+            : bytes[0] == (byte)'G' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F' ? "image/gif"
+            : bytes[0] == (byte)'R' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F' && bytes[3] == (byte)'F' ? "image/webp"
+            : bytes[0] == (byte)'<' ? "image/svg+xml"
+            : "image/png";
+        return $"data:{type};base64,{Convert.ToBase64String(bytes)}";
     }
 
     /// <summary>An estimate, as the browser cannot be asked synchronously: half an em per character, 1.2 em high.</summary>

@@ -127,5 +127,28 @@ public static class OouiBaseStyles
         $".{Handlers.RefreshViewHandler.ButtonClassName}{{transition:background-color .15s ease,opacity .15s ease}}",
         $".{Handlers.RefreshViewHandler.ButtonClassName}:hover:not(:disabled){{background-color:color-mix(in srgb,currentColor 8%,transparent)!important}}",
         $".{Handlers.RefreshViewHandler.ButtonClassName}:disabled{{opacity:.55;cursor:default!important}}",
+        // Shapes: a box the shape fills; the canvas follows the box.
+        $".{Handlers.ShapeViewHandler.ClassName}{{position:relative;display:block;min-width:0;flex-shrink:0}}",
+        $".{Handlers.ShapeViewHandler.ClassName}-canvas{{position:absolute;inset:0;width:100%;height:100%;display:block}}",
+        // Web views: an unframed page that fills its place.
+        $".{Handlers.WebViewHandler.ClassName},.{Handlers.HybridWebViewHandler.ClassName}{{display:block;width:100%;height:100%;min-height:150px;border:0;background:transparent}}",
+        // Modal pages cover the window, above the page and below dialogs and menus.
+        $".{OouiModalNavigation.LayerClassName}{{position:fixed;inset:0;z-index:900;overflow:auto;display:flex;flex-direction:column;background:Canvas;color:CanvasText;outline:none}}",
+        $".{OouiModalNavigation.LayerClassName}>*{{flex:1 1 auto;min-height:100%}}",
+        $".{OouiModalNavigation.LayerClassName}[data-animated=true]{{animation:ooui-modal-in .25s ease-out}}",
+        "@keyframes ooui-modal-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}",
+        "@media (prefers-reduced-motion:reduce){" + $".{OouiModalNavigation.LayerClassName}{{animation:none!important}}" + "}",
+        // The menu bar of a page with MenuBarItems; the Shell's sticky parts move below it.
+        $".{Handlers.WindowHandler.MenuBarClassName}{{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:2px;height:36px;padding:0 6px;box-sizing:border-box;background:Canvas;color:CanvasText;border-bottom:1px solid {Line};font-size:14px}}",
+        $".{Handlers.WindowHandler.MenuBarItemClassName}{{font:inherit;color:inherit;background:transparent;border:none;border-radius:6px;padding:6px 10px;cursor:pointer}}",
+        $".{Handlers.WindowHandler.MenuBarItemClassName}:hover,.{Handlers.WindowHandler.MenuBarItemClassName}[aria-expanded=true]{{background:{Hover}}}",
+        $".{Handlers.WindowHandler.MenuBarItemClassName}:focus-visible{{outline:2px solid currentColor;outline-offset:-2px}}",
+        $".{Handlers.WindowHandler.MenuBarItemClassName}:disabled{{opacity:.45;cursor:default}}",
+        $"[data-menubar=true] .{ShellClassName}{{min-height:calc(100vh - 36px)}}",
+        $"[data-menubar=true] .{ShellFlyoutClassName}{{top:36px;height:calc(100vh - 36px)}}",
+        $"[data-menubar=true] .{ShellNavBarClassName}{{top:36px}}",
+        OouiMenus.Css,
+        OouiCells.Css,
+        Handlers.TableViewHandler.Css,
     });
 }

@@ -35,6 +35,26 @@ const mouseEvents = {
     pointermove: true,
     pointerup: true,
     pointercancel: true,
+    // Listening for contextmenu means the app shows its own menu, so the browser's is suppressed.
+    contextmenu: true,
+};
+
+// HTML5 drag and drop. A drop target carries data-ooui-drop: the browser only drops on an element whose
+// dragover is cancelled, and that has to happen right away, not after a round trip to the app.
+const dragEvents = {
+    dragstart: true,
+    dragend: true,
+    dragenter: true,
+    dragover: true,
+    dragleave: true,
+    drop: true,
+};
+
+// Custom events whose detail is the event's value (iframe results, HybridWebView messages, ...).
+const detailEvents = {
+    oouievalresult: true,
+    oouihybrid: true,
+    oouiframe: true,
 };
 
 const inputEvents = {
@@ -58,7 +78,10 @@ const resizeObserver = typeof ResizeObserver === "function"
 
 // Replays a drawing recorded by Ooui.Maui's BrowserCanvas in one call: the canvas takes its layout size times
 // the device pixel ratio, so lines stay sharp, and draws in CSS pixels.
+const oouiImages = new Map ();
+
 HTMLCanvasElement.prototype.oouiDraw = function (commands) {
+    this.__oouiCommands = commands;
     const ratio = window.devicePixelRatio || 1;
     const width = Math.max (1, Math.round (this.clientWidth * ratio));
     const height = Math.max (1, Math.round (this.clientHeight * ratio));
@@ -90,6 +113,26 @@ HTMLCanvasElement.prototype.oouiDraw = function (commands) {
                 ctx.rect (c[1], c[2], c[3], c[4]);
                 ctx.clip ("evenodd");
                 break;
+            case "image": {
+                // Decoded once per source; a drawing that needs an image still loading is replayed when it has loaded.
+                const cache = oouiImages;
+                let img = cache.get (c[1]);
+                if (!img) {
+                    img = new Image ();
+                    img.src = c[1];
+                    cache.set (c[1], img);
+                }
+                if (img.complete && img.naturalWidth > 0) {
+                    ctx.drawImage (img, c[2], c[3], c[4], c[5]);
+                }
+                else if (!img.complete) {
+                    const canvas = this;
+                    img.addEventListener ("load", function () {
+                        if (canvas.__oouiCommands === commands) canvas.oouiDraw (commands);
+                    }, { once: true });
+                }
+                break;
+            }
             case "reset":
                 if (ctx.reset) ctx.reset ();
                 ctx.setTransform (ratio, 0, 0, ratio, 0, 0);
@@ -101,6 +144,185 @@ HTMLCanvasElement.prototype.oouiDraw = function (commands) {
     }
     ctx.restore ();
 };
+
+// Pointer capture for gestures (pan, pinch, swipe): an element with data-ooui-capture captures a pointer
+// once it has moved a few pixels, so the gesture follows the finger outside the element, while a plain tap
+// still reaches the child that was tapped.
+document.addEventListener ("pointerdown", function (e) {
+    const el = e.target && e.target.closest ? e.target.closest ("[data-ooui-capture]") : null;
+    if (!el) return;
+    const id = e.pointerId, sx = e.clientX, sy = e.clientY;
+    function done () {
+        document.removeEventListener ("pointermove", move, true);
+        document.removeEventListener ("pointerup", done, true);
+        document.removeEventListener ("pointercancel", done, true);
+    }
+    function move (ev) {
+        if (ev.pointerId !== id) return;
+        if (Math.abs (ev.clientX - sx) + Math.abs (ev.clientY - sy) < 8) return;
+        try { el.setPointerCapture (id); } catch (_) { }
+        done ();
+    }
+    document.addEventListener ("pointermove", move, true);
+    document.addEventListener ("pointerup", done, true);
+    document.addEventListener ("pointercancel", done, true);
+}, true);
+
+// Places a fixed element (a menu) at a point in the window, moved back inside the window when it would
+// stick out on the right or at the bottom.
+HTMLElement.prototype.oouiPlace = function (x, y) {
+    this.style.position = "fixed";
+    this.style.left = x + "px";
+    this.style.top = y + "px";
+    const r = this.getBoundingClientRect ();
+    const left = Math.max (4, Math.min (x, window.innerWidth - r.width - 4));
+    const top = Math.max (4, Math.min (y, window.innerHeight - r.height - 4));
+    this.style.left = left + "px";
+    this.style.top = top + "px";
+    const first = this.querySelector ("[role=menuitem]:not([aria-disabled=true])");
+    if (first) first.focus ();
+};
+
+// Places a fixed element below another one (a menu bar's menu below its item).
+HTMLElement.prototype.oouiPlaceBelow = function (anchor) {
+    const r = anchor.getBoundingClientRect ();
+    this.oouiPlace (r.left, r.bottom);
+};
+
+// Runs a script in a frame and reports the result back as an oouievalresult event. A string comes back
+// as it is, anything else as JSON; json: true always stringifies (HybridWebView's contract). Frames from
+// another origin cannot be scripted: their result is an error.
+HTMLIFrameElement.prototype.oouiEval = function (id, script, json) {
+    let result = null, error = null;
+    try {
+        const value = this.contentWindow.eval (script);
+        result = value === undefined ? null
+            : json ? JSON.stringify (value)
+            : typeof value === "string" ? value : JSON.stringify (value);
+    }
+    catch (e) {
+        error = String ((e && e.message) || e);
+    }
+    this.dispatchEvent (new CustomEvent ("oouievalresult", { detail: { id: id, result: result, error: error } }));
+};
+
+// Same-origin documents in a WebView report link clicks before they navigate, so the app's Navigating
+// handler can cancel them; the app then navigates the frame itself.
+HTMLIFrameElement.prototype.oouiWatchLinks = function () {
+    const frame = this;
+    let doc;
+    try { doc = frame.contentDocument; } catch (_) { return; }
+    if (!doc || doc.__oouiWatched) return;
+    doc.__oouiWatched = true;
+    doc.addEventListener ("click", function (e) {
+        const a = e.target && e.target.closest ? e.target.closest ("a[href]") : null;
+        if (!a || e.defaultPrevented || a.target === "_blank" || e.button !== 0 || e.ctrlKey || e.metaKey) return;
+        const href = a.getAttribute ("href");
+        if (!href || href[0] === "#" || /^javascript:/i.test (href)) return;
+        e.preventDefault ();
+        frame.dispatchEvent (new CustomEvent ("oouiframe", { detail: { kind: "navigating", url: a.href } }));
+    });
+};
+
+// HybridWebView: loads the app's page as srcdoc, so a shim runs before the page's own scripts. The shim plays
+// the part of WebView2's window.chrome.webview for MAUI's own hybridwebview.js (inlined in place of its
+// script tag) and answers its InvokeDotNet requests through the app instead of a web server.
+function oouiHybridShim () {
+    const frame = window.frameElement;
+    const listeners = [];
+    const pending = {};
+    let next = 0;
+    window.chrome = window.chrome || {};
+    window.chrome.webview = {
+        addEventListener: function (type, handler) { if (type === "message") listeners.push (handler); },
+        postMessage: function (message) {
+            frame.dispatchEvent (new CustomEvent ("oouihybrid", { detail: { kind: "message", message: decodeURIComponent (message) } }));
+        },
+    };
+    window.__oouiHybridDeliver = function (message) {
+        for (const listener of listeners) listener ({ data: encodeURIComponent (message) });
+    };
+    window.__oouiHybridReply = function (id, body) {
+        const resolve = pending[id];
+        delete pending[id];
+        if (resolve) resolve (new Response (body, { headers: { "Content-Type": "application/json" } }));
+    };
+    const realFetch = window.fetch.bind (window);
+    window.fetch = function (input, init) {
+        const url = typeof input === "string" ? input : (input && input.url) || "";
+        if (url.indexOf ("__hwvInvokeDotNet") >= 0) {
+            const id = String (++next);
+            return new Promise (function (resolve) {
+                pending[id] = resolve;
+                frame.dispatchEvent (new CustomEvent ("oouihybrid", { detail: { kind: "invoke", id: id, body: (init && init.body) || "" } }));
+            });
+        }
+        return realFetch (input, init);
+    };
+    window.addEventListener ("DOMContentLoaded", function () {
+        frame.dispatchEvent (new CustomEvent ("oouihybrid", { detail: { kind: "ready" } }));
+    });
+}
+
+HTMLIFrameElement.prototype.oouiHybridLoad = function (url, bridge) {
+    const frame = this;
+    const base = new URL (url, document.baseURI).href;
+    const inline = "<script>" + bridge.replace (/<\/script/gi, "<\\/script") + "<\/script>";
+    fetch (base)
+        .then (function (r) { if (!r.ok) throw new Error (r.status + " " + r.statusText); return r.text (); })
+        .catch (function (e) { return "<!DOCTYPE html><html><head></head><body><p>HybridWebView could not load " + base + ": " + e.message + "</p></body></html>"; })
+        .then (function (html) {
+            const head = "<base href=\"" + base + "\"><script>(" + oouiHybridShim.toString () + ") ();<\/script>";
+            const tag = /<script[^>]*src=["'][^"']*_framework\/hybridwebview\.js["'][^>]*>\s*<\/script>/i;
+            let placed = false;
+            if (tag.test (html)) { html = html.replace (tag, function () { return inline; }); placed = true; }
+            const opening = /<head[^>]*>/i;
+            html = opening.test (html)
+                ? html.replace (opening, function (m) { return m + head + (placed ? "" : inline); })
+                : head + (placed ? "" : inline) + html;
+            frame.srcdoc = html;
+        });
+};
+
+HTMLIFrameElement.prototype.oouiHybridPost = function (message) {
+    const w = this.contentWindow;
+    if (w && w.__oouiHybridDeliver) w.__oouiHybridDeliver (message);
+};
+
+HTMLIFrameElement.prototype.oouiHybridReply = function (id, body) {
+    const w = this.contentWindow;
+    if (w && w.__oouiHybridReply) w.__oouiHybridReply (id, body);
+};
+
+function pointerValue (e, node) {
+    const r = node.getBoundingClientRect ();
+    const v = {
+        offsetX: e.offsetX,
+        offsetY: e.offsetY,
+        // Relative to the window: unlike offsetX it does not jump when the pointer crosses a child.
+        clientX: e.clientX,
+        clientY: e.clientY,
+        pointerType: e.pointerType || "mouse",
+        pointerId: e.pointerId === undefined ? -1 : e.pointerId,
+        // The listening element's box, so positions can be made relative to it.
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        button: e.button,
+        buttons: e.buttons,
+        ctrlKey: e.ctrlKey,
+        shiftKey: e.shiftKey,
+        altKey: e.altKey,
+        metaKey: e.metaKey,
+    };
+    if (e.type === "wheel") {
+        v.deltaX = e.deltaX;
+        v.deltaY = e.deltaY;
+        v.deltaMode = e.deltaMode;
+    }
+    return v;
+}
 
 function getSize () {
     return {
@@ -419,7 +641,14 @@ function msgCall (m) {
     //const f = target[m.k];
     const f = getCallerProperty(target, m.k);
     if (debug) console.log ("Call", node, f, m.v);
-    const r = f[1].apply (f[0], m.v);
+    let r;
+    if (m.k === "setPointerCapture" || m.k === "releasePointerCapture") {
+        // The pointer may be gone by the time the app's answer arrives.
+        try { r = f[1].apply (f[0], m.v); } catch (_) { return; }
+    }
+    else {
+        r = f[1].apply (f[0], m.v);
+    }
     if (typeof m.rid === 'string' || m.rid instanceof String) {
         nodes[m.rid] = r;
     }
@@ -435,6 +664,22 @@ function msgListen (m) {
     if (m.k === "oouiresize" && resizeObserver)
         resizeObserver.observe (node);
     node.addEventListener(m.k, function (e) {
+        if (m.k === "contextmenu" || (m.k === "drop") || (m.k === "dragover" && node.hasAttribute ("data-ooui-drop")))
+            e.preventDefault ();
+        if (m.k === "wheel" && e.ctrlKey && node.hasAttribute ("data-ooui-pinch"))
+            e.preventDefault ();
+        if (m.k === "dragstart" && e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "copyMove";
+            e.dataTransfer.setData ("text/plain", node.getAttribute ("data-ooui-drag-text") || "");
+        }
+        if (m.k === "dragover") {
+            // Fired many times a second while hovering: the app hears about it at most every 150 ms.
+            const now = Date.now ();
+            if (node.__oouiDragOverAt && now - node.__oouiDragOverAt < 150) return;
+            node.__oouiDragOverAt = now;
+        }
+        if ((m.k === "dragenter" || m.k === "dragleave") && e.relatedTarget && node.contains (e.relatedTarget))
+            return; // moving between children of the same target
         const em = {
             m: "event",
             id: m.id,
@@ -445,16 +690,19 @@ function msgListen (m) {
                 node.checked :
                 node.value;
         }
-        else if (mouseEvents[m.k]) {
-            em.v = {
-                offsetX: e.offsetX,
-                offsetY: e.offsetY,
-                // Relative to the window: unlike offsetX it does not jump when the pointer crosses a child.
-                clientX: e.clientX,
-                clientY: e.clientY,
-                pointerType: e.pointerType || "mouse",
-                pointerId: e.pointerId === undefined ? -1 : e.pointerId,
-            };
+        else if (mouseEvents[m.k] || dragEvents[m.k]) {
+            em.v = pointerValue (e, node);
+            if (m.k === "drop" && e.dataTransfer) {
+                try { em.v.text = e.dataTransfer.getData ("text/plain"); } catch (_) { }
+            }
+        }
+        else if (detailEvents[m.k]) {
+            em.v = e.detail;
+        }
+        else if (m.k === "load" && node.tagName === "IFRAME") {
+            let url = node.src;
+            try { url = node.contentWindow.location.href; } catch (_) { }
+            em.v = { url: url };
         }
         else if (keyboardEvents[m.k]) {
             em.v = e.key;
