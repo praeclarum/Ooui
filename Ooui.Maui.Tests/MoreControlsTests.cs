@@ -156,6 +156,25 @@ public sealed class MoreControlsTests
         Assert.AreEqual("Plain", element.Text);
     }
 
+    [TestMethod]
+    public void ABoundDescriptionInATemplateBecomesTheLabel()
+    {
+        var items = new ObservableCollection<string> { "Invoice shows the wrong VAT number" };
+        var stack = new VerticalStackLayout();
+        BindableLayout.SetItemTemplate(stack, new DataTemplate(() =>
+        {
+            var border = new Border { Content = new MauiLabel { Text = "chip" } };
+            border.SetBinding(SemanticProperties.DescriptionProperty, ".");
+            return border;
+        }));
+        BindableLayout.SetItemsSource(stack, items);
+        var element = Render(stack);
+        Assert.AreEqual("Invoice shows the wrong VAT number", ((Element)element.Children[0]).GetAttribute("aria-label"));
+
+        items.Add("Webhook retries flood our endpoint");
+        Assert.AreEqual("Webhook retries flood our endpoint", ((Element)element.Children[1]).GetAttribute("aria-label"));
+    }
+
     // ----- Shapes and images -----
 
     static ShapeViewHandler Shape(Shape shape, float width, float height)

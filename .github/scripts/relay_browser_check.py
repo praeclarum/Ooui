@@ -360,6 +360,7 @@ with sync_playwright() as playwright:
         page.screenshot(path=SHOTS / 'failed-step.png')
         if dialog(page).count():
             page.keyboard.press('Escape')
+        open_flyout_entry(page, "Inbox")
         report_errors('Reports')
 
     # New ticket: validation, then creation.

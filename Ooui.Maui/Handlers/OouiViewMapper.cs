@@ -44,6 +44,11 @@ public static class OouiViewMapper
             [nameof(IView.RotationY)] = MapTransform,
             [VisualStateGroupsPropertyName] = MapVisualStateGroups,
             [nameof(IView.Semantics)] = MapSemantics,
+            // The attached properties themselves, so a description that arrives later (from a binding in a template)
+            // reaches the element without depending on MAUI's redirect to the Semantics key.
+            ["Description"] = MapSemantics,
+            ["Hint"] = MapSemantics,
+            ["HeadingLevel"] = MapSemantics,
             [nameof(IContextFlyoutElement.ContextFlyout)] = MapContextFlyout,
         };
 
