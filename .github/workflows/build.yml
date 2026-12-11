@@ -1,58 +1,64 @@
 name: Build
 
+# Builds the whole solution, runs every test project and packs the NuGet packages. Ooui, Ooui.AspNetCore and
+# Ooui.Forms keep the 0.x line; Ooui.Maui and Ooui.Maui.Essentials are new and are packed as alpha versions.
+# The browser checks of the Relay sample are in browser.yml.
 on:
+  # Every branch, so a fork sees its results before it opens a pull request.
   push:
-    branches: [ master ]
+    branches: [ '**' ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  VERSION_PREFIX: "0.15"
+  # The MAUI SDK comes from NuGet (Microsoft.Maui.Controls); no MAUI or wasm workload is installed.
+  BUILD_PROPERTIES: -c Release -p:MSBuildEnableWorkloadResolver=false
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v2
-    - name: Checkout submodules
-      run: |
-        git submodule sync
-        git submodule update --init --recursive
-    - name: Update Versions
-      env:
-        VERSION_PREFIX: 0.14
-        VERSION_SUFFIX: ${{github.run_number}}
-      run: |
-        VERSION=$VERSION_PREFIX.$VERSION_SUFFIX
-        sed -ibak "s:// Ooui v1.0.0:// Ooui v$VERSION:g" Ooui/Client.js
-        sed -ibak "s:<Version>1.0.0</Version>:<Version>$VERSION</Version>:g" Ooui/Ooui.csproj
-        sed -ibak "s:<Version>1.0.0</Version>:<Version>$VERSION</Version>:g" Ooui.AspNetCore/Ooui.AspNetCore.csproj
-        sed -ibak "s:<Version>1.0.0</Version>:<Version>$VERSION</Version>:g" Ooui.Forms/Ooui.Forms.csproj
-        sed -ibak "s:version=\"1.0.0\":version=\"$VERSION\":g" Ooui.Wasm/Ooui.Wasm.nuspec
-        sed -ibak2 "s:<version>1.0.0</version>:<version>$VERSION</version>:g" Ooui.Wasm/Ooui.Wasm.nuspec
-        cat Ooui.Wasm/Ooui.Wasm.nuspec    
+      uses: actions/checkout@v4
+
     - name: Setup .NET
-      uses: actions/setup-dotnet@v1
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 5.0.x
-    - name: Restore dependencies
-      run: dotnet restore
+        dotnet-version: 11.0.x
+
+    # The browser sees the package version in the header of the embedded Client.js.
+    - name: Version Client.js
+      run: sed -i "s:// Ooui v1.0.0:// Ooui v$VERSION_PREFIX.${{ github.run_number }}:g" Ooui/Client.js
+
     - name: Build
-      run: dotnet build -c Release --no-restore
+      run: dotnet build Ooui.sln $BUILD_PROPERTIES
+
     - name: Test
-      run: dotnet test -c Release --no-build --verbosity normal
+      run: dotnet test Ooui.sln $BUILD_PROPERTIES --no-build
+
     - name: Package
       run: |
-        mkdir PackageOut
-        cd Ooui
-        dotnet pack --include-symbols --no-build -c Release -v normal -o ../PackageOut
-        cd ../Ooui.AspNetCore
-        dotnet pack --include-symbols --no-build -c Release -v normal -o ../PackageOut
-        cd ../Ooui.Forms
-        dotnet pack --include-symbols --no-build -c Release -v normal -o ../PackageOut
-        cd ../Ooui.Wasm
-        nuget pack -OutputDirectory ../PackageOut
+        VERSION=$VERSION_PREFIX.${{ github.run_number }}
+        for project in Ooui Ooui.AspNetCore Ooui.Forms; do
+          dotnet pack $project/$project.csproj $BUILD_PROPERTIES --no-build --include-symbols -p:PackageVersion=$VERSION -o PackageOut
+        done
+        for project in Ooui.Maui Ooui.Maui.Essentials; do
+          dotnet pack $project/$project.csproj $BUILD_PROPERTIES --no-build --include-symbols -p:PackageVersion=$VERSION-alpha -o PackageOut
+        done
+        ls PackageOut
+
     - name: Upload Packages
-      uses: actions/upload-artifact@master
+      uses: actions/upload-artifact@v4
       with:
+        name: nuget-packages
         path: PackageOut

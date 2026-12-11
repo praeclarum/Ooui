@@ -1,0 +1,22 @@
+/* Host page only: the frame around the app, the loading screen and motion. Everything inside #ooui-body,
+   including the responsive layout and the hover and pressed states, comes from the MAUI XAML. */
+:root { color-scheme: light; font-family: DMSans, "Segoe UI", system-ui, sans-serif; color: #19382f; background: #e7ebe3; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { padding: 28px 20px 48px; background: radial-gradient(circle at 0 0, #f3eee4, #e7ebe3 65%); }
+#ooui-body { max-width: 1180px; margin: 0 auto; background: #f7f5ef; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 70px #173f351a; }
+button { cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+button:focus-visible, input:focus-visible { outline: 3px solid #b85c3880; outline-offset: 3px; }
+#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #f7f5ef; z-index: 20; }
+#loading[hidden] { display: none; }
+.loading-mark { color: #b85c38; font-size: 48px; }
+.loading-brand { color: #173f35; font: bold 54px Georgia, serif; }
+.loading-caption { color: #718077; font-size: 14px; letter-spacing: .04em; }
+.loading-line { width: 120px; height: 2px; background: #e4e8df; overflow: hidden; margin-top: 10px; }
+.loading-line::after { content: ""; display: block; width: 45%; height: 100%; background: #b85c38; animation: wander 1.4s ease-in-out infinite alternate; }
+@keyframes wander { to { transform: translateX(125%); } }
+@media (max-width: 700px) {
+  body { padding: 0; background: #f7f5ef; }
+  #ooui-body { border-radius: 0; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }

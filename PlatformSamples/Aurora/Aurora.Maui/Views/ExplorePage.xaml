@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Aurora.Maui.Views;assembly=Aurora.Maui"
+             xmlns:maui="clr-namespace:Aurora.Maui"
+             xmlns:vm="clr-namespace:Aurora.ViewModels;assembly=Aurora.ViewModels"
+             x:Class="Aurora.Maui.Views.ExplorePage"
+             x:Name="Page"
+             x:DataType="vm:ExploreViewModel"
+             Style="{StaticResource Page}"
+             NavigationPage.HasNavigationBar="False"
+             Title="Aurora — Find your kind of away">
+  <ScrollView AutomationId="explore-scroll">
+    <VerticalStackLayout Spacing="28" Padding="40,0,40,56">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="720" /></VisualState.StateTriggers>
+            </VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="18,0,18,40" />
+                <Setter TargetName="ExploreButton" Property="VisualElement.IsVisible" Value="False" />
+                <Setter TargetName="SavedLink" Property="Button.FontSize" Value="12" />
+                <Setter TargetName="SavedLink" Property="Button.Padding" Value="12,0" />
+                <Setter TargetName="HeroCopy" Property="Layout.Padding" Value="22,30" />
+                <Setter TargetName="HeroTitle" Property="Label.FontSize" Value="38" />
+                <Setter TargetName="DestinationGrid" Property="GridItemsLayout.Span" Value="1" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
+      <Border BackgroundColor="{StaticResource Cream}" Padding="0,26,0,0">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" AutomationId="explore-header">
+          <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+            <Label Text="{x:Static maui:Icons.Sparkle}" Style="{StaticResource Icon}" FontSize="28" />
+            <Label Text="aurora" Style="{StaticResource Brand}" VerticalOptions="Center" />
+          </HorizontalStackLayout>
+          <Button x:Name="SavedLink" Grid.Column="1" Style="{StaticResource LightButton}" Text="My saved places" Command="{Binding OpenFavoritesCommand}" AutomationId="saved-link" />
+          <Button x:Name="ExploreButton" Grid.Column="2" Style="{StaticResource PrimaryArrowButton}" Text="Explore" Command="{Binding ClearFiltersCommand}" HeightRequest="44" />
+        </Grid>
+      </Border>
+
+      <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource DeepForest}" StrokeThickness="0" Padding="0" AutomationId="hero">
+        <Grid HeightRequest="450" IsClippedToBounds="True" RowDefinitions="*" ColumnDefinitions="*" AutomationId="hero-media">
+          <Image Source="{Binding HeroImage}" Aspect="AspectFill" HeightRequest="450" SemanticProperties.Description="Mountains rising from a calm northern fjord" AutomationId="hero-image" />
+          <BoxView HeightRequest="450" Opacity="1">
+            <BoxView.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.6">
+                <GradientStop Color="#F00E2D27" Offset="0" />
+                <GradientStop Color="#B00E2D27" Offset="0.46" />
+                <GradientStop Color="#100E2D27" Offset="1" />
+              </LinearGradientBrush>
+            </BoxView.Background>
+          </BoxView>
+          <VerticalStackLayout x:Name="HeroCopy" Padding="38,42" Spacing="16" AutomationId="hero-copy">
+            <Label Text="THE ART OF GETTING AWAY" TextColor="{StaticResource Sage}" Style="{StaticResource Eyebrow}" />
+            <Label x:Name="HeroTitle" Text="Go somewhere&#x0a;that moves you." Style="{StaticResource HeroTitle}" SemanticProperties.HeadingLevel="Level1" AutomationId="hero-title" />
+            <Label Text="Extraordinary places. Thoughtful journeys.&#x0a;More room for the moments that matter." TextColor="#E6EEE8" FontSize="17" LineHeight="1.55" />
+            <Button Text="Find your next story" Style="{StaticResource CreamArrowButton}" Command="{Binding ExploreCommand}" Margin="0,8,0,0" AutomationId="explore-cta" />
+          </VerticalStackLayout>
+          <Border Padding="13,8" BackgroundColor="#DFFFFFFF" StrokeThickness="0" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,24,22">
+            <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+            <HorizontalStackLayout Spacing="7">
+              <Label Text="{x:Static maui:Icons.Sparkle}" Style="{StaticResource Icon}" FontSize="13" />
+              <Label Text="Small journeys. Big feelings." FontSize="12" TextColor="{StaticResource Forest}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+          </Border>
+        </Grid>
+      </Border>
+
+      <VerticalStackLayout Spacing="20" AutomationId="discovery">
+        <HorizontalStackLayout Spacing="10">
+          <Label Text="01" Style="{StaticResource Eyebrow}" VerticalOptions="Center" />
+          <Label Text="A WORLD WORTH WANDERING" Style="{StaticResource Eyebrow}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <Label Text="What are you in the mood for?" Style="{StaticResource Title}" SemanticProperties.HeadingLevel="Level2" />
+        <Label Text="Not just a destination. A feeling you want to take home." Style="{StaticResource Body}" />
+        <!-- The chips wrap instead of scrolling sideways; the active category is filled. -->
+        <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding CategoryChips}" AutomationId="categories">
+          <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="vm:CategoryChipViewModel">
+              <Button Text="{Binding Name}" Style="{StaticResource LightButton}" Command="{Binding BindingContext.SelectCategoryCommand, Source={x:Reference Page}}" CommandParameter="{Binding Name}" HeightRequest="38" CornerRadius="19" Margin="0,0,8,8">
+                <Button.Triggers>
+                  <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{StaticResource Forest}" />
+                    <Setter Property="TextColor" Value="White" />
+                    <Setter Property="BorderColor" Value="{StaticResource Forest}" />
+                  </DataTrigger>
+                </Button.Triggers>
+              </Button>
+            </DataTemplate>
+          </BindableLayout.ItemTemplate>
+        </FlexLayout>
+        <Border BackgroundColor="{StaticResource Paper}" Stroke="{StaticResource Line}" StrokeThickness="1" Padding="18,4" AutomationId="search-panel">
+          <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Label Text="{x:Static maui:Icons.Search}" Style="{StaticResource Icon}" FontSize="20" TextColor="{StaticResource Muted}" />
+            <SearchBar Grid.Column="1" Placeholder="Where do you want to feel alive?" Text="{Binding Query}" FontSize="15" TextColor="{StaticResource Ink}" BackgroundColor="Transparent" HeightRequest="46" SemanticProperties.Description="Search journeys" AutomationId="search-input" />
+            <Button Grid.Column="2" Text="{Binding FilterButtonText}" Style="{StaticResource LightButton}" Command="{Binding ToggleFavoritesCommand}" AutomationId="filter-saved" />
+          </Grid>
+        </Border>
+      </VerticalStackLayout>
+
+      <VerticalStackLayout Spacing="18" AutomationId="journeys">
+        <Grid ColumnDefinitions="*,Auto">
+          <VerticalStackLayout Spacing="4">
+            <Label Text="{Binding ResultsTitle}" Style="{StaticResource Title}" FontSize="30" SemanticProperties.HeadingLevel="Level2" />
+            <Label Text="{Binding ResultSummary}" Style="{StaticResource Small}" />
+          </VerticalStackLayout>
+          <Label Grid.Column="1" Text="Handpicked, never hurried" Style="{StaticResource Small}" VerticalOptions="End" />
+        </Grid>
+        <CollectionView ItemsSource="{Binding Destinations}" SelectionMode="None" AutomationId="destination-list">
+          <CollectionView.ItemsLayout><GridItemsLayout x:Name="DestinationGrid" Orientation="Vertical" Span="2" HorizontalItemSpacing="24" VerticalItemSpacing="26" /></CollectionView.ItemsLayout>
+          <CollectionView.ItemTemplate><DataTemplate><views:DestinationCard /></DataTemplate></CollectionView.ItemTemplate>
+          <CollectionView.EmptyView>
+            <Border Style="{StaticResource Card}" Padding="42,32">
+              <VerticalStackLayout Spacing="12">
+                <Label Text="{x:Static maui:Icons.Sparkle}" Style="{StaticResource Icon}" FontSize="34" HorizontalOptions="Start" />
+                <Label Text="{Binding EmptyTitle}" Style="{StaticResource Title}" FontSize="26" />
+                <Label Text="{Binding EmptyMessage}" Style="{StaticResource Body}" />
+                <Button Text="See all journeys" Style="{StaticResource PrimaryButton}" Command="{Binding ClearFiltersCommand}" AutomationId="clear-filters" />
+              </VerticalStackLayout>
+            </Border>
+          </CollectionView.EmptyView>
+        </CollectionView>
+      </VerticalStackLayout>
+
+      <Border BackgroundColor="{StaticResource Peach}" StrokeThickness="0" Padding="30" AutomationId="slow-travel">
+        <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+        <Grid ColumnDefinitions="60,*" ColumnSpacing="18">
+          <Label Text="{x:Static maui:Icons.Sun}" Style="{StaticResource Icon}" FontSize="40" VerticalOptions="Start" />
+          <VerticalStackLayout Grid.Column="1" Spacing="8">
+            <Label Text="LESS RUSH. MORE WONDER." Style="{StaticResource Eyebrow}" />
+            <Label Text="Leave a little room for the unexpected." FontFamily="{StaticResource SerifFont}" FontSize="25" TextColor="{StaticResource Forest}" />
+            <Label Text="Our journeys are starting points, not checklists. Take the scenic route, stay for another coffee, make it yours." Style="{StaticResource Body}" TextColor="{StaticResource Forest}" />
+          </VerticalStackLayout>
+        </Grid>
+      </Border>
+
+      <VerticalStackLayout Spacing="12" Padding="0,18,0,0">
+        <HorizontalStackLayout Spacing="10"><Label Text="{x:Static maui:Icons.Sparkle}" Style="{StaticResource Icon}" FontSize="22" /><Label Text="aurora" Style="{StaticResource Brand}" FontSize="24" VerticalOptions="Center" /></HorizontalStackLayout>
+        <Label Text="Go gently. Come back different." FontFamily="{StaticResource SerifFont}" FontSize="20" TextColor="{StaticResource Forest}" />
+        <Label Text="An independent travel concept · Crafted with .NET MAUI &amp; Ooui" Style="{StaticResource Small}" />
+      </VerticalStackLayout>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

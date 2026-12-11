@@ -1,0 +1,17 @@
+/* Host page only: the frame, the loading screen and motion. Everything inside #ooui-body comes from the MAUI XAML. */
+:root { color-scheme: light dark; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: #f4f5f7; color: #141b2b; }
+#ooui-body { max-width: 1240px; margin: 0 auto; min-height: 100vh; }
+button { cursor: pointer; transition: transform .15s ease, opacity .15s ease, background-color .15s ease; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #3b5bdb66; outline-offset: 2px; }
+#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #f4f5f7; z-index: 20; }
+#loading[hidden] { display: none; }
+.loading-brand { color: #3b5bdb; font: 800 44px/1 system-ui, sans-serif; letter-spacing: -1px; }
+.loading-caption { color: #586174; font-size: 14px; }
+.loading-line { width: 120px; height: 3px; border-radius: 3px; background: #e2e5eb; overflow: hidden; margin-top: 8px; }
+.loading-line::after { content: ""; display: block; width: 40%; height: 100%; background: #3b5bdb; animation: slide 1.2s ease-in-out infinite alternate; }
+@keyframes slide { to { transform: translateX(150%); } }
+@media (prefers-color-scheme: dark) { body, #loading { background: #0e131b; } .loading-caption { color: #9aa4b5; } }
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }

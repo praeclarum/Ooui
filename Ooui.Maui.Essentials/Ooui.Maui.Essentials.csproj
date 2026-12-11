@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <UseMaui>true</UseMaui>
+    <SkipValidateMauiImplicitPackageReferences>true</SkipValidateMauiImplicitPackageReferences>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- [JSImport] calls into the page; the generated marshalling code needs unsafe blocks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsTrimmable>true</IsTrimmable>
+
+    <PackageId>Ooui.Maui.Essentials</PackageId>
+    <Description>.NET MAUI Essentials in the browser for Ooui.Maui apps on WebAssembly: FilePicker, MediaPicker, Preferences, Clipboard, Launcher, Browser, Share, Email, Sms, PhoneDialer, Connectivity, DeviceInfo, DeviceDisplay, AppInfo and FileSystem.</Description>
+    <PackageTags>maui;essentials;webassembly;wasm;browser;ooui</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.0" />
+    <ProjectReference Include="..\Ooui.Maui\Ooui.Maui.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ooui.Maui.Essentials.Tests" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

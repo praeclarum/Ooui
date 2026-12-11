@@ -255,12 +255,28 @@ namespace Ooui
 
         void HandleStylePropertyChanged (object sender, PropertyChangedEventArgs e)
         {
-            SendSet ("style." + Style.GetJsName (e.PropertyName), Style[e.PropertyName]);
+            // A removed property is cleared with an empty string. Sending the indexer's "inherit" would make the
+            // element copy its parent's value: a removed box-shadow or border would show the parent's.
+            var value = Style.TryGetProperty (e.PropertyName, out var v) ? v : "";
+            SendSet ("style." + Style.GetJsName (e.PropertyName), value);
         }
 
         void Document_MessageSent (Message message)
         {
             Send (message);
+        }
+
+        /// <summary>
+        /// Events of the browser window (such as <c>hashchange</c>) are not addressed to
+        /// an element, so they are routed to the window of this element's document.
+        /// </summary>
+        protected override bool TriggerEventFromMessage (Message message)
+        {
+            if (message != null && message.TargetId == "window" && document != null) {
+                document.Window.Receive (message);
+                return true;
+            }
+            return base.TriggerEventFromMessage (message);
         }
 
         protected virtual bool HtmlNeedsFullEndElement => false;
@@ -275,18 +291,28 @@ namespace Ooui
             if (style.Length > 0) {
                 w.WriteAttributeString ("style", style);
             }
-            lock (attributes) {
-                foreach (var a in attributes) {
-                    var value = (a.Value == null) ? "null" : Convert.ToString (a.Value, System.Globalization.CultureInfo.InvariantCulture);
-                    w.WriteAttributeString (a.Key, value);
-                }
-            }
+            WriteHtmlAttributes (w);
             WriteInnerHtml (w);
             if (HtmlNeedsFullEndElement) {
                 w.WriteFullEndElement ();
             }
             else {
                 w.WriteEndElement ();
+            }
+        }
+
+        /// <summary>
+        /// Writes the HTML attributes of this element. Override to add values that are
+        /// kept as properties (and therefore only sent over the web socket) but still
+        /// belong into the markup of a server rendered page.
+        /// </summary>
+        protected virtual void WriteHtmlAttributes (System.Xml.XmlWriter w)
+        {
+            lock (attributes) {
+                foreach (var a in attributes) {
+                    var value = (a.Value == null) ? "null" : Convert.ToString (a.Value, System.Globalization.CultureInfo.InvariantCulture);
+                    w.WriteAttributeString (a.Key, value);
+                }
             }
         }
 

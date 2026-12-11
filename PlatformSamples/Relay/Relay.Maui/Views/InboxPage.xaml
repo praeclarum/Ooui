@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:relay="clr-namespace:Relay.Maui"
+             xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
+             x:Class="Relay.Maui.Views.InboxPage"
+             x:DataType="vm:InboxViewModel"
+             x:Name="Page"
+             Style="{StaticResource Page}"
+             Title="Inbox">
+  <!-- The menu bar (MAUI's desktop menus); the shortcuts work in the browser too. -->
+  <ContentPage.MenuBarItems>
+    <MenuBarItem Text="Ticket">
+      <MenuFlyoutItem Text="New ticket" Clicked="OnNewTicket">
+        <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Modifiers="Alt" Key="N" /></MenuFlyoutItem.KeyboardAccelerators>
+      </MenuFlyoutItem>
+      <MenuFlyoutItem Text="Refresh" Command="{Binding RefreshCommand}">
+        <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Modifiers="Alt" Key="R" /></MenuFlyoutItem.KeyboardAccelerators>
+      </MenuFlyoutItem>
+    </MenuBarItem>
+    <MenuBarItem Text="View">
+      <MenuFlyoutItem Text="All tickets" Command="{Binding ShowScopeCommand}" CommandParameter="{x:Static vm:InboxViewModel.Everyone}" />
+      <MenuFlyoutItem Text="Assigned to me" Command="{Binding ShowScopeCommand}" CommandParameter="{x:Static vm:InboxViewModel.Mine}" />
+      <MenuFlyoutItem Text="Unassigned" Command="{Binding ShowScopeCommand}" CommandParameter="{x:Static vm:InboxViewModel.Unassigned}" />
+    </MenuBarItem>
+    <MenuBarItem Text="Help">
+      <MenuFlyoutItem Text="About Relay" Clicked="OnAbout">
+        <MenuFlyoutItem.KeyboardAccelerators><KeyboardAccelerator Key="F1" /></MenuFlyoutItem.KeyboardAccelerators>
+      </MenuFlyoutItem>
+    </MenuBarItem>
+  </ContentPage.MenuBarItems>
+  <ScrollView>
+    <VerticalStackLayout x:Name="Root" Padding="28,24,28,40" Spacing="20">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="760" /></VisualState.StateTriggers></VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="16,18,16,32" />
+                <Setter TargetName="Filters" Property="Grid.ColumnDefinitions" Value="*" />
+                <Setter TargetName="StatusPicker" Property="Grid.Row" Value="1" />
+                <Setter TargetName="StatusPicker" Property="Grid.Column" Value="0" />
+                <Setter TargetName="SelectButton" Property="Grid.Row" Value="2" />
+                <Setter TargetName="SelectButton" Property="Grid.Column" Value="0" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
+
+      <!-- Connectivity: shown while the browser (or device) is offline. -->
+      <Border Style="{StaticResource Card}" Padding="14,10" IsVisible="{Binding IsOffline}"
+              BackgroundColor="{AppThemeBinding Light={StaticResource WarningSoftLight}, Dark={StaticResource WarningSoftDark}}">
+        <HorizontalStackLayout Spacing="10">
+          <Label Text="{x:Static relay:Icons.WifiOff}" Style="{StaticResource Icon}" />
+          <Label Text="You are offline. Changes stay on this device until the connection is back." FontAttributes="Bold" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+      </Border>
+
+      <!-- Title and counters -->
+      <VerticalStackLayout Spacing="14">
+        <VerticalStackLayout Spacing="4">
+          <Label Text="Inbox" Style="{StaticResource PageTitle}" />
+          <Label Text="Everything your team still owes a customer." Style="{StaticResource Muted}" FontSize="14" />
+        </VerticalStackLayout>
+        <!-- Cards grow to share each row: four across on a wide window, two by two on a phone. The negative margin takes back the last card's gap. -->
+        <FlexLayout Wrap="Wrap" Margin="0,0,-10,-10">
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Open" Style="{StaticResource Muted}" FontSize="12" />
+              <Label Text="{Binding OpenCount}" FontSize="22" FontAttributes="Bold" />
+            </VerticalStackLayout>
+          </Border>
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Urgent" Style="{StaticResource Muted}" FontSize="12" />
+              <Label Text="{Binding UrgentCount}" FontSize="22" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+            </VerticalStackLayout>
+          </Border>
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Overdue" Style="{StaticResource Muted}" FontSize="12" />
+              <Label Text="{Binding OverdueCount}" FontSize="22" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}" />
+            </VerticalStackLayout>
+          </Border>
+          <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Unassigned" Style="{StaticResource Muted}" FontSize="12" />
+              <Label Text="{Binding UnassignedCount}" FontSize="22" FontAttributes="Bold" />
+            </VerticalStackLayout>
+          </Border>
+        </FlexLayout>
+      </VerticalStackLayout>
+
+      <!-- Filters -->
+      <VerticalStackLayout Spacing="12">
+        <Grid x:Name="Filters" ColumnDefinitions="*,200,Auto" ColumnSpacing="12" RowSpacing="12">
+          <Border Style="{StaticResource Field}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <Label Text="{x:Static relay:Icons.Search}" Style="{StaticResource Icon}" />
+              <SearchBar Grid.Column="1" Text="{Binding Query}" Placeholder="Search subject, customer or #number" HeightRequest="40" SemanticProperties.Description="Search tickets" />
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource Field}" Grid.Column="1" x:Name="StatusPicker">
+            <Picker ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" SemanticProperties.Description="Status filter" />
+          </Border>
+          <Button x:Name="SelectButton" Grid.Column="2" Text="{Binding SelectButtonText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleSelectingCommand}">
+            <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.ListChecks}" Size="16" /></Button.ImageSource>
+          </Button>
+        </Grid>
+        <!-- Wraps option by option on a phone instead of squeezing each label onto two lines. -->
+        <FlexLayout Wrap="Wrap" AlignItems="Center" RadioButtonGroup.GroupName="scope" RadioButtonGroup.SelectedValue="{Binding Scope}">
+          <Label Text="Show" Style="{StaticResource Muted}" Margin="0,0,16,0" />
+          <RadioButton Content="All tickets" Value="All" Margin="0,0,16,0" />
+          <RadioButton Content="Assigned to me" Value="Mine" Margin="0,0,16,0" />
+          <RadioButton Content="Unassigned" Value="Unassigned" />
+        </FlexLayout>
+      </VerticalStackLayout>
+
+      <!-- Bulk actions while selecting -->
+      <Border Style="{StaticResource Card}" Padding="14,10" IsVisible="{Binding IsSelecting}"
+              BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+          <Label Text="{Binding SelectionSummary}" FontAttributes="Bold" VerticalOptions="Center" />
+          <Button Grid.Column="1" Text="Assign" Style="{StaticResource SecondaryButton}" Command="{Binding AssignSelectedCommand}" IsEnabled="{Binding HasSelection}">
+            <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.UserPlus}" Size="16" /></Button.ImageSource>
+          </Button>
+          <Button Grid.Column="2" Text="Resolve" Style="{StaticResource PrimaryButton}" Command="{Binding ResolveSelectedCommand}" IsEnabled="{Binding HasSelection}">
+            <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.CircleCheck}" Size="16" /></Button.ImageSource>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Tickets -->
+      <Label Text="{Binding ResultSummary}" Style="{StaticResource Muted}" />
+      <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <CollectionView x:Name="TicketList" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None"
+                        SelectionChangedCommand="{Binding SelectionChangedCommand}"
+                        SelectionChangedCommandParameter="{Binding SelectedItems, Source={x:Reference TicketList}}">
+          <CollectionView.Triggers>
+            <DataTrigger TargetType="CollectionView" Binding="{Binding IsSelecting}" Value="True">
+              <Setter Property="SelectionMode" Value="Multiple" />
+            </DataTrigger>
+          </CollectionView.Triggers>
+          <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="8" /></CollectionView.ItemsLayout>
+          <CollectionView.GroupHeaderTemplate>
+            <DataTemplate x:DataType="vm:TicketGroupViewModel">
+              <HorizontalStackLayout Spacing="8" Padding="2,14,0,4">
+                <Label Text="{Binding Title}" Style="{StaticResource SectionTitle}" FontSize="14" />
+                <Border Style="{StaticResource Pill}"><Label Text="{Binding CountLabel}" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" /></Border>
+              </HorizontalStackLayout>
+            </DataTemplate>
+          </CollectionView.GroupHeaderTemplate>
+          <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:TicketRowViewModel">
+              <!-- SwipeView: drag a row to the left (finger or mouse) to take or resolve the ticket. -->
+              <SwipeView>
+                <SwipeView.RightItems>
+                  <SwipeItems Mode="Reveal">
+                    <SwipeItem Text="Take" BackgroundColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                               Command="{Binding BindingContext.TakeTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}">
+                      <SwipeItem.IconImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.UserCheck}" Size="18" Color="White" /></SwipeItem.IconImageSource>
+                    </SwipeItem>
+                    <SwipeItem Text="Resolve" BackgroundColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}"
+                               Command="{Binding BindingContext.ResolveTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}">
+                      <SwipeItem.IconImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.CircleCheck}" Size="18" Color="White" /></SwipeItem.IconImageSource>
+                    </SwipeItem>
+                  </SwipeItems>
+                </SwipeView.RightItems>
+              <Border Style="{StaticResource Card}" Padding="0">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Command="{Binding BindingContext.OpenTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+                <!-- Right click or long press: the row's actions as a menu. -->
+                <FlyoutBase.ContextFlyout>
+                  <MenuFlyout>
+                    <MenuFlyoutItem Text="Open" Command="{Binding BindingContext.OpenTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                    <MenuFlyoutItem Text="Take" Command="{Binding BindingContext.TakeTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Resolve" Command="{Binding BindingContext.ResolveTicketCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                  </MenuFlyout>
+                </FlyoutBase.ContextFlyout>
+                <Grid ColumnDefinitions="4,*,Auto" ColumnSpacing="0">
+                  <BoxView Color="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}">
+                    <BoxView.Triggers>
+                      <DataTrigger TargetType="BoxView" Binding="{Binding IsHigh}" Value="True">
+                        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}" />
+                      </DataTrigger>
+                      <DataTrigger TargetType="BoxView" Binding="{Binding IsUrgent}" Value="True">
+                        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                      </DataTrigger>
+                    </BoxView.Triggers>
+                  </BoxView>
+                  <VerticalStackLayout Grid.Column="1" Padding="16,14" Spacing="6">
+                    <HorizontalStackLayout Spacing="8">
+                      <Label Text="{Binding Key}" Style="{StaticResource Muted}" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" />
+                      <Border Style="{StaticResource Pill}"><Label Text="{Binding Category}" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" /></Border>
+                      <Border Style="{StaticResource Pill}" IsVisible="{Binding IsUrgent}" BackgroundColor="{AppThemeBinding Light={StaticResource DangerSoftLight}, Dark={StaticResource DangerSoftDark}}">
+                        <Label Text="Urgent" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                      </Border>
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding Subject}" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding CustomerLine}" Style="{StaticResource Muted}" />
+                    <ProgressBar Progress="{Binding SlaProgress}" HeightRequest="4" Margin="0,4,0,0" MaximumWidthRequest="240" HorizontalOptions="Start" WidthRequest="240" />
+                  </VerticalStackLayout>
+                  <VerticalStackLayout Grid.Column="2" Padding="0,14,16,14" Spacing="8" HorizontalOptions="End">
+                    <HorizontalStackLayout Spacing="6" HorizontalOptions="End">
+                      <Label Text="{x:Static relay:Icons.Clock}" Style="{StaticResource Icon}" FontSize="14" />
+                      <Label Text="{Binding DueLabel}" Style="{StaticResource Muted}" VerticalOptions="Center">
+                        <Label.Triggers>
+                          <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                            <Setter Property="FontAttributes" Value="Bold" />
+                          </DataTrigger>
+                        </Label.Triggers>
+                      </Label>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="10" HorizontalOptions="End">
+                      <HorizontalStackLayout Spacing="4">
+                        <Label Text="{x:Static relay:Icons.MessageSquare}" Style="{StaticResource Icon}" FontSize="14" />
+                        <Label Text="{Binding MessageCount}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                      </HorizontalStackLayout>
+                      <Border Style="{StaticResource Avatar}" IsVisible="{Binding IsAssigned}" SemanticProperties.Description="{Binding AssigneeName}">
+                        <Label Text="{Binding AssigneeInitials}" Style="{StaticResource AvatarText}" />
+                      </Border>
+                    </HorizontalStackLayout>
+                  </VerticalStackLayout>
+                </Grid>
+              </Border>
+              </SwipeView>
+            </DataTemplate>
+          </CollectionView.ItemTemplate>
+          <CollectionView.EmptyView>
+            <Border Style="{StaticResource Card}" Padding="32">
+              <VerticalStackLayout Spacing="10">
+                <Label Text="{x:Static relay:Icons.Sparkles}" Style="{StaticResource Icon}" FontSize="28" HorizontalOptions="Start" TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                <Label Text="No tickets match." Style="{StaticResource SectionTitle}" />
+                <Label Text="Try another search or show all statuses." Style="{StaticResource Muted}" />
+                <Button Text="Clear filters" Style="{StaticResource SecondaryButton}" Command="{Binding ClearFiltersCommand}" />
+              </VerticalStackLayout>
+            </Border>
+          </CollectionView.EmptyView>
+        </CollectionView>
+      </RefreshView>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

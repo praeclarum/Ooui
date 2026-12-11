@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:AspNetCoreMaui"
+             x:Class="AspNetCoreMaui.Pages.ControlsPage">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <local:Theme />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <VerticalStackLayout Spacing="20">
+        <Label Style="{StaticResource Heading}" Text="Controls" />
+        <Label Style="{StaticResource Lead}"
+               Text="A quick tour of what this backend renders today." />
+
+        <Border Style="{StaticResource Card}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="12">
+                <Label Style="{StaticResource CardHeading}" Text="Input and feedback" />
+                <Label Style="{StaticResource Small}" Text="SearchBar, Stepper and ActivityIndicator." />
+
+                <SearchBar AutomationId="search"
+                           Placeholder="Type to see the server react…"
+                           TextChanged="OnSearchTextChanged" />
+                <Label x:Name="EchoLabel" AutomationId="search-echo" Style="{StaticResource Small}" />
+
+                <Label x:Name="StepperLabel"
+                       AutomationId="stepper-value"
+                       Text="3 seats"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Ink}" />
+                <Stepper AutomationId="stepper"
+                         Minimum="0"
+                         Maximum="10"
+                         Value="3"
+                         Increment="1"
+                         ValueChanged="OnStepperValueChanged" />
+
+                <HorizontalStackLayout Spacing="14">
+                    <ActivityIndicator AutomationId="busy"
+                                       IsRunning="True"
+                                       Color="{StaticResource Accent}"
+                                       HeightRequest="28" />
+                    <Label Style="{StaticResource Body}"
+                           Text="An ActivityIndicator, animating in the browser" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="12">
+                <Label Style="{StaticResource CardHeading}" Text="Layout and decoration" />
+                <Label Style="{StaticResource Small}" Text="Border, BoxView, Image and ProgressBar." />
+
+                <BoxView Color="{StaticResource Accent}" HeightRequest="4" CornerRadius="2" />
+                <ProgressBar Progress="0.45" ProgressColor="{StaticResource Accent}" HeightRequest="10" />
+
+                <HorizontalStackLayout Spacing="16">
+                    <Image AutomationId="logo"
+                           Source="/logo.svg"
+                           Aspect="AspectFit"
+                           HeightRequest="56" />
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="This logo is an SVG served by the same ASP.NET app."
+                               FontSize="16"
+                               TextColor="{StaticResource Ink}" />
+                        <Label Style="{StaticResource Small}"
+                               Text="Fill, spacing, corner radius and object-fit all come from MAUI properties." />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="12">
+                <Label Style="{StaticResource CardHeading}" Text="Choices" />
+                <Label Style="{StaticResource Small}" Text="RadioButton groups and an ImageButton." />
+
+                <VerticalStackLayout Spacing="6">
+                    <RadioButton AutomationId="plan-starter" GroupName="plan" Content="Starter" CheckedChanged="OnPlanChanged" />
+                    <RadioButton AutomationId="plan-team" GroupName="plan" Content="Team" CheckedChanged="OnPlanChanged" />
+                    <RadioButton AutomationId="plan-scale" GroupName="plan" Content="Scale" CheckedChanged="OnPlanChanged" />
+                </VerticalStackLayout>
+                <Label x:Name="PlanLabel" AutomationId="plan-echo" Style="{StaticResource Small}" Text="No plan selected." />
+
+                <HorizontalStackLayout Spacing="14">
+                    <ImageButton AutomationId="logo-button"
+                                 Source="/logo.svg"
+                                 Aspect="AspectFit"
+                                 HeightRequest="48"
+                                 WidthRequest="48"
+                                 Clicked="OnLogoClicked" />
+                    <Label x:Name="LogoLabel" AutomationId="logo-echo" Style="{StaticResource Body}" Text="Click the logo." />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="12">
+                <Label Style="{StaticResource CardHeading}" Text="Brushes and shadows" />
+                <Label Style="{StaticResource Small}"
+                       Text="Background accepts any MAUI brush: linear and radial gradients become CSS gradients, and Shadow becomes box-shadow." />
+
+                <HorizontalStackLayout Spacing="16">
+                    <Border AutomationId="gradient-tile"
+                            WidthRequest="180"
+                            HeightRequest="120"
+                            StrokeThickness="0"
+                            Padding="16">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#6854d9" Offset="0" />
+                                <GradientStop Color="#3ddc97" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="18" />
+                        </Border.StrokeShape>
+                        <Border.Shadow>
+                            <Shadow Brush="#6854d9" Opacity="0.45" Radius="24" Offset="0,10" />
+                        </Border.Shadow>
+                        <Label Text="Glow"
+                               TextColor="White"
+                               FontSize="26"
+                               FontAttributes="Bold" />
+                    </Border>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Style="{StaticResource Body}" Text="A radial BoxView" />
+                        <BoxView AutomationId="radial-box" HeightRequest="18" CornerRadius="9">
+                            <BoxView.Fill>
+                                <RadialGradientBrush Center="0.2,0.5" Radius="0.9">
+                                    <GradientStop Color="#3ddc97" Offset="0" />
+                                    <GradientStop Color="#17213f" Offset="1" />
+                                </RadialGradientBrush>
+                            </BoxView.Fill>
+                        </BoxView>
+                        <Label Style="{StaticResource Small}"
+                               Text="Gradient stops, their offsets and the gradient direction all come from XAML." />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="12">
+                <Label Style="{StaticResource CardHeading}" Text="Not supported yet" />
+                <Label Style="{StaticResource Small}" Text="Keep these out of a production plan for now." />
+                <Label Style="{StaticResource Small}"
+                       Text="Shell, WebView, graphics, gestures and animations." />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+
+</ContentPage>

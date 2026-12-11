@@ -50,17 +50,17 @@ namespace Ooui
 
         public double Minimum {
             get => GetAttribute ("min", 0.0);
-            set => SetAttributeProperty ("min", value);
+            set => SetAttributeProperty ("min", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         public double Maximum {
             get => GetAttribute ("max", 100.0);
-            set => SetAttributeProperty ("max", value);
+            set => SetAttributeProperty ("max", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         public double Step {
             get => GetAttribute ("step", 1.0);
-            set => SetAttributeProperty ("step", value);
+            set => SetAttributeProperty ("step", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         public Input ()
@@ -76,10 +76,22 @@ namespace Ooui
             Type = type;
         }
 
+#if !NO_XML
+
+        protected override void WriteHtmlAttributes (System.Xml.XmlWriter w)
+        {
+            base.WriteHtmlAttributes (w);
+            if (!string.IsNullOrEmpty (val) && GetAttribute ("value") == null) {
+                w.WriteAttributeString ("value", val);
+            }
+        }
+
+#endif
+
         protected override bool TriggerEventFromMessage (Message message)
         {
             if (message.TargetId == Id && message.MessageType == MessageType.Event && (message.Key == "change" || message.Key == "input" || message.Key == "keyup")) {
-                if (Type == InputType.Checkbox) {
+                if (Type == InputType.Checkbox || Type == InputType.Radio) {
                     UpdateBooleanAttributeProperty ("checked", message.Value != null ? Convert.ToBoolean (message.Value) : false, "IsChecked");
                 }
                 else {

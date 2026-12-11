@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Aurora.ViewModels;assembly=Aurora.ViewModels"
+             xmlns:maui="clr-namespace:Aurora.Maui"
+             x:Class="Aurora.Maui.Views.DestinationCard"
+             x:DataType="vm:DestinationCardViewModel">
+  <Border Style="{StaticResource Card}" Padding="0" AutomationId="destination-card">
+    <VerticalStackLayout Spacing="0">
+      <Grid HeightRequest="220" IsClippedToBounds="True" AutomationId="card-media">
+        <Image Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="220" SemanticProperties.Description="{Binding Destination.Name}" />
+        <Border BackgroundColor="#F2FFFEFA" Padding="11,6" HorizontalOptions="Start" VerticalOptions="Start" Margin="16" StrokeThickness="0">
+          <Border.StrokeShape><RoundRectangle CornerRadius="13" /></Border.StrokeShape>
+          <Label Text="{Binding Category, StringFormat='{0} escape'}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Forest}" CharacterSpacing="0.6" />
+        </Border>
+        <Button Style="{StaticResource IconButton}" Command="{Binding ToggleFavoriteCommand}" HorizontalOptions="End" VerticalOptions="Start" Margin="16" Shadow="{StaticResource FloatingShadow}" SemanticProperties.Description="{Binding FavoriteLabel}" AutomationId="favorite-button">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static maui:Icons.FontFamily}" Glyph="{x:Static maui:Icons.Heart}" Size="18" /></Button.ImageSource>
+          <Button.Triggers>
+            <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="True">
+              <Setter Property="BackgroundColor" Value="{StaticResource Clay}" />
+              <Setter Property="TextColor" Value="White" />
+            </DataTrigger>
+          </Button.Triggers>
+        </Button>
+      </Grid>
+      <VerticalStackLayout Padding="22,20,22,22" Spacing="11">
+        <Grid ColumnDefinitions="*,Auto">
+          <Label Text="{Binding Destination.Name}" FontFamily="{StaticResource SerifFont}" FontSize="28" TextColor="{StaticResource Ink}" SemanticProperties.HeadingLevel="Level3" />
+          <Label Grid.Column="1" Text="{Binding Rating}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Clay}" VerticalOptions="Center" />
+        </Grid>
+        <Label Text="{Binding Location}" Style="{StaticResource Small}" />
+        <Label Text="{Binding Destination.Description}" Style="{StaticResource Body}" MinimumHeightRequest="65" />
+        <BoxView HeightRequest="1" BackgroundColor="{StaticResource Line}" Margin="0,5" />
+        <HorizontalStackLayout Spacing="18">
+          <HorizontalStackLayout Spacing="6">
+            <Label Text="{x:Static maui:Icons.Clock}" Style="{StaticResource Icon}" FontSize="15" />
+            <Label Text="{Binding Destination.Duration}" Style="{StaticResource Small}" VerticalOptions="Center" />
+          </HorizontalStackLayout>
+          <HorizontalStackLayout Spacing="6">
+            <Label Text="{x:Static maui:Icons.Sun}" Style="{StaticResource Icon}" FontSize="15" />
+            <Label Text="{Binding Destination.Season}" Style="{StaticResource Small}" VerticalOptions="Center" />
+          </HorizontalStackLayout>
+        </HorizontalStackLayout>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,8,0,0">
+          <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+            <Label Text="YOUR NEXT CHAPTER" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Muted}" CharacterSpacing="1.2" />
+            <Label Text="{Binding Price}" FontFamily="{StaticResource SerifFont}" FontSize="19" TextColor="{StaticResource Forest}" />
+          </VerticalStackLayout>
+          <Button Grid.Column="1" Text="Discover" Style="{StaticResource PrimaryArrowButton}" Command="{Binding OpenCommand}" HeightRequest="44" AutomationId="open-destination" />
+        </Grid>
+      </VerticalStackLayout>
+    </VerticalStackLayout>
+  </Border>
+</ContentView>

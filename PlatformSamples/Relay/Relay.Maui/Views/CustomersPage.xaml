@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:relay="clr-namespace:Relay.Maui"
+             xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
+             x:Class="Relay.Maui.Views.CustomersPage"
+             x:DataType="vm:CustomersViewModel"
+             x:Name="Page"
+             Style="{StaticResource Page}"
+             Title="Customers">
+  <ScrollView>
+    <VerticalStackLayout Padding="28,24,28,40" Spacing="20">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="1000" /></VisualState.StateTriggers></VisualState>
+            <VisualState x:Name="Medium">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="640" /></VisualState.StateTriggers>
+              <VisualState.Setters><Setter TargetName="CardGrid" Property="GridItemsLayout.Span" Value="2" /></VisualState.Setters>
+            </VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="16,18,16,32" />
+                <Setter TargetName="CardGrid" Property="GridItemsLayout.Span" Value="1" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
+
+      <VerticalStackLayout Spacing="4">
+        <Label Text="Customers" Style="{StaticResource PageTitle}" />
+        <Label Text="{Binding Summary}" Style="{StaticResource Muted}" FontSize="14" />
+      </VerticalStackLayout>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <Border Style="{StaticResource Field}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Label Text="{x:Static relay:Icons.Search}" Style="{StaticResource Icon}" />
+            <SearchBar Grid.Column="1" Text="{Binding Query}" Placeholder="Search name or company" HeightRequest="40" SemanticProperties.Description="Search customers" />
+          </Grid>
+        </Border>
+        <HorizontalStackLayout Grid.Column="1" Spacing="8">
+          <Label Text="VIP only" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+          <Switch IsToggled="{Binding VipOnly}" VerticalOptions="Center" SemanticProperties.Description="Show VIP customers only" />
+        </HorizontalStackLayout>
+      </Grid>
+
+      <CollectionView ItemsSource="{Binding Customers}" SelectionMode="None">
+        <CollectionView.ItemsLayout><GridItemsLayout x:Name="CardGrid" Orientation="Vertical" Span="3" HorizontalItemSpacing="16" VerticalItemSpacing="16" /></CollectionView.ItemsLayout>
+        <CollectionView.ItemTemplate>
+          <DataTemplate x:DataType="vm:CustomerCardViewModel">
+            <Border Style="{StaticResource Card}">
+              <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding BindingContext.OpenCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+              </Border.GestureRecognizers>
+              <VerticalStackLayout Spacing="14">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                  <Border Style="{StaticResource Avatar}" WidthRequest="44" HeightRequest="44">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                    <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" FontSize="14" />
+                  </Border>
+                  <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Company}" FontAttributes="Bold" FontSize="15" LineBreakMode="TailTruncation" SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding Name}" Style="{StaticResource Muted}" />
+                  </VerticalStackLayout>
+                  <Label Grid.Column="2" Text="{x:Static relay:Icons.Star}" Style="{StaticResource Icon}" IsVisible="{Binding IsVip}" VerticalOptions="Start"
+                         TextColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}" SemanticProperties.Description="VIP customer" />
+                </Grid>
+                <HorizontalStackLayout Spacing="8">
+                  <Border Style="{StaticResource Pill}"><Label Text="{Binding Plan}" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" /></Border>
+                  <Label Text="{Binding SeatsLabel}" Style="{StaticResource Muted}" FontSize="12" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <VerticalStackLayout Spacing="6">
+                  <Label Text="{Binding SatisfactionLabel}" Style="{StaticResource Muted}" FontSize="12" />
+                  <ProgressBar Progress="{Binding Satisfaction}" HeightRequest="4" />
+                </VerticalStackLayout>
+                <Label Text="{Binding OpenTicketsLabel}" FontSize="13" FontAttributes="Bold" />
+              </VerticalStackLayout>
+            </Border>
+          </DataTemplate>
+        </CollectionView.ItemTemplate>
+        <CollectionView.EmptyView>
+          <Label Text="No customers match your search." Style="{StaticResource Muted}" Margin="0,12" />
+        </CollectionView.EmptyView>
+      </CollectionView>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

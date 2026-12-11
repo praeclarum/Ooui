@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Aurora.Maui.Views;assembly=Aurora.Maui"
+             xmlns:maui="clr-namespace:Aurora.Maui"
+             xmlns:vm="clr-namespace:Aurora.ViewModels;assembly=Aurora.ViewModels"
+             xmlns:models="clr-namespace:Aurora.Models;assembly=Aurora.Models"
+             x:Class="Aurora.Maui.Views.DestinationPage"
+             x:DataType="vm:DestinationDetailViewModel"
+             Style="{StaticResource Page}"
+             NavigationPage.HasNavigationBar="False"
+             Title="Your next chapter — Aurora">
+  <ScrollView AutomationId="detail-scroll">
+    <VerticalStackLayout Spacing="28" Padding="40,26,40,56">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="720" /></VisualState.StateTriggers>
+            </VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="18,20,18,40" />
+                <Setter TargetName="Story" Property="Grid.ColumnDefinitions" Value="*" />
+                <Setter TargetName="Story" Property="Grid.RowSpacing" Value="24" />
+                <Setter TargetName="Planner" Property="Grid.Row" Value="1" />
+                <Setter TargetName="Planner" Property="Grid.Column" Value="0" />
+                <Setter TargetName="Planner" Property="VisualElement.WidthRequest" Value="-1" />
+                <Setter TargetName="ExperienceGrid" Property="GridItemsLayout.Span" Value="1" />
+                <Setter TargetName="ExperienceGrid" Property="GridItemsLayout.VerticalItemSpacing" Value="14" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
+      <Grid ColumnDefinitions="*,Auto">
+        <HorizontalStackLayout Spacing="10">
+          <Button Style="{StaticResource IconButton}" BackgroundColor="Transparent" Command="{Binding BackCommand}" SemanticProperties.Description="Back to all journeys" AutomationId="back-explore">
+            <Button.ImageSource><FontImageSource FontFamily="{x:Static maui:Icons.FontFamily}" Glyph="{x:Static maui:Icons.ArrowLeft}" Size="20" /></Button.ImageSource>
+          </Button>
+          <Label Text="aurora" Style="{StaticResource Brand}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <Button Grid.Column="1" Text="{Binding FavoriteButtonText}" Style="{StaticResource LightButton}" Command="{Binding ToggleFavoriteCommand}" ContentLayout="Left,8" AutomationId="detail-favorite">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static maui:Icons.FontFamily}" Glyph="{x:Static maui:Icons.Heart}" Size="16" /></Button.ImageSource>
+          <Button.Triggers>
+            <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="True">
+              <Setter Property="TextColor" Value="{StaticResource Clay}" />
+              <Setter Property="BorderColor" Value="{StaticResource Clay}" />
+            </DataTrigger>
+          </Button.Triggers>
+        </Button>
+      </Grid>
+
+      <Border Style="{StaticResource Card}" Padding="0" BackgroundColor="{StaticResource DeepForest}" StrokeThickness="0" AutomationId="detail-hero">
+        <Grid HeightRequest="380" IsClippedToBounds="True" AutomationId="detail-hero-media">
+          <Image Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="380" SemanticProperties.Description="{Binding Destination.Name}" />
+          <BoxView HeightRequest="380">
+            <BoxView.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#100E2D27" Offset="0.3" />
+                <GradientStop Color="#E00E2D27" Offset="1" />
+              </LinearGradientBrush>
+            </BoxView.Background>
+          </BoxView>
+          <VerticalStackLayout Padding="32" Spacing="12" VerticalOptions="End">
+            <Label Text="{Binding Destination.Eyebrow}" TextColor="{StaticResource Sage}" Style="{StaticResource Eyebrow}" />
+            <Label Text="{Binding Destination.Name}" Style="{StaticResource HeroTitle}" SemanticProperties.HeadingLevel="Level1" AutomationId="destination-title" />
+            <Label Text="{Binding Destination.Country}" TextColor="White" FontSize="16" />
+          </VerticalStackLayout>
+        </Grid>
+      </Border>
+
+      <Grid x:Name="Story" ColumnDefinitions="*,Auto" ColumnSpacing="26" AutomationId="detail-story">
+        <VerticalStackLayout Spacing="15">
+          <Label Text="A DIFFERENT KIND OF EVERYDAY" Style="{StaticResource Eyebrow}" />
+          <Label Text="{Binding Destination.Description}" FontFamily="{StaticResource SerifFont}" FontSize="27" TextColor="{StaticResource Forest}" LineHeight="1.25" />
+          <Label Text="{Binding Destination.Story}" Style="{StaticResource Body}" FontSize="15" />
+        </VerticalStackLayout>
+        <Border x:Name="Planner" Grid.Column="1" Style="{StaticResource Card}" Padding="24" WidthRequest="280" VerticalOptions="Start" AutomationId="planner">
+          <VerticalStackLayout Spacing="13">
+            <Label Text="MAKE IT YOURS" Style="{StaticResource Eyebrow}" />
+            <Label Text="Your next chapter" FontFamily="{StaticResource SerifFont}" FontSize="26" TextColor="{StaticResource Forest}" SemanticProperties.HeadingLevel="Level2" />
+            <Label Text="{Binding TripLabel}" Style="{StaticResource Small}" />
+            <Label Text="{Binding Rating, StringFormat='{0}  loved by our travellers'}" FontSize="12" TextColor="{StaticResource Clay}" />
+            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Line}" />
+            <HorizontalStackLayout Spacing="12">
+              <Label Text="Travellers" Style="{StaticResource Body}" VerticalOptions="Center" />
+              <Stepper Minimum="1" Maximum="8" Value="{Binding Travelers}" AutomationId="traveler-stepper" />
+            </HorizontalStackLayout>
+            <Label Text="{Binding TravelerSummary}" Style="{StaticResource Small}" />
+            <Label Text="{Binding TotalPrice}" FontFamily="{StaticResource SerifFont}" FontSize="30" TextColor="{StaticResource Forest}" AutomationId="total-price" />
+            <Label Text="Indicative price, including stays &amp; experiences" Style="{StaticResource Small}" />
+            <Button Text="{Binding PlannerButtonText}" Style="{StaticResource PrimaryButton}" Command="{Binding ToggleSavedCommand}" AutomationId="plan-trip" />
+            <Label Text="No checkout. Just a little inspiration." Style="{StaticResource Small}" FontSize="11" />
+          </VerticalStackLayout>
+        </Border>
+      </Grid>
+
+      <VerticalStackLayout Spacing="18">
+        <Label Text="THE LITTLE THINGS, PLANNED" Style="{StaticResource Eyebrow}" />
+        <Label Text="Days with something to remember." Style="{StaticResource Title}" FontSize="30" SemanticProperties.HeadingLevel="Level2" />
+        <CollectionView ItemsSource="{Binding Destination.Experiences}" SelectionMode="None" AutomationId="experience-list">
+          <CollectionView.ItemsLayout><GridItemsLayout x:Name="ExperienceGrid" Orientation="Vertical" Span="3" HorizontalItemSpacing="18" /></CollectionView.ItemsLayout>
+          <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:Experience">
+              <Border Style="{StaticResource Card}" Padding="20" Shadow="{x:Null}">
+                <VerticalStackLayout Spacing="8">
+                  <Label Text="{Binding Icon, Converter={StaticResource IconGlyph}}" Style="{StaticResource Icon}" FontSize="26" HorizontalOptions="Start" />
+                  <Label Text="{Binding Name}" FontFamily="{StaticResource SerifFont}" FontSize="20" TextColor="{StaticResource Forest}" SemanticProperties.HeadingLevel="Level3" />
+                  <Label Text="{Binding Detail}" Style="{StaticResource Small}" />
+                </VerticalStackLayout>
+              </Border>
+            </DataTemplate>
+          </CollectionView.ItemTemplate>
+        </CollectionView>
+      </VerticalStackLayout>
+
+      <VerticalStackLayout Spacing="18">
+        <Label Text="A SLOWER WAY TO SEE IT" Style="{StaticResource Eyebrow}" />
+        <Label Text="Your journey, at a glance." Style="{StaticResource Title}" FontSize="30" SemanticProperties.HeadingLevel="Level2" />
+        <CollectionView ItemsSource="{Binding Journey}" SelectionMode="None" AutomationId="itinerary-list">
+          <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="12" /></CollectionView.ItemsLayout>
+          <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:JourneyStepViewModel">
+              <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="18,12">
+                <Grid ColumnDefinitions="54,*" ColumnSpacing="16">
+                  <Label Text="{Binding Number}" FontFamily="{StaticResource SerifFont}" FontSize="29" TextColor="{StaticResource Clay}" />
+                  <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="{Binding Day.Title}" FontFamily="{StaticResource SerifFont}" FontSize="21" TextColor="{StaticResource Forest}" />
+                    <Label Text="{Binding Day.Detail}" Style="{StaticResource Body}" />
+                  </VerticalStackLayout>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </CollectionView.ItemTemplate>
+        </CollectionView>
+      </VerticalStackLayout>
+
+      <Border BackgroundColor="{StaticResource Forest}" Padding="30" StrokeThickness="0">
+        <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+        <VerticalStackLayout Spacing="12">
+          <Label Text="NOT QUITE YOUR KIND OF AWAY?" TextColor="{StaticResource Sage}" Style="{StaticResource Eyebrow}" />
+          <Label Text="There's a whole world out there." TextColor="White" FontFamily="{StaticResource SerifFont}" FontSize="28" />
+          <Button Text="Keep wandering" Style="{StaticResource CreamArrowButton}" Command="{Binding ExploreCommand}" />
+        </VerticalStackLayout>
+      </Border>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

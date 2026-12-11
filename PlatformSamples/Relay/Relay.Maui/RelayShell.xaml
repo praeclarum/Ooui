@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The app's Shell: the desk (inbox, new ticket, customers) as tabs, reports and settings beside it in the flyout.
+     Tickets and customers are routes with a query, so every page has an address: //desk/inbox/ticket?number=1042.
+     The pages come from the service container (ContentTemplate), so their view models are injected. -->
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:relay="clr-namespace:Relay.Maui"
+       xmlns:views="clr-namespace:Relay.Maui.Views"
+       x:Class="Relay.Maui.RelayShell"
+       Title="Relay"
+       FlyoutBehavior="Flyout"
+       FlyoutWidth="248"
+       FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+       Shell.BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+       Shell.TitleColor="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}"
+       Shell.ForegroundColor="{AppThemeBinding Light={StaticResource InkLight}, Dark={StaticResource InkDark}}"
+       Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+       Shell.TabBarTitleColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+       Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}">
+
+  <!-- The pages draw their own large title; the bar shows the brand on every page instead of repeating it. -->
+  <Shell.TitleView>
+    <Label Text="Relay" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"
+           TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+  </Shell.TitleView>
+
+  <!-- The top of the flyout: the signed-in agent. -->
+  <Shell.FlyoutHeader>
+    <Grid Padding="20,22,20,14" ColumnSpacing="12" ColumnDefinitions="Auto,*">
+      <Border Style="{StaticResource Avatar}" WidthRequest="40" HeightRequest="40">
+        <Border.StrokeShape><RoundRectangle CornerRadius="20" /></Border.StrokeShape>
+        <Label Text="AL" Style="{StaticResource AvatarText}" />
+      </Border>
+      <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+        <Label Text="Ava Lindqvist" FontAttributes="Bold" />
+        <Label Text="Support agent · Team Europe" Style="{StaticResource Muted}" FontSize="12" />
+      </VerticalStackLayout>
+    </Grid>
+  </Shell.FlyoutHeader>
+
+  <FlyoutItem Title="Service desk" Route="desk" FlyoutDisplayOptions="AsMultipleItems">
+    <ShellContent Title="Inbox" Route="inbox" ContentTemplate="{DataTemplate views:InboxPage}"
+                  Icon="{FontImage FontFamily={x:Static relay:Icons.FontFamily}, Glyph={x:Static relay:Icons.Inbox}, Size=18}" />
+    <ShellContent Title="New ticket" Route="new" ContentTemplate="{DataTemplate views:NewTicketPage}"
+                  Icon="{FontImage FontFamily={x:Static relay:Icons.FontFamily}, Glyph={x:Static relay:Icons.CirclePlus}, Size=18}" />
+    <ShellContent Title="Customers" Route="customers" ContentTemplate="{DataTemplate views:CustomersPage}"
+                  Icon="{FontImage FontFamily={x:Static relay:Icons.FontFamily}, Glyph={x:Static relay:Icons.Users}, Size=18}" />
+  </FlyoutItem>
+
+  <!-- Pages of their own in the flyout. Their content keeps Shell's implicit route, which Shell leaves out of the
+       location: the address is //reports, not //reports/reports-page. -->
+  <FlyoutItem Title="Reports" Route="reports"
+              Icon="{FontImage FontFamily={x:Static relay:Icons.FontFamily}, Glyph={x:Static relay:Icons.ChartColumn}, Size=18}">
+    <ShellContent Title="Reports" ContentTemplate="{DataTemplate views:ReportsPage}" />
+  </FlyoutItem>
+  <FlyoutItem Title="Settings" Route="settings"
+              Icon="{FontImage FontFamily={x:Static relay:Icons.FontFamily}, Glyph={x:Static relay:Icons.Settings}, Size=18}">
+    <ShellContent Title="Settings" ContentTemplate="{DataTemplate views:SettingsPage}" />
+  </FlyoutItem>
+</Shell>

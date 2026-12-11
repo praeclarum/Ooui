@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:relay="clr-namespace:Relay.Maui"
+             xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
+             x:Class="Relay.Maui.Views.ReportsPage"
+             x:DataType="vm:ReportsViewModel"
+             x:Name="Page"
+             Style="{StaticResource Page}"
+             Title="Reports">
+  <ScrollView>
+    <VerticalStackLayout Padding="28,24,28,40" Spacing="20" MaximumWidthRequest="980" HorizontalOptions="Fill">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="760" /></VisualState.StateTriggers></VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters>
+                <Setter Property="Layout.Padding" Value="16,18,16,32" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
+
+      <VerticalStackLayout Spacing="4">
+        <Label Text="Reports" Style="{StaticResource PageTitle}" />
+        <Label Text="How the desk is doing right now." Style="{StaticResource Muted}" FontSize="14" />
+      </VerticalStackLayout>
+
+      <FlexLayout Wrap="Wrap" Margin="0,0,-10,-10">
+        <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
+          <VerticalStackLayout Spacing="2">
+            <Label Text="Open" Style="{StaticResource Muted}" FontSize="12" />
+            <Label Text="{Binding OpenCount}" FontSize="22" FontAttributes="Bold" />
+          </VerticalStackLayout>
+        </Border>
+        <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
+          <VerticalStackLayout Spacing="2">
+            <Label Text="Resolved" Style="{StaticResource Muted}" FontSize="12" />
+            <Label Text="{Binding ResolvedCount}" FontSize="22" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+          </VerticalStackLayout>
+        </Border>
+        <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="140">
+          <VerticalStackLayout Spacing="2">
+            <Label Text="Overdue" Style="{StaticResource Muted}" FontSize="12" />
+            <Label Text="{Binding OverdueCount}" FontSize="22" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource WarningLight}, Dark={StaticResource WarningDark}}" />
+          </VerticalStackLayout>
+        </Border>
+      </FlexLayout>
+
+      <!-- GraphicsView: drawn with Microsoft.Maui.Graphics on an HTML canvas. -->
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="12">
+          <Label Text="Tickets by status" Style="{StaticResource SectionTitle}" />
+          <GraphicsView x:Name="StatusChart" HeightRequest="168" SemanticProperties.Description="Bar chart: tickets by status" />
+          <Label Text="{Binding SelectedBar}" Style="{StaticResource Muted}" SemanticProperties.Description="Selected bar" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="12">
+          <Label Text="Open tickets by category" Style="{StaticResource SectionTitle}" />
+          <GraphicsView x:Name="CategoryChart" HeightRequest="168" SemanticProperties.Description="Bar chart: open tickets by category" />
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- Drag and drop: an unassigned ticket dropped on an agent's card goes to that agent. -->
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="14">
+          <VerticalStackLayout Spacing="2">
+            <Label Text="Workload" Style="{StaticResource SectionTitle}" />
+            <Label Text="Drag an unassigned ticket onto an agent." Style="{StaticResource Muted}" />
+          </VerticalStackLayout>
+          <FlexLayout x:Name="UnassignedTickets" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Unassigned}" Margin="0,0,-8,-8">
+            <BindableLayout.EmptyView>
+              <Label Text="Every open ticket has an agent." Style="{StaticResource Muted}" />
+            </BindableLayout.EmptyView>
+            <BindableLayout.ItemTemplate>
+              <DataTemplate x:DataType="vm:UnassignedTicket">
+                <Border Style="{StaticResource Field}" Padding="10,6" Margin="0,0,8,8" SemanticProperties.Description="{Binding Subject}">
+                  <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
+                  <Border.GestureRecognizers>
+                    <DragGestureRecognizer DragStarting="OnTicketDragStarting" />
+                  </Border.GestureRecognizers>
+                  <HorizontalStackLayout Spacing="6">
+                    <Label Text="{Binding Key}" FontAttributes="Bold" FontSize="13" />
+                    <Label Text="{Binding Subject}" FontSize="13" LineBreakMode="TailTruncation" MaximumWidthRequest="220" />
+                  </HorizontalStackLayout>
+                </Border>
+              </DataTemplate>
+            </BindableLayout.ItemTemplate>
+          </FlexLayout>
+          <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Workload}" Margin="0,0,-10,-10">
+            <BindableLayout.ItemTemplate>
+              <DataTemplate x:DataType="vm:AgentLoad">
+                <Border Style="{StaticResource DropTarget}" Padding="14,10" Margin="0,0,10,10" FlexLayout.Grow="1" FlexLayout.Basis="200"
+                        SemanticProperties.Description="{Binding Name}">
+                  <Border.GestureRecognizers>
+                    <DropGestureRecognizer DragOver="OnAgentDragOver" DragLeave="OnAgentDragLeave" Drop="OnAgentDrop" />
+                  </Border.GestureRecognizers>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Style="{StaticResource Avatar}" WidthRequest="36" HeightRequest="36">
+                      <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                      <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" FontSize="12" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                      <Label Text="{Binding Name}" FontAttributes="Bold" />
+                      <Label Text="{Binding Summary}" Style="{StaticResource Muted}" FontSize="12" />
+                    </VerticalStackLayout>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </BindableLayout.ItemTemplate>
+          </FlexLayout>
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- CarouselView with an IndicatorView: one customer at a time, least satisfied first. -->
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <Label Text="Customers to look at" Style="{StaticResource SectionTitle}" />
+            <Label Grid.Column="1" Text="{Binding HighlightLabel}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+          </Grid>
+          <CarouselView ItemsSource="{Binding Highlights}" IndicatorView="HighlightDots" Position="{Binding HighlightPosition}" Loop="False"
+                        PeekAreaInsets="0,0,56,0" HeightRequest="196">
+            <CarouselView.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" /></CarouselView.ItemsLayout>
+            <CarouselView.ItemTemplate>
+              <DataTemplate x:DataType="vm:CustomerCardViewModel">
+                <Border Style="{StaticResource Field}" Padding="18" VerticalOptions="Fill">
+                  <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                      <Border Style="{StaticResource Avatar}" WidthRequest="44" HeightRequest="44">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                        <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" FontSize="14" />
+                      </Border>
+                      <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding Company}" FontAttributes="Bold" FontSize="15" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding Name}" Style="{StaticResource Muted}" />
+                      </VerticalStackLayout>
+                    </Grid>
+                    <VerticalStackLayout Spacing="6">
+                      <Label Text="{Binding SatisfactionLabel}" Style="{StaticResource Muted}" FontSize="12" />
+                      <ProgressBar Progress="{Binding Satisfaction}" HeightRequest="4" />
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Label Text="{Binding OpenTicketsLabel}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                      <Button Grid.Column="1" Text="Open" Style="{StaticResource SecondaryButton}"
+                              Command="{Binding BindingContext.OpenCustomerCommand, Source={x:Reference Page}}" CommandParameter="{Binding .}" />
+                    </Grid>
+                  </VerticalStackLayout>
+                </Border>
+              </DataTemplate>
+            </CarouselView.ItemTemplate>
+          </CarouselView>
+          <IndicatorView x:Name="HighlightDots" HorizontalOptions="Center" IndicatorSize="8"
+                         IndicatorColor="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}"
+                         SelectedIndicatorColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+        </VerticalStackLayout>
+      </Border>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:relay="clr-namespace:Relay.Maui"
+             xmlns:core="clr-namespace:Relay.Core;assembly=Relay.Core"
+             xmlns:vm="clr-namespace:Relay.ViewModels;assembly=Relay.ViewModels"
+             x:Class="Relay.Maui.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Style="{StaticResource Page}"
+             Title="Settings">
+  <ScrollView>
+    <VerticalStackLayout Padding="28,24,28,40" Spacing="20" MaximumWidthRequest="820" HorizontalOptions="Fill">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="WindowWidth">
+            <VisualState x:Name="Wide"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="760" /></VisualState.StateTriggers></VisualState>
+            <VisualState x:Name="Narrow">
+              <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+              <VisualState.Setters><Setter Property="Layout.Padding" Value="16,18,16,32" /></VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </VisualStateManager.VisualStateGroups>
+
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+        <VerticalStackLayout Spacing="4">
+          <Label Text="Settings" Style="{StaticResource PageTitle}" />
+          <Label Text="How Relay works for you." Style="{StaticResource Muted}" FontSize="14" />
+        </VerticalStackLayout>
+        <Button Grid.Column="1" Text="Revert" Style="{StaticResource SecondaryButton}" Command="{Binding RevertCommand}" IsEnabled="{Binding HasChanges}" VerticalOptions="Center" />
+        <Button Grid.Column="2" Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding HasChanges}" VerticalOptions="Center">
+          <Button.ImageSource><FontImageSource FontFamily="{x:Static relay:Icons.FontFamily}" Glyph="{x:Static relay:Icons.Save}" Size="16" /></Button.ImageSource>
+        </Button>
+      </Grid>
+
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="16">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+            <Border Style="{StaticResource Avatar}" WidthRequest="48" HeightRequest="48">
+              <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+              <Label Text="{Binding AgentInitials}" Style="{StaticResource AvatarText}" FontSize="16" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+              <Label Text="{Binding AgentName}" Style="{StaticResource SectionTitle}" />
+              <Label Text="Support agent · Team Europe" Style="{StaticResource Muted}" />
+            </VerticalStackLayout>
+          </Grid>
+          <VerticalStackLayout Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <Label Text="Signature" Style="{StaticResource FieldLabel}" />
+              <Label Grid.Column="1" Text="{Binding SignatureCount}" Style="{StaticResource Muted}" FontSize="12" />
+            </Grid>
+            <Border Style="{StaticResource Field}" Padding="10,6">
+              <Editor Text="{Binding Signature}" HeightRequest="90" SemanticProperties.Description="Signature" />
+            </Border>
+          </VerticalStackLayout>
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="18">
+          <Label Text="Notifications" Style="{StaticResource SectionTitle}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="New tickets" Style="{StaticResource FieldLabel}" />
+              <Label Text="A notification for every unassigned ticket." Style="{StaticResource Muted}" FontSize="12" />
+            </VerticalStackLayout>
+            <Switch Grid.Column="1" IsToggled="{Binding NotifyNewTickets}" VerticalOptions="Center" SemanticProperties.Description="Notify about new tickets" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Mentions" Style="{StaticResource FieldLabel}" />
+              <Label Text="When a teammate mentions you in a note." Style="{StaticResource Muted}" FontSize="12" />
+            </VerticalStackLayout>
+            <Switch Grid.Column="1" IsToggled="{Binding NotifyMentions}" VerticalOptions="Center" SemanticProperties.Description="Notify about mentions" />
+          </Grid>
+          <Grid ColumnDefinitions="*,140" ColumnSpacing="12">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Daily digest" Style="{StaticResource FieldLabel}" />
+              <Label Text="A summary of your open tickets." Style="{StaticResource Muted}" FontSize="12" />
+            </VerticalStackLayout>
+            <Border Style="{StaticResource Field}" Grid.Column="1">
+              <TimePicker Time="{Binding DigestTime}" Format="HH:mm" SemanticProperties.Description="Digest time" />
+            </Border>
+          </Grid>
+          <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Quiet hours" Style="{StaticResource FieldLabel}" />
+              <Label Text="No notifications in this window." Style="{StaticResource Muted}" FontSize="12" />
+            </VerticalStackLayout>
+            <Switch Grid.Column="1" IsToggled="{Binding QuietHours}" VerticalOptions="Center" SemanticProperties.Description="Quiet hours" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,120,Auto,120" ColumnSpacing="10" IsEnabled="{Binding QuietHours}">
+            <Label Text="From" Style="{StaticResource Muted}" VerticalOptions="Center" />
+            <Border Style="{StaticResource Field}" Grid.Column="1">
+              <TimePicker Time="{Binding QuietFrom}" Format="HH:mm" IsEnabled="{Binding QuietHours}" SemanticProperties.Description="Quiet hours start" />
+            </Border>
+            <Label Grid.Column="2" Text="until" Style="{StaticResource Muted}" VerticalOptions="Center" />
+            <Border Style="{StaticResource Field}" Grid.Column="3">
+              <TimePicker Time="{Binding QuietUntil}" Format="HH:mm" IsEnabled="{Binding QuietHours}" SemanticProperties.Description="Quiet hours end" />
+            </Border>
+          </Grid>
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="18">
+          <Label Text="Workspace" Style="{StaticResource SectionTitle}" />
+          <Grid ColumnDefinitions="*,200" ColumnSpacing="12">
+            <VerticalStackLayout Spacing="2">
+              <Label Text="Theme" Style="{StaticResource FieldLabel}" />
+              <Label Text="System follows your device." Style="{StaticResource Muted}" FontSize="12" />
+            </VerticalStackLayout>
+            <Border Style="{StaticResource Field}" Grid.Column="1">
+              <Picker ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" SemanticProperties.Description="Theme" />
+            </Border>
+          </Grid>
+          <VerticalStackLayout Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <Label Text="Close resolved tickets" Style="{StaticResource FieldLabel}" />
+              <Label Grid.Column="1" Text="{Binding AutoCloseLabel}" Style="{StaticResource Muted}" />
+            </Grid>
+            <Slider Minimum="1" Maximum="30" Value="{Binding AutoCloseDays}" SemanticProperties.Description="Days until resolved tickets close" />
+          </VerticalStackLayout>
+          <VerticalStackLayout Spacing="10">
+            <Label Text="Channels" Style="{StaticResource FieldLabel}" />
+            <HorizontalStackLayout Spacing="6">
+              <CheckBox IsChecked="{Binding EmailChannel}" SemanticProperties.Description="Email" />
+              <Label Text="Email" VerticalOptions="Center" Margin="0,0,16,0" />
+              <CheckBox IsChecked="{Binding ChatChannel}" SemanticProperties.Description="Chat" />
+              <Label Text="Chat" VerticalOptions="Center" Margin="0,0,16,0" />
+              <CheckBox IsChecked="{Binding PhoneChannel}" SemanticProperties.Description="Phone" />
+              <Label Text="Phone" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="{Binding ChannelSummary}" Style="{StaticResource Muted}" FontSize="12" />
+          </VerticalStackLayout>
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- AppInfo, DeviceInfo and DeviceDisplay. -->
+      <Border Style="{StaticResource Card}" Padding="24">
+        <VerticalStackLayout Spacing="12">
+          <HorizontalStackLayout Spacing="8">
+            <Label Text="{x:Static relay:Icons.MonitorSmartphone}" Style="{StaticResource Icon}" />
+            <Label Text="This device" Style="{StaticResource SectionTitle}" />
+          </HorizontalStackLayout>
+          <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding EnvironmentDetails}">
+            <BindableLayout.ItemTemplate>
+              <DataTemplate x:DataType="core:EnvironmentDetail">
+                <Grid ColumnDefinitions="120,*" ColumnSpacing="12">
+                  <Label Text="{Binding Label}" Style="{StaticResource Muted}" />
+                  <Label Grid.Column="1" Text="{Binding Value}" />
+                </Grid>
+              </DataTemplate>
+            </BindableLayout.ItemTemplate>
+          </VerticalStackLayout>
+          <Button Text="About Relay" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" Clicked="OnAbout" />
+        </VerticalStackLayout>
+      </Border>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

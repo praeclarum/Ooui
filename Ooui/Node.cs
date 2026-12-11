@@ -7,6 +7,27 @@ namespace Ooui
     public abstract class Node : EventTarget
     {
         readonly List<Node> children = new List<Node> ();
+        Node parentNode;
+        // With DOM semantics: the node that passes this node's messages on towards the session. After a
+        // removal it is still the old parent: the browser keeps the removed element, and changes made while
+        // it is out of the document (a page under another one, a list rebuilt while hidden) must reach it
+        // before it returns.
+        Node messageParent;
+
+        /// <summary>
+        /// Whether nodes follow the DOM's rules. Off by default, as Ooui always worked: a node may be listed
+        /// in several parents, and a removed node stops reporting its changes. Ooui.Maui turns it on: a node
+        /// has one parent, inserting it somewhere else moves it (as the browser does), and a removed node
+        /// keeps sending its changes through its old parent, so the browser's detached element stays current
+        /// until it is inserted again. Set it once, before any node is created.
+        /// </summary>
+        public static bool UseDomSemantics { get; set; }
+
+        /// <summary>
+        /// The node this one was last inserted into, or null once it is removed. With
+        /// <see cref="UseDomSemantics"/> this is its only parent.
+        /// </summary>
+        public Node ParentNode => parentNode;
 
         public IReadOnlyList<Node> Children {
             get {
@@ -74,6 +95,12 @@ namespace Ooui
         {
             if (newChild == null)
                 return null;
+            if (ReferenceEquals (newChild, referenceChild))
+                return newChild;
+            // The browser moves a node that is inserted again, so forget it at its old place too.
+            // Otherwise the old parent keeps a stale child and a later removeChild fails in the browser.
+            if (UseDomSemantics)
+                newChild.parentNode?.ForgetMovedChild (newChild);
             lock (children) {
                 if (referenceChild == null) {
                     children.Add (newChild);
@@ -86,7 +113,11 @@ namespace Ooui
                     children.Insert (index, newChild);
                 }
             }
-            newChild.MessageSent += HandleChildMessageSent;
+            newChild.parentNode = this;
+            if (UseDomSemantics)
+                newChild.ForwardMessagesTo (this);
+            else
+                newChild.MessageSent += HandleChildMessageSent;
             Call ("insertBefore", newChild, referenceChild);
             OnChildInsertedBefore (newChild, referenceChild);
             return newChild;
@@ -101,10 +132,32 @@ namespace Ooui
                     throw new ArgumentException ("Child not contained in this element", nameof (child));
                 }
             }
-            child.MessageSent -= HandleChildMessageSent;
+            Detach (child);
             Call ("removeChild", child);
             OnChildRemoved (child);
             return child;
+        }
+
+        void Detach (Node child)
+        {
+            if (ReferenceEquals (child.parentNode, this))
+                child.parentNode = null;
+            // With DOM semantics the removed node keeps reporting through this node (see messageParent).
+            if (!UseDomSemantics)
+                child.MessageSent -= HandleChildMessageSent;
+        }
+
+        void ForgetMovedChild (Node child)
+        {
+            lock (children) {
+                if (!children.Remove (child))
+                    return;
+            }
+            child.parentNode = null;
+            // The browser has nothing to remove: the insert that follows moves the node.
+            // Saved state still has to drop it, so a reconnecting client does not insert it twice.
+            SaveStateMessageIfNeeded (Message.Call (Id, "removeChild", child));
+            OnChildRemoved (child);
         }
 
         protected virtual void OnChildInsertedBefore (Node newChild, Node referenceChild)
@@ -123,10 +176,20 @@ namespace Ooui
                 children.Clear ();
             }
             foreach (var child in toRemove) {
-                child.MessageSent -= HandleChildMessageSent;
+                Detach (child);
                 Call ("removeChild", child);
             }
             InsertBefore (newNode, null);
+        }
+
+        void ForwardMessagesTo (Node parent)
+        {
+            if (ReferenceEquals (messageParent, parent))
+                return;
+            if (messageParent != null)
+                MessageSent -= messageParent.HandleChildMessageSent;
+            messageParent = parent;
+            MessageSent += parent.HandleChildMessageSent;
         }
 
         void HandleChildMessageSent (Message message)
