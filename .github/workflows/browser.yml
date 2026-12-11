@@ -2,7 +2,8 @@ name: Browser
 
 # Publishes the Relay sample to WebAssembly and drives it in Chromium with Playwright: Shell navigation and deep
 # links, taps, dialogs, forms, swipe and drag and drop, menus, a modal page, the web views, the dark theme and a
-# narrow window. The screenshots are kept as a workflow artifact.
+# narrow window. Aurora is opened under a sub-path, as Pages serves it, to see that its pages and images load.
+# The screenshots are kept as a workflow artifact.
 on:
   # Every branch, so a fork sees its results before it opens a pull request.
   push:
@@ -39,6 +40,11 @@ jobs:
           dotnet publish PlatformSamples/Relay/Relay.Ooui.Wasm/Relay.Ooui.Wasm.csproj
           -c Release -p:MSBuildEnableWorkloadResolver=false -o site/relay
 
+      - name: Publish Aurora
+        run: >
+          dotnet publish PlatformSamples/Aurora/Aurora.Ooui.Wasm/Aurora.Ooui.Wasm.csproj
+          -c Release -p:MSBuildEnableWorkloadResolver=false -o site/aurora
+
       - name: Install Playwright
         run: |
           python -m pip install --quiet playwright
@@ -49,6 +55,13 @@ jobs:
           python -m http.server 8123 --directory site/relay > /dev/null 2>&1 &
           sleep 2
           python .github/scripts/relay_browser_check.py http://localhost:8123/ screenshots
+
+      - name: Check Aurora under a sub-path
+        if: always()
+        run: |
+          python -m http.server 8124 --directory site > /dev/null 2>&1 &
+          sleep 2
+          python .github/scripts/aurora_browser_check.py http://localhost:8124/aurora/ screenshots
 
       - name: Keep the screenshots
         if: always()
