@@ -8,7 +8,6 @@ public partial class NewTicketPage : ContentPage
     public NewTicketPage(NewTicketViewModel viewModel)
     {
         ViewModel = viewModel;
-        NavigationPage.SetHasNavigationBar(this, false);
         InitializeComponent();
         BindingContext = viewModel;
     }

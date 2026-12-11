@@ -9,7 +9,6 @@ public partial class InboxPage : ContentPage
     public InboxPage(InboxViewModel viewModel)
     {
         ViewModel = viewModel;
-        NavigationPage.SetHasNavigationBar(this, false);
         InitializeComponent();
         // Subscribed before the bindings, so the list is cleared while it still allows multiple selection.
         viewModel.PropertyChanged += OnViewModelPropertyChanged;

@@ -255,6 +255,60 @@ public sealed class ShellTests
         }
     }
 
+    public sealed class TemplatedInbox : ContentPage
+    {
+        public TemplatedInbox() { Title = "Inbox"; Content = new MauiLabel { Text = "Inbox page" }; }
+    }
+
+    public sealed class TemplatedReports : ContentPage
+    {
+        public TemplatedReports() { Title = "Reports"; Content = new MauiLabel { Text = "Reports page" }; }
+    }
+
+    public sealed class TemplatedSettings : ContentPage
+    {
+        public TemplatedSettings() { Title = "Settings"; Content = new MauiLabel { Text = "Settings page" }; }
+    }
+
+    // Pages from ContentTemplate, as a XAML Shell declares them: created when they are first shown.
+    static Shell CreateTemplatedShell()
+    {
+        var shell = new Shell { FlyoutBehavior = FlyoutBehavior.Flyout };
+        var work = new FlyoutItem { Title = "Work", Route = "work", FlyoutDisplayOptions = FlyoutDisplayOptions.AsMultipleItems };
+        work.Items.Add(new ShellContent { Title = "Inbox", Route = "inbox", ContentTemplate = new DataTemplate(typeof(TemplatedInbox)) });
+        work.Items.Add(new ShellContent { Title = "Reports", Route = "reports", ContentTemplate = new DataTemplate(typeof(TemplatedReports)) });
+        var settings = new FlyoutItem { Title = "Settings", Route = "settings" };
+        settings.Items.Add(new ShellContent { Title = "Settings", ContentTemplate = new DataTemplate(typeof(TemplatedSettings)) });
+        shell.Items.Add(work);
+        shell.Items.Add(settings);
+        return shell;
+    }
+
+    [TestMethod]
+    public void TemplatedPagesFollowADeepLinkAndKeepTheirTabs()
+    {
+        var shell = CreateTemplatedShell();
+        Microsoft.Maui.IWindow window = new Microsoft.Maui.Controls.Window(shell);
+        window.Created();
+        window.Activated();
+        var (root, scope) = Render(shell);
+        using (scope)
+        {
+            WaitUntil(() => PageText(root) == "Inbox page", "The first templated page was not shown.");
+            // A reload of //settings: the browser's first report is the route.
+            root.Receive(Message.Event("window", "hashchange", HashPayload("#//settings")));
+            WaitUntil(() => PageText(root) == "Settings page", $"The deep link was not followed: '{PageText(root)}'.");
+
+            var entries = Buttons(Part(root, OouiBaseStyles.ShellFlyoutItemsClassName), OouiBaseStyles.ShellFlyoutItemClassName);
+            Click(entries.First(entry => entry.Text?.Contains("Inbox", StringComparison.Ordinal) == true));
+            WaitUntil(() => PageText(root) == "Inbox page", $"The flyout did not go back to the inbox: '{PageText(root)}'.");
+            var tabs = Buttons(Part(root, OouiBaseStyles.ShellTabBarClassName), OouiBaseStyles.ShellTabClassName);
+            CollectionAssert.AreEqual(new[] { "Inbox", "Reports" }, tabs.Select(tab => tab.Text).ToArray());
+            Click(tabs[1]);
+            WaitUntil(() => PageText(root) == "Reports page", "The second tab was not shown.");
+        }
+    }
+
     [TestMethod]
     public void HashesKeepTheQueryOfTheRequestedRoute()
     {

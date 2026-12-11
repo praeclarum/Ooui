@@ -8,7 +8,6 @@ public partial class SettingsPage : ContentPage
     public SettingsPage(SettingsViewModel viewModel)
     {
         ViewModel = viewModel;
-        NavigationPage.SetHasNavigationBar(this, false);
         InitializeComponent();
         BindingContext = viewModel;
     }
