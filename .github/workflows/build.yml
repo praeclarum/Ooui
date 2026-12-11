@@ -36,6 +36,10 @@ jobs:
       with:
         dotnet-version: 11.0.x
 
+    # The browser sees the package version in the header of the embedded Client.js.
+    - name: Version Client.js
+      run: sed -i "s:// Ooui v1.0.0:// Ooui v$VERSION_PREFIX.${{ github.run_number }}:g" Ooui/Client.js
+
     - name: Build
       run: dotnet build Ooui.sln $BUILD_PROPERTIES
 
